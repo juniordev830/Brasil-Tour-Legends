@@ -149,6 +149,13 @@ try {
   const mobile = await browser.newContext({ ...devices['Pixel 7'] });
   const phone = await mobile.newPage();
   await watch(phone);
+  await phone.goto(origin + '/index.html');
+  // A previously visited stage must survive the service-worker version change.
+  await phone.evaluate(async () => {
+    const previous = await caches.open('bcl-v1');
+    const file = new URL('./data/rn/rn-06.json', location.href);
+    await previous.put(file, await fetch(file));
+  });
   await phone.goto(origin + '/atlas.html?stage=rn-03');
   assert.equal(await phone.locator('#quality').inputValue(), 'low');
   assert.equal(await phone.locator('#route-title').innerText(), 'Rota dos Ventos');
@@ -160,11 +167,17 @@ try {
   await touch(phone, '[data-control="pedal"]');
   const androidStats = await measure(phone);
   assert.ok(Number(androidStats.width) < 400, JSON.stringify(androidStats));
+  assert.ok(Number(androidStats.calls) < 95, JSON.stringify(androidStats));
+  assert.ok(Number(androidStats.triangles) < 26000, JSON.stringify(androidStats));
   assert.ok(Number(androidStats.calls) < Number(highStats.calls), JSON.stringify({ highStats, androidStats }));
   await screen(phone, 'android-rota-dos-ventos.png');
   await phone.locator('#exit').click();
   await mobile.setOffline(true);
   await phone.reload();
+  await phone.locator('#route-graphics').waitFor();
+  await begin(phone);
+  await phone.locator('#exit').click();
+  await phone.locator('#stage-list button').nth(5).click();
   await phone.locator('#route-graphics').waitFor();
   await begin(phone);
   await mobile.close();

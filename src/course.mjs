@@ -1,5 +1,8 @@
-export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-export const mix = (a, b, t) => a + (b - a) * t;
+import { createRNLandscape } from './rn-landscape.mjs';
+
+import { clamp, mix } from './math.mjs';
+
+export { clamp, mix } from './math.mjs';
 export const offsets = [-1600, -900, -420, -180, -65, 0, 65, 180, 420, 900, 1600];
 
 const palettes = {
@@ -71,6 +74,7 @@ export function createCourse(stage, source, satelliteTint) {
     return (smoothed - base) * .47 + bump(d);
   };
   const width = surface === 'trail' ? 3.3 : surface === 'asphalt' ? 5 : 4.25;
+  const landscape = createRNLandscape(id, width, length);
   const outer = (d, x) => {
     const s = x / 100;
     const landscape = Math.sin(d / 87 + s * 3 + phase) * Math.cos(d / 161 - s * 5) * amplitude;
@@ -78,10 +82,11 @@ export function createCourse(stage, source, satelliteTint) {
   };
   const terrainY = (d, x) => {
     const blend = clamp((Math.abs(x) - width - 1) / 29, 0, 1);
-    return roadY(d) + blend * ((rawProfile(d, x) - rawProfile(d, 0)) * .65 + outer(d, x));
+    const elevation = roadY(d) + blend * ((rawProfile(d, x) - rawProfile(d, 0)) * .65 + outer(d, x));
+    return landscape ? landscape.adjustTerrain(d, x, elevation) : elevation;
   };
   return {
-    id, zone, surface, seed, length, width, path, roadY, terrainY, sky, ground, meadow: blendPalette(meadow, satelliteTint), waterColor, canopy: blendPalette(canopy, satelliteTint), plants,
+    id, zone, surface, seed, length, width, path, roadY, terrainY, landscape, sky: landscape?.sky ?? sky, ground, meadow: blendPalette(meadow, satelliteTint), waterColor, canopy: blendPalette(canopy, satelliteTint), plants,
     scenicWater: ['coast', 'wetlands', 'river', 'dunes'].includes(zone),
     stormReady: ['rainforest', 'forest', 'wetlands', 'river', 'highlands'].includes(zone),
     grade: d => clamp((roadY(d + 4) - roadY(d - 4)) / 8, -.19, .19),
