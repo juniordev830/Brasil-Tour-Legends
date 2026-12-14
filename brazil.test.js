@@ -11,6 +11,10 @@ function browserTest(engine,ui,html){
  check(page.nodes.get("career-progress").value===1,"Career progress");check(page.nodes.get("podium").children.length===3,"Podium");check(page.nodes.get("status").textContent.includes("Posição final"),"Finish");
  page=open();check(page.nodes.get("career-progress").value===1,"Restore career");check(page.nodes.get("elevation").children.length===7,"Stage chart");
  page.nodes.get("mode").value="duo";page.nodes.get("mode").onchange();check(page.nodes.get("career-progress").value===0,"Separate modes");page.nodes.get("start").onclick();check(page.nodes.get("metrics").children.length===3,"Partner energy");
- return "National home and simulated DOM: 10 checks passed";
+ store.set("uci-copa-mtb-v1",JSON.stringify({uf:"RN",mode:"solo",actions:["steady","invalid"],records:{"solo:RN":1},active:true}));
+ page=open();check(page.nodes.get("race").hidden===true,"Reject invalid saved tactics");
+ store.set("uci-copa-mtb-v1",JSON.stringify({uf:"RN",mode:"solo",actions:[],records:{"solo:RN":99},active:false}));
+ page=open();check(page.nodes.get("career-progress").value===0,"Reject invalid saved career result");
+ return "National home and simulated DOM: 12 checks passed";
 }
 console.log(browserTest(read('mtb.js'),read('copa.js'),read('index.html')));

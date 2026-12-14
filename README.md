@@ -26,6 +26,8 @@ node rules.test.js
 node game.test.js
 ```
 
+Esses testes também são executados automaticamente no GitHub Actions em cada push e pull request.
+
 ## Legado
 
 O protótipo Francis Tour Legends está preservado em `legacy-tour.html`, `game.js` e `rules.js`, fora do menu principal. Seus dados salvos permanecem separados. A versão brasileira preserva a chave anterior do modo MTB para compatibilidade. O jogo de estrada é um protótipo simplificado, não uma representação oficial do Tour de France.
