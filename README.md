@@ -1,21 +1,33 @@
-# Francis Tour Legends
+# Brazil Cycling Legends
 
-Francis Tour Legends is a small, independent browser game about racing a 21-stage Grand Tour. The 2026 edition's stage start and finish towns provide the route framework; distances and terrain profiles are simplified for gameplay. The game is not affiliated with the official Tour de France organization.
+Simulador brasileiro independente de ciclismo, com foco inicial em ultramaratonas MTB. Projetado para evoluir para um público mundial, sem vínculo com competições ou federações oficiais.
 
-## Play
+## Jogar
 
-Open `index.html` in a modern browser. No installation, build step, or server is required. Progress is saved in the browser's local storage.
+Abra `index.html` em um navegador moderno. Não há instalação, dependências ou servidor obrigatório. O modo principal inclui 26 estados + Distrito Federal, 27 eventos, 189 etapas, categorias solo e dupla, energia, desgaste, classificação acumulada, pódio da etapa e carreira nacional por pontos. O progresso é salvo no navegador, inclusive antes do primeiro setor. O link antigo `copa.html` redireciona ao novo menu.
 
-At each of the four sectors in a stage, choose to **save energy**, **hold a steady pace**, or **attack**. Your decisions affect stage time, energy, and fatigue. Energy carries between stages, with additional recovery after the two rest days. Finish all 21 stages to see your final general classification.
+Os locais são referências geográficas; percursos, altimetria, distâncias, atletas e pontuação são fictícios. O gráfico apresenta ganho de elevação por etapa, não perfil GPS real.
 
-## Stages
+## Roadmap
 
-The route follows the 2026 edition's start and finish towns, from Barcelona to Paris. The stage distances and profiles shown in the game are simplified gameplay values and are not an official route guide.
+- Fase 1 (atual): MTB maratona, interface responsiva 2D, calendário e carreira local.
+- Fase 2: estrada, gravel e XCO com regras específicas; idiomas PT-BR/EN/ES; equipes e atributos de atletas.
+- Fase 3: cenários brasileiros detalhados e animações; avaliação de motor 3D e licenciamento de dados geográficos.
+- Fase 4: multijogador online, versões PC e mobile.
 
-## Project status
+As fases 2–4 são propostas, não recursos implementados. O protótipo não depende de Unreal Engine.
 
-This repository contains the first playable browser prototype. It is built with plain HTML, CSS, and JavaScript.
+## Testes
 
-## License
+```sh
+node mtb.test.js
+node brazil.test.js
+node rules.test.js
+node game.test.js
+```
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+## Legado
+
+O protótipo Francis Tour Legends está preservado em `legacy-tour.html`, `game.js` e `rules.js`, fora do menu principal. Seus dados salvos permanecem separados. A versão brasileira preserva a chave anterior do modo MTB para compatibilidade. O jogo de estrada é um protótipo simplificado, não uma representação oficial do Tour de France.
+
+Licença MIT; veja LICENSE.
