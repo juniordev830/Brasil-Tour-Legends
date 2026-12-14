@@ -12,6 +12,8 @@ At each of the four sectors in a stage, choose to **save energy**, **hold a stea
 
 The route follows the 2026 edition's start and finish towns, from Barcelona to Paris. The stage distances and profiles shown in the game are simplified gameplay values and are not an official route guide.
 
+The peloton includes names of well-known professional cyclists as fictional game characters. Their in-game roles, attributes, and results are simulated and do not represent official performance or endorsement.
+
 ## Project status
 
 This repository contains the first playable browser prototype. It is built with plain HTML, CSS, and JavaScript.

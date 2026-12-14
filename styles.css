@@ -156,9 +156,11 @@ h1 em { color: var(--yellow); font-style: normal; }
 .sidebar-heading h2 { font-size: 21px; }
 .yellow-jersey { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #75662c; border-radius: 50%; color: var(--yellow); }
 .gc-list { display: grid; gap: 0; margin: 17px 0 0; padding: 0; list-style: none; }
-.gc-row { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 8px; min-height: 42px; border-top: 1px solid var(--line); }
+.gc-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--line); }
 .gc-rank { color: #788b91; font: 10px Consolas, "Courier New", monospace; }
+.gc-profile { display: grid; min-width: 0; gap: 2px; }
 .gc-name { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.gc-role { color: #81939a; font-size: 8px; }
 .gc-row.player .gc-name { color: var(--yellow); font-weight: 700; }
 .gc-time { color: var(--muted); font: 9px Consolas, "Courier New", monospace; }
 .gc-footer { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }

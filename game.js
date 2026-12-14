@@ -24,11 +24,11 @@ const stages = [
 
 const sectors = ["Saída", "Meio da etapa", "Trecho decisivo", "Final"];
 const opponents = [
-  { name: "Léo Martin", mountain: 1.3, flat: 0.9 },
-  { name: "Enzo Costa", mountain: 0.8, flat: 1.4 },
-  { name: "Mateo Silva", mountain: 1.1, flat: 1.1 },
-  { name: "Hugo Laurent", mountain: 1.5, flat: 0.7 },
-  { name: "Nico Rossi", mountain: 0.7, flat: 1.2 }
+  { name: "Tadej Pogačar", role: "Escalador", mountain: 1.7, flat: 1.4 },
+  { name: "Jonas Vingegaard", role: "Escalador", mountain: 1.8, flat: 0.9 },
+  { name: "Remco Evenepoel", role: "Contrarrelogista", mountain: 1.2, flat: 1.7 },
+  { name: "Mathieu van der Poel", role: "Clássicas e sprint", mountain: 1.1, flat: 1.8 },
+  { name: "Wout van Aert", role: "Versátil", mountain: 1.3, flat: 1.7 }
 ];
 const effort = {
   save: { score: 13, cost: -4, label: "Você guardou energia para a próxima subida." },
@@ -245,8 +245,8 @@ function renderStages() {
 
 function getStandings() {
   return [
-    { name: "Você", time: state.gc[0], player: true },
-    ...opponents.map((rider, index) => ({ name: rider.name, time: state.gc[index + 1], player: false }))
+    { name: "Você", role: "Seu ciclista", time: state.gc[0], player: true },
+    ...opponents.map((rider, index) => ({ name: rider.name, role: rider.role, time: state.gc[index + 1], player: false }))
   ].sort((a, b) => a.time - b.time);
 }
 
@@ -256,7 +256,7 @@ function renderClassification() {
   $("#gc-list").innerHTML = standings.map((rider, index) => {
     const gap = rider.time - leader;
     const timeLabel = index === 0 ? formatTime(rider.time) : `+${formatTime(gap)}`;
-    return `<li class="gc-row ${rider.player ? "player" : ""}"><span class="gc-rank">${String(index + 1).padStart(2, "0")}</span><span class="gc-name">${rider.name}</span><span class="gc-time">${timeLabel}</span></li>`;
+    return `<li class="gc-row ${rider.player ? "player" : ""}"><span class="gc-rank">${String(index + 1).padStart(2, "0")}</span><span class="gc-profile"><span class="gc-name">${rider.name}</span><small class="gc-role">${rider.role}</small></span><span class="gc-time">${timeLabel}</span></li>`;
   }).join("");
   const playerGap = state.gc[0] - leader;
   $("#gc-gap").textContent = playerGap === 0 ? "Líder" : `+${formatTime(playerGap)}`;
