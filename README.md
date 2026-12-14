@@ -4,7 +4,7 @@ Simulador brasileiro independente de ciclismo, com foco inicial em ultramaratona
 
 ## Jogar
 
-Abra `index.html` em um navegador moderno. Não há instalação, dependências ou servidor obrigatório. O modo principal inclui 26 estados + Distrito Federal, 27 eventos, 189 etapas, categorias solo e dupla, energia, desgaste, classificação acumulada, pódio da etapa e carreira nacional por pontos. O progresso é salvo no navegador, inclusive antes do primeiro setor. O link antigo `copa.html` redireciona ao novo menu.
+Abra `index.html` em um navegador moderno. Não há instalação, dependências ou servidor obrigatório. O modo principal inclui 26 estados + Distrito Federal, 27 eventos, 189 etapas, categorias solo e dupla, energia, desgaste, classificação acumulada, pódio, histórico de resultados por etapa e carreira nacional por pontos. O progresso é salvo no navegador, inclusive antes do primeiro setor. O link antigo `copa.html` redireciona ao novo menu.
 
 Os locais são referências geográficas; percursos, altimetria, distâncias, atletas e pontuação são fictícios. O gráfico apresenta ganho de elevação por etapa, não perfil GPS real.
 

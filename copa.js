@@ -36,6 +36,11 @@
    $("metrics").replaceChildren();for(const [name,value] of [["Energia",state.energy],["Desgaste",state.fatigue],...(state.mode==="duo"?[["Energia da dupla",state.partner]]:[])]){const l=add($("metrics"),"label",name+" · "+Math.round(value)+"%");const p=document.createElement("progress");p.max=100;p.value=value;l.append(p);}
    $("standings").replaceChildren();MTB.order(state.times).forEach(i=>add($("standings"),"li",MTB.riders[i]+" · "+format(state.times[i])));
    $("podium").replaceChildren();const latest=state.history.at(-1);if(latest){MTB.order(latest.times).slice(0,3).forEach(i=>add($("podium"),"li",MTB.riders[i]+" · "+format(latest.times[i])));}else add($("podium"),"li","Aguardando chegada");
+   $("stage-history").replaceChildren();
+   if(state.history.length)state.history.forEach(result=>{
+    const stage=e.stages[result.stage-1],winner=MTB.order(result.times)[0],gap=result.times[0]-result.times[winner];
+    add($("stage-history"),"li","Etapa "+result.stage+" · "+stage.title+" — "+result.rank+"º · "+format(result.times[0])+(gap===0?" · vitória":" · +"+format(gap)));
+   });else add($("stage-history"),"li","Nenhuma etapa concluída");
    $("status").textContent=state.done?"Posição final: "+state.rank+"º · "+MTB.points(state.rank)+" pontos":state.history.length?"Última etapa: "+state.history.at(-1).rank+"º":"Escolha a tática para o setor.";
   }
   document.querySelectorAll("[data-tactic]").forEach(b=>b.disabled=!state||state.done);
