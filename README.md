@@ -8,6 +8,10 @@ Open `index.html` in a modern browser with WebGL 2 support to see the animated 3
 
 At each of the four sectors in a stage, choose to **save energy**, **hold a steady pace**, or **attack**. Tactical bonuses and energy recovery respond to the local terrain, and the route profile marks your current position. Intermediate sprints and climbs award points toward the green and polka-dot jerseys; stage finishes also affect the points classification. Your decisions affect stage time, energy, and fatigue. Energy carries between stages, with additional recovery after the two rest days. Finish all 21 stages to see your final general classification.
 
+Older saves without jersey points retain their stage progress and general
+classification. If a race was already underway, its jersey standings are
+marked as partial. A new Tour starts with complete standings.
+
 ## Stages
 
 The route follows the 2026 edition's start and finish towns, from Barcelona to Paris. The stage distances and profiles shown in the game are simplified gameplay values and are not an official route guide.

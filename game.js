@@ -17,6 +17,7 @@ function freshGame() {
     energy: 100,
     fatigue: 0,
     gc: [0, ...opponents.map(() => 0)],
+    partialJerseys: false,
     sprintPoints: Array(opponents.length + 1).fill(0),
     mountainPoints: Array(opponents.length + 1).fill(0),
     stageWins: 0,
@@ -37,11 +38,16 @@ function loadGame() {
         Number.isInteger(saved.sector) && saved.sector >= 0 && saved.sector <= sectors.length &&
         Number.isFinite(saved.energy) && Number.isFinite(saved.fatigue)) {
       const initial = freshGame();
+      const hasSprintPoints = validScores(saved.sprintPoints);
+      const hasMountainPoints = validScores(saved.mountainPoints);
+      const hasProgress = saved.stage > 0 || saved.sector > 0 || saved.stageDone === true;
       return {
         ...initial,
         ...saved,
-        sprintPoints: validScores(saved.sprintPoints) ? saved.sprintPoints : initial.sprintPoints,
-        mountainPoints: validScores(saved.mountainPoints) ? saved.mountainPoints : initial.mountainPoints
+        partialJerseys: saved.partialJerseys === true ||
+          (hasProgress && (!hasSprintPoints || !hasMountainPoints)),
+        sprintPoints: hasSprintPoints ? saved.sprintPoints : initial.sprintPoints,
+        mountainPoints: hasMountainPoints ? saved.mountainPoints : initial.mountainPoints
       };
     }
   } catch (error) {
@@ -230,6 +236,7 @@ function renderClassification() {
   }).join("");
   const playerGap = state.gc[0] - leader;
   $("#gc-gap").textContent = playerGap === 0 ? "Líder" : `+${formatTime(playerGap)}`;
+  $("#jersey-legacy-note").classList.toggle("hidden", !state.partialJerseys);
   renderPointsLeader(state.sprintPoints, "#sprint-leader", "#sprint-points");
   renderPointsLeader(state.mountainPoints, "#mountain-leader", "#mountain-points");
 }
@@ -293,7 +300,7 @@ function renderResult(isFinal) {
   const playerRank = getStandings().findIndex((rider) => rider.player) + 1;
   const stageRank = state.result.rank;
   const pointsSummary = isFinal
-    ? `Verde: ${getPointsLeader(state.sprintPoints).name} (${getPointsLeader(state.sprintPoints).points} pts) · Montanha: ${getPointsLeader(state.mountainPoints).name} (${getPointsLeader(state.mountainPoints).points} pts)`
+    ? `${state.partialJerseys ? "Parciais · " : ""}Verde: ${getPointsLeader(state.sprintPoints).name} (${getPointsLeader(state.sprintPoints).points} pts) · Montanha: ${getPointsLeader(state.mountainPoints).name} (${getPointsLeader(state.mountainPoints).points} pts)`
     : [
       state.result.sprintPoints ? `Verde +${state.result.sprintPoints} pts` : "",
       state.result.mountainPoints ? `Montanha +${state.result.mountainPoints} pts` : ""
