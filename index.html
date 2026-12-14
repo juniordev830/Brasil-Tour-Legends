@@ -8,6 +8,7 @@
     <link rel="icon" href="data:,">
     <title>Francis — Tour Legends</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="scene.js" defer></script>
     <script src="game.js" defer></script>
   </head>
   <body>
@@ -48,6 +49,15 @@
               <p id="stage-meta" class="stage-meta"></p>
             </div>
             <span id="stage-badge" class="stage-badge"></span>
+          </div>
+
+          <div class="scene-panel">
+            <canvas id="race-scene" role="img" aria-label="Cena 3D da corrida"></canvas>
+            <div class="scene-hud">
+              <span id="scene-label">CENÁRIO 3D · CORRIDA</span>
+              <span>VISÃO DO PELOTÃO</span>
+            </div>
+            <p id="scene-error" class="scene-error hidden" role="alert"></p>
           </div>
 
           <div class="route-card">

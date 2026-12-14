@@ -283,6 +283,15 @@ function renderRace() {
   $("#route-distance").textContent = `${stage.km} KM`;
   $("#route-start").textContent = stage.from;
   $("#route-finish").textContent = stage.to;
+  if (window.raceScene) {
+    const lastAction = state.actions[state.actions.length - 1];
+    window.raceScene.update({
+      terrain: stage.terrain,
+      stage: state.stage,
+      sector: state.stageDone ? sectors.length : state.sector,
+      effort: lastAction ? lastAction.effort : "steady"
+    });
+  }
   renderProfile(stage, state.stageDone ? sectors.length : state.sector);
 
   $("#energy-fill").style.width = `${state.energy}%`;
@@ -356,7 +365,7 @@ function ride(effortKey) {
     : eventPoints.mountain
       ? ` Subida: +${eventPoints.mountain} pts da montanha.`
       : "";
-  state.actions.push({ score, message: `${message}${eventMessage}`, ...eventPoints });
+  state.actions.push({ score, message: `${message}${eventMessage}`, effort: effortKey, ...eventPoints });
   state.sector += 1;
 
   if (state.sector >= sectors.length) finishStage();
@@ -436,6 +445,14 @@ function showStage(index) {
   $("#route-distance").textContent = `${stage.km} KM`;
   $("#route-start").textContent = stage.from;
   $("#route-finish").textContent = stage.to;
+  if (window.raceScene) {
+    window.raceScene.update({
+      terrain: stage.terrain,
+      stage: index,
+      sector: sectors.length,
+      effort: "steady"
+    });
+  }
   renderProfile(stage, sectors.length);
   $("#action-area").classList.add("hidden");
   $("#stage-result").classList.add("hidden");
