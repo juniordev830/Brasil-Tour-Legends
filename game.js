@@ -145,7 +145,7 @@ function renderClassification() {
   const polka = [...ids].sort((a,b)=>state.kom[b]-state.kom[a] || state.climbWins[b].reduce((d,v,k)=>d||v-state.climbWins[a][k],0) || gcOrder(a,b));
   const white = ids.filter(i=>TourRules.young(riders[i].birth));
   const name = i=>riders[i]?.name || "—";
-  const provisional = state.stage===0 && state.stageDone ? state.provisional : null;
+  const provisional = (state.stage===0 && state.stageDone) || (state.stage===1 && !state.stageDone) ? state.provisional : null;
   const team = teams.map((t,i)=>({name:t.name,time:state.teamTotals[i]})).filter(t=>t.time!==null).sort((a,b)=>a.time-b.time)[0];
   const rows = [
     ["🟨 Amarela",name(ids[0])],
