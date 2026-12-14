@@ -193,6 +193,10 @@
       Math.sin(z * 0.043 + phase * 0.7) * curve * 0.22;
   }
 
+  function playerPosition() {
+    return 5 - Math.min(scene.sector, 4) * 11;
+  }
+
   function buildLandscape() {
     const data = [];
     const mountainStage = scene.terrain === "mountain";
@@ -201,20 +205,27 @@
     const ground = mountainStage ? [0.35, 0.44, 0.3] : rolling ? [0.42, 0.52, 0.31] : [0.45, 0.56, 0.34];
     const peakHeight = mountainStage ? 46 : rolling ? 22 : 11;
     const curve = mountainStage ? 4.2 : rolling ? 3.1 : 1.55;
+    const progress = Math.min(scene.sector, 4);
+    const playerZ = playerPosition();
+    const nearZ = playerZ + 24;
+    const farZ = playerZ - (72 + progress * 44);
     scene.curve = curve;
     scene.phase = randomUnit(scene.stage + 1) * Math.PI * 2;
 
-    quad(data, [-140, -0.16, 32], [140, -0.16, 32], [140, -0.16, -245], [-140, -0.16, -245], ground);
+    quad(data, [-140, -0.16, nearZ], [140, -0.16, nearZ], [140, -0.16, farZ], [-140, -0.16, farZ], ground);
 
-    for (let index = 0; index < 9; index += 1) {
-      const x = (index - 4) * 33 + (randomUnit(index + scene.stage * 7) - 0.5) * 13;
-      const z = -82 - randomUnit(index + scene.stage * 3) * 88;
-      const height = peakHeight * (0.55 + randomUnit(index + 12) * 0.8);
-      mountain(data, x, z, 32 + randomUnit(index + 21) * 24, height, height > 28);
+    for (let rowZ = Math.floor((nearZ - 30) / 38) * 38; rowZ > farZ + 12; rowZ -= 38) {
+      for (let column = -4; column <= 4; column += 1) {
+        const seed = rowZ * 10 + column * 17 + scene.stage * 29;
+        const x = column * 31 + (randomUnit(seed) - 0.5) * 12;
+        if (Math.abs(x - roadCenter(rowZ, curve, scene.phase)) < 17) continue;
+        const height = peakHeight * (0.55 + randomUnit(seed + 12) * 0.8);
+        mountain(data, x, rowZ, 25 + randomUnit(seed + 21) * 23, height, height > 28);
+      }
     }
 
-    for (let z = 23; z > -220; z -= 4) {
-      const nextZ = Math.max(z - 4, -220);
+    for (let z = Math.ceil(nearZ / 4) * 4; z > farZ; z -= 4) {
+      const nextZ = Math.max(z - 4, farZ);
       const center = roadCenter(z, curve, scene.phase);
       const nextCenter = roadCenter(nextZ, curve, scene.phase);
       const roadY = 0.015;
@@ -231,7 +242,7 @@
         [center - 3.55, roadY, z], [center + 3.55, roadY, z],
         [nextCenter + 3.55, roadY, nextZ], [nextCenter - 3.55, roadY, nextZ],
         [0.17, 0.19, 0.2]);
-      if (Math.floor((23 - z) / 4) % 3 === 0) {
+      if (Math.round(z / 4) % 3 === 0) {
         const stripeLength = Math.min(1.7, z - nextZ);
         quad(data,
           [center - 0.055, roadY + 0.012, z],
@@ -242,14 +253,13 @@
       }
     }
 
-    const treeRows = mountainStage ? 13 : 17;
     for (let side = -1; side <= 1; side += 2) {
-      for (let row = 0; row < treeRows; row += 1) {
-        const z = 15 - row * 8.5 - randomUnit(row + side * 19 + scene.stage) * 3;
+      for (let z = Math.floor((nearZ - 5) / 8.5) * 8.5; z > farZ; z -= 8.5) {
+        const seed = Math.round(z * 10) + side * 19 + scene.stage * 31;
         const x = roadCenter(z, curve, scene.phase) +
-          side * (6.2 + randomUnit(row * 2 + side * 7) * 5);
-        const size = 1.1 + randomUnit(row * 3 + side * 11) * (mountainStage ? 2.8 : 2.1);
-        tree(data, x, z, size, color(foliage, 0.82 + randomUnit(row + side * 31) * 0.34));
+          side * (6.2 + randomUnit(seed + 7) * 5);
+        const size = 1.1 + randomUnit(seed + 11) * (mountainStage ? 2.8 : 2.1);
+        tree(data, x, z, size, color(foliage, 0.82 + randomUnit(seed + 31) * 0.34));
       }
     }
 
@@ -435,7 +445,7 @@
     }
     if (visible && canvas.width && canvas.height && scene.staticBuffer) {
       const progress = Math.min(scene.sector, 4);
-      const playerZ = 5 - progress * 11;
+      const playerZ = playerPosition();
       const playerX = roadCenter(playerZ, scene.curve, scene.phase);
       const sway = reducedMotion ? 0 : Math.sin(time * 0.0016) * (scene.effort === "attack" ? 0.075 : 0.025);
       const eye = [playerX + sway, 5, playerZ + 14];
@@ -494,7 +504,11 @@
         scene.stage = stage;
         scene.dirty = true;
       }
-      scene.sector = Math.max(0, Math.min(4, sector));
+      const nextSector = Math.max(0, Math.min(4, sector));
+      if (scene.sector !== nextSector) {
+        scene.sector = nextSector;
+        scene.dirty = true;
+      }
       scene.effort = effort;
       sceneLabel.textContent = `CENÁRIO 3D · ${terrainNames[terrain]} · SETOR ${Math.min(scene.sector + 1, 4)}/4`;
       canvas.setAttribute("aria-label", `Pelotão em cenário tridimensional de ${terrainNames[terrain].toLowerCase()}, setor ${Math.min(scene.sector + 1, 4)} de 4`);

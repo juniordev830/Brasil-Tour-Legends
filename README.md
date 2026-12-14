@@ -23,7 +23,7 @@ This repository contains the first playable browser prototype. It is built with 
 - `data/stages.js` contains the 21-stage route and terrain profiles.
 - `data/riders.js` contains the simulated rider roster and attributes.
 - `game.js` handles race decisions, scoring, saves, and classifications.
-- `scene.js` renders the procedural WebGL 2 race scene.
+- `scene.js` renders the procedural WebGL 2 race scene, expanding the road and landscape ahead as the rider advances.
 - `tests/data.test.js` checks the route and rider data contracts.
 
 Run the data checks with `node --test tests/data.test.js`.
