@@ -4,7 +4,7 @@ Simulador brasileiro independente de ciclismo, com foco inicial em ultramaratona
 
 ## Jogar
 
-Abra `index.html` em um navegador moderno. Não há instalação, dependências ou servidor obrigatório. O modo principal inclui 26 estados + Distrito Federal, 27 eventos, 189 etapas, categorias solo e dupla, energia, desgaste, classificação acumulada, pódio, histórico de resultados por etapa e carreira nacional por pontos. O progresso é salvo no navegador, inclusive antes do primeiro setor. O link antigo `copa.html` redireciona ao novo menu.
+Abra `index.html` em um navegador moderno. Não há instalação, dependências ou servidor obrigatório. O modo principal inclui 26 estados + Distrito Federal, 27 eventos, 189 etapas, categorias solo e dupla, energia, desgaste, classificação acumulada, pódio e histórico de resultados por etapa. A carreira começa no RN; vencer uma etapa libera o próximo estado do calendário. Cada competição começa com uma viagem simulada do aeroporto regional até a largada. A loja oferece bicicletas e suplementos fictícios, comprados com créditos conquistados no jogo, sem transações ou recomendações de saúde reais. O progresso, a viagem e o equipamento são salvos no navegador. O link antigo `copa.html` redireciona ao novo menu.
 
 Os locais são referências geográficas; percursos, altimetria, distâncias, atletas e pontuação são fictícios. O gráfico apresenta ganho de elevação por etapa, não perfil GPS real.
 
@@ -21,6 +21,7 @@ As fases 2–4 são propostas, não recursos implementados. O protótipo não de
 
 ```sh
 node mtb.test.js
+node career.test.js
 node brazil.test.js
 node rules.test.js
 node game.test.js

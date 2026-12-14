@@ -63,12 +63,19 @@ function createMTB() {
   const championshipPoints = [100, 75, 60, 45, 35, 25];
 
   const clamp = value => Math.max(0, Math.min(100, value));
+  const boundedFactor = (value, min, max) => Math.max(min, Math.min(max, value));
 
-  function start(uf, mode) {
+  function start(uf, mode, loadout = {}) {
     if (!events.some(event => event.uf === uf) || !["solo", "duo"].includes(mode)) return null;
     return {
       uf,
       mode,
+      equipment: {
+        bikeId: loadout.bikeId || "starter",
+        supplementId: loadout.supplementId || null,
+        speedFactor: boundedFactor(Number.isFinite(loadout.speedFactor) ? loadout.speedFactor : 1, 1, 1.1),
+        fatigueFactor: boundedFactor(Number.isFinite(loadout.fatigueFactor) ? loadout.fatigueFactor : 1, 0.8, 1)
+      },
       stage: 0,
       sector: 0,
       energy: 100,
@@ -86,13 +93,18 @@ function createMTB() {
     return times.map((_, index) => index).sort((a, b) => times[a] - times[b] || a - b);
   }
 
+  function nextEventUF(uf) {
+    const index = events.findIndex(event => event.uf === uf);
+    return index < 0 ? null : events[(index + 1) % events.length].uf;
+  }
+
   function sectorBaseSeconds(stage) {
     return stage.km / sectorsPerStage / (24 / stage.technical) * 3600
       + stage.gain / sectorsPerStage * 0.6;
   }
 
   function riderSpeed(state, tactic) {
-    return tactic.speed * Math.max(
+    return tactic.speed * state.equipment.speedFactor * Math.max(
       0.62,
       1 - state.fatigue / 300 - Math.max(0, 25 - state.energy) / 180
     );
@@ -163,7 +175,8 @@ function createMTB() {
     next.elapsed += Math.round(sectorBaseSeconds(stage) / speed);
     next.energy = clamp(state.energy - tactic.cost * stage.technical);
     next.fatigue = clamp(
-      state.fatigue + Math.max(0, tactic.cost) * 0.7 - (tactic.cost < 0 ? 3 : 0)
+      state.fatigue + Math.max(0, tactic.cost) * 0.7 * state.equipment.fatigueFactor
+        - (tactic.cost < 0 ? 3 : 0)
     );
     next.partner = clamp(state.partner - (tactic.cost < 0 ? -4 : tactic.cost * 0.83));
     next.sector += 1;
@@ -176,7 +189,7 @@ function createMTB() {
     return championshipPoints[rank - 1] || 0;
   }
 
-  return { events, riders, start, ride, order, points };
+  return { events, riders, start, ride, order, points, nextEventUF };
 }
 
 const MTB = createMTB();

@@ -77,6 +77,16 @@ function testDuoPacingAndLimits() {
   const fatigued = playSeason("AM", "solo", () => "attack");
   assert(fatigued.energy >= 0 && fatigued.energy <= 100);
   assert(fatigued.fatigue >= 0 && fatigued.fatigue <= 100);
+
+  const normalBike = MTB.start("RN", "solo");
+  const upgradedBike = MTB.start("RN", "solo", { bikeId: "test", speedFactor: 1.05 });
+  let normal = normalBike;
+  let upgraded = upgradedBike;
+  for (let sector = 0; sector < 3; sector++) {
+    normal = MTB.ride(normal, "steady");
+    upgraded = MTB.ride(upgraded, "steady");
+  }
+  assert(upgraded.elapsed < normal.elapsed, "bike speed improves stage pace");
 }
 
 function testChampionshipAndAllEvents() {
@@ -84,6 +94,9 @@ function testChampionshipAndAllEvents() {
   assert(MTB.points(6) > 0);
   assert.equal(MTB.points(0), 0);
   assert.equal(MTB.points(7), 0);
+  assert.equal(MTB.nextEventUF("RN"), "SE");
+  assert.equal(MTB.nextEventUF("SC"), "AC");
+  assert.equal(MTB.nextEventUF("XX"), null);
 
   for (const event of MTB.events) {
     const season = playSeason(event.uf, "solo", () => "steady");

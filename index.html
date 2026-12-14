@@ -4,9 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Brazil Cycling Legends — Campeonato Nacional</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="copa.css">
   <script defer src="mtb.js"></script>
+  <script defer src="career.js"></script>
   <script defer src="copa.js"></script>
 </head>
 <body>
@@ -43,7 +45,27 @@
         <ol id="itinerary"></ol>
         <label for="mode">Categoria</label>
         <select id="mode"><option value="solo">Solo</option><option value="duo">Dupla</option></select>
-        <button class="primary-button" id="start" disabled>Iniciar ultramaratona</button>
+        <button class="primary-button" id="start" disabled>Ir ao aeroporto</button>
+        <section id="travel" class="travel-panel" hidden aria-labelledby="travel-title">
+          <p class="travel-kicker">LOGÍSTICA DA COMPETIÇÃO</p>
+          <h3 id="travel-title">Viagem para a prova</h3>
+          <div class="travel-route">
+            <div class="travel-stop" id="airport-stop">
+              <span class="travel-number">01</span>
+              <strong id="airport-name">Aeroporto de origem</strong>
+              <small>Check-in e embarque simulados</small>
+            </div>
+            <span class="travel-connector" aria-hidden="true">✈</span>
+            <div class="travel-stop" id="start-stop">
+              <span class="travel-number">02</span>
+              <strong id="race-start-name">Largada da prova</strong>
+              <small>Deslocamento até o percurso</small>
+            </div>
+          </div>
+          <p id="travel-status" role="status">Apresente-se para o embarque.</p>
+          <button class="primary-button" id="board">Embarcar</button>
+          <button class="primary-button" id="arrive" hidden>Seguir para a largada</button>
+        </section>
         <div id="race" hidden>
           <h2 id="stage"></h2>
           <p id="terrain"></p>
@@ -75,6 +97,29 @@
         <p class="muted">Estrada · Gravel · XCO — planejadas</p>
       </aside>
     </div>
+    <section class="copa-panel shop-panel" aria-labelledby="shop-title">
+      <div class="shop-heading">
+        <div>
+          <h2 id="shop-title">Loja do atleta</h2>
+          <p class="muted">Equipamentos e suplementos fictícios, com efeitos apenas dentro do jogo.</p>
+        </div>
+        <p id="credits" class="credits">1.200 créditos</p>
+      </div>
+      <div class="shop-columns">
+        <div>
+          <h3>Bicicletas</h3>
+          <div id="bike-store" class="shop-products"></div>
+        </div>
+        <div>
+          <h3>Suplementos</h3>
+          <div id="supplement-store" class="shop-products"></div>
+          <label for="prepared-supplement">Preparar para a próxima competição</label>
+          <select id="prepared-supplement"><option value="">Sem suplemento</option></select>
+        </div>
+      </div>
+      <p id="shop-status" role="status"></p>
+      <p class="muted">Créditos são fictícios. Não há compras com dinheiro real nem recomendação de saúde.</p>
+    </section>
     <footer>
       <span>BRAZIL CYCLING LEGENDS · PROJETO INDEPENDENTE</span>
       <span>Locais de referência reais, percursos e atletas simulados.</span>
