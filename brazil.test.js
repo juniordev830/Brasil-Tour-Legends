@@ -6,11 +6,11 @@ function browserTest(engine,ui,html){
  function stub(){return {children:[],value:"",style:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){}}}
  const store=new Map();
  function open(){const nodes=new Map(),buttons=["save","steady","attack"].map(t=>({...stub(),dataset:{tactic:t}}));const document={getElementById(id){if(!nodes.has(id))nodes.set(id,stub());return nodes.get(id)},createElement(){return stub()},querySelectorAll(){return buttons}};const localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};new Function("document","localStorage","confirm",engine+"\n"+ui)(document,localStorage,()=>true);return {nodes,buttons};}
- let page=open();page.nodes.get("start").onclick();page=open();check(page.nodes.get("race").hidden===false,"Restore before first sector");
- for(let i=0;i<28;i++)page.buttons[i%4===3?2:1].onclick();
+ let page=open();page.nodes.get("profile").value="climber";page.nodes.get("profile").onchange();page.nodes.get("start").onclick();page=open();check(page.nodes.get("race").hidden===false,"Restore before first sector");check(page.nodes.get("profile").value==="climber","Restore specialty");check(page.nodes.get("conditions").textContent.length>0,"Conditions HUD");check(page.nodes.get("race-clock").textContent==="00:00:00","Initial clock");page.buttons[1].onclick();check(page.nodes.get("race-clock").textContent!=="00:00:00","Clock advances");
+ for(let i=1;i<28;i++)page.buttons[i%4===3?2:1].onclick();
  check(page.nodes.get("career-progress").value===1,"Career progress");check(page.nodes.get("podium").children.length===3,"Podium");check(page.nodes.get("status").textContent.includes("Posição final"),"Finish");
  page=open();check(page.nodes.get("career-progress").value===1,"Restore career");check(page.nodes.get("elevation").children.length===7,"Stage chart");
  page.nodes.get("mode").value="duo";page.nodes.get("mode").onchange();check(page.nodes.get("career-progress").value===0,"Separate modes");page.nodes.get("start").onclick();check(page.nodes.get("metrics").children.length===3,"Partner energy");
- return "National home and simulated DOM: 10 checks passed";
+ return "National home and simulated DOM: 14 checks passed";
 }
 console.log(browserTest(read('mtb.js'),read('copa.js'),read('index.html')));
