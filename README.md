@@ -19,3 +19,9 @@ This repository contains the first playable browser prototype. It is built with 
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
+
+## Sporting rules (2026)
+
+The [2026 ASO regulations](https://storage-aso.lequipe.fr/ASO/cycling_tdf/tdf26-reglement.pdf), articles 22–26, guide this prototype: official stage coefficients, finish bonuses, finish and intermediate points scales, climbing points, time cuts, youth eligibility (fictional rider birth years), and the three-best-times team standings. Two fictional teams of three riders are simulated. The opening team time trial uses individual sector scores and provisional jersey leaders; the team riding dynamics are not modeled. Road races use one representative sprint and at most one representative climb per stage, rather than actual checkpoint locations. Commissaire exceptions, exact photo-finish ties, full peloton, jersey wearing priority, combativity and penalties are not yet modeled. The first stage is a team time trial and the sixteenth an individual time trial. The updated save key starts a new competition without overwriting the original save.
+
+Run the rules tests with `node rules.test.js`. No dependencies required.
