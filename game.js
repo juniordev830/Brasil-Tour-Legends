@@ -47,6 +47,8 @@ function freshGame() {
     energy: 100,
     fatigue: 0,
     gc: [0, ...opponents.map(() => 0)],
+    sprintPoints: Array(opponents.length + 1).fill(0),
+    mountainPoints: Array(opponents.length + 1).fill(0),
     stageWins: 0,
     stageDone: false,
     actions: [],
@@ -57,11 +59,20 @@ function freshGame() {
 function loadGame() {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey));
+    const validScores = (scores) => Array.isArray(scores) &&
+      scores.length === opponents.length + 1 && scores.every(Number.isFinite);
     if (saved && Array.isArray(saved.gc) && saved.gc.length === opponents.length + 1 &&
+        saved.gc.every(Number.isFinite) &&
         Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage < stages.length &&
         Number.isInteger(saved.sector) && saved.sector >= 0 && saved.sector <= sectors.length &&
         Number.isFinite(saved.energy) && Number.isFinite(saved.fatigue)) {
-      return { ...freshGame(), ...saved };
+      const initial = freshGame();
+      return {
+        ...initial,
+        ...saved,
+        sprintPoints: validScores(saved.sprintPoints) ? saved.sprintPoints : initial.sprintPoints,
+        mountainPoints: validScores(saved.mountainPoints) ? saved.mountainPoints : initial.mountainPoints
+      };
     }
   } catch (error) {
     console.warn("Não foi possível carregar o jogo salvo.", error);
@@ -99,6 +110,42 @@ function currentStage() {
   return stages[state.stage];
 }
 
+function renderPointsLeader(scores, leaderSelector, pointsSelector) {
+  const leader = getPointsLeader(scores);
+  $(leaderSelector).textContent = leader.name;
+  $(pointsSelector).textContent = `${leader.points} pts`;
+}
+
+function getPointsLeader(scores) {
+  const leaderIndex = scores.indexOf(Math.max(...scores));
+  const points = scores[leaderIndex];
+  const name = leaderIndex === 0 ? "Você" : opponents[leaderIndex - 1].name;
+  return { name: points > 0 ? name : "Disputa aberta", points };
+}
+
+function awardClassificationEvent(context, effortKey, sector) {
+  if (!context.classificationEvent) return { sprint: 0, mountain: 0 };
+  const isSprint = context.classificationEvent === "sprint";
+  const points = isSprint ? state.sprintPoints : state.mountainPoints;
+  const before = points[0];
+  const effortScore = effort[effortKey].score + (context.bonuses[effortKey] || 0) + state.energy * 0.03;
+  const scores = [
+    effortScore,
+    ...opponents.map((rider, index) => {
+      const skill = isSprint ? rider.flat : rider.mountain;
+      return skill * 20 + seeded(state.stage, 100 + sector * 10 + index) * 12;
+    })
+  ];
+  const order = scores.map((score, index) => ({ score, index }))
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+  order.forEach((rider, rank) => {
+    points[rider.index] += context.pointTable[rank] || 0;
+  });
+  return isSprint
+    ? { sprint: points[0] - before, mountain: 0 }
+    : { sprint: 0, mountain: points[0] - before };
+}
+
 function renderProfile(stage, progress = state.sector) {
   const svg = $("#route-profile");
   const clampedProgress = clamp(progress, 0, sectors.length);
@@ -126,6 +173,15 @@ function getSectorContext(stage, sector) {
       bonuses: { steady: 3, attack: 4 }
     };
   }
+  if (stage.terrain === "flat" && sector === 1) {
+    return {
+      label: "Sprint intermediário",
+      hint: "Dispute os pontos verdes: atacar rende o maior bônus.",
+      bonuses: { steady: 4, attack: 8 },
+      classificationEvent: "sprint",
+      pointTable: [20, 15, 12, 10, 8, 6]
+    };
+  }
   if (sector === sectors.length - 1 && stage.terrain === "flat") {
     return {
       label: "Sprint final",
@@ -141,14 +197,18 @@ function getSectorContext(stage, sector) {
     return {
       label: "Subida",
       hint: "A subida favorece ataques; poupar também recupera energia.",
-      bonuses: { steady: 2, attack: 7 }
+      bonuses: { steady: 2, attack: 7 },
+      classificationEvent: "mountain",
+      pointTable: [5, 3, 2, 1, 0, 0]
     };
   }
   if (rise >= 6) {
     return {
       label: "Rampa",
       hint: "Na rampa, ataque para ganhar tempo ou mantenha o ritmo.",
-      bonuses: { steady: 2, attack: 5 }
+      bonuses: { steady: 2, attack: 5 },
+      classificationEvent: "mountain",
+      pointTable: [3, 2, 1, 0, 0, 0]
     };
   }
   if (rise <= -12) {
@@ -200,6 +260,8 @@ function renderClassification() {
   }).join("");
   const playerGap = state.gc[0] - leader;
   $("#gc-gap").textContent = playerGap === 0 ? "Líder" : `+${formatTime(playerGap)}`;
+  renderPointsLeader(state.sprintPoints, "#sprint-leader", "#sprint-points");
+  renderPointsLeader(state.mountainPoints, "#mountain-leader", "#mountain-points");
 }
 
 function renderRace() {
@@ -251,11 +313,17 @@ function renderRace() {
 function renderResult(isFinal) {
   const playerRank = getStandings().findIndex((rider) => rider.player) + 1;
   const stageRank = state.result.rank;
+  const pointsSummary = isFinal
+    ? `Verde: ${getPointsLeader(state.sprintPoints).name} (${getPointsLeader(state.sprintPoints).points} pts) · Montanha: ${getPointsLeader(state.mountainPoints).name} (${getPointsLeader(state.mountainPoints).points} pts)`
+    : [
+      state.result.sprintPoints ? `Verde +${state.result.sprintPoints} pts` : "",
+      state.result.mountainPoints ? `Montanha +${state.result.mountainPoints} pts` : ""
+    ].filter(Boolean).join(" · ");
   $("#result-kicker").textContent = isFinal ? "CHEGADA EM PARIS" : `ETAPA ${state.stage + 1} CONCLUÍDA`;
   $("#result-title").textContent = isFinal ? (playerRank === 1 ? "Você é o campeão!" : `Você terminou em ${playerRank}º na geral`) : `${stageRank}º na etapa`;
   $("#result-copy").textContent = isFinal
-    ? `Tempo total: ${formatTime(state.gc[0])}. ${state.stageWins} vitória(s) de etapa.`
-    : `${state.result.copy} Energia para a próxima etapa: ${Math.round(state.energy)}%.`;
+    ? `Tempo total: ${formatTime(state.gc[0])}. ${state.stageWins} vitória(s) de etapa.${pointsSummary ? ` ${pointsSummary}.` : ""}`
+    : `${state.result.copy} Energia para a próxima etapa: ${Math.round(state.energy)}%.${pointsSummary ? ` ${pointsSummary}.` : ""}`;
   const button = $("#next-stage-button");
   button.textContent = isFinal ? "Recomeçar o Tour" : "Próxima etapa →";
 }
@@ -279,14 +347,20 @@ function ride(effortKey) {
   const score = choice.score + terrainBonus - fatiguePenalty - energyPenalty + (seeded(state.stage, state.sector) * 2);
   state.energy = clamp(state.energy - energyCost, 0, 100);
   state.fatigue = clamp(state.fatigue + Math.max(0, energyCost) * 0.8 - (energyCost < 0 ? 2 : 0), 0, 100);
+  const eventPoints = awardClassificationEvent(context, effortKey, state.sector);
   const message = effortKey === "save"
     ? `${choice.label} Energia +${Math.abs(energyCost)}% em ${context.label.toLowerCase()}.`
     : `${choice.label}${terrainBonus ? ` Bônus de ${context.label.toLowerCase()}: +${terrainBonus}.` : ""}`;
-  state.actions.push({ score, message });
+  const eventMessage = eventPoints.sprint
+    ? ` Sprint intermediário: +${eventPoints.sprint} pts verdes.`
+    : eventPoints.mountain
+      ? ` Subida: +${eventPoints.mountain} pts da montanha.`
+      : "";
+  state.actions.push({ score, message: `${message}${eventMessage}`, ...eventPoints });
   state.sector += 1;
 
   if (state.sector >= sectors.length) finishStage();
-  else $("#race-message").textContent = message;
+  else $("#race-message").textContent = `${message}${eventMessage}`;
   saveGame();
   renderRace();
 }
@@ -301,9 +375,14 @@ function finishStage() {
   })];
   const bestScore = Math.max(...scores);
   const times = scores.map((score) => Math.round(stage.km * (stage.terrain === "tt" ? 112 : 108) + (bestScore - score) * 9));
-  const stageRank = times.map((time, index) => ({ time, index })).sort((a, b) => a.time - b.time)
-    .findIndex((rider) => rider.index === 0) + 1;
+  const finishOrder = times.map((time, index) => ({ time, index }))
+    .sort((a, b) => a.time - b.time || a.index - b.index);
+  const stageRank = finishOrder.findIndex((rider) => rider.index === 0) + 1;
   const playerTime = times[0];
+  const finishPoints = stage.terrain === "flat" ? [50, 30, 20, 15, 10, 8] : [25, 18, 14, 10, 8, 6];
+  finishOrder.forEach((rider, rank) => {
+    state.sprintPoints[rider.index] += finishPoints[rank] || 0;
+  });
   state.gc = state.gc.map((time, index) => time + times[index]);
   state.stageWins += stageRank === 1 ? 1 : 0;
   const gap = Math.max(0, ...times) - playerTime;
@@ -311,7 +390,14 @@ function finishStage() {
     ? "Vitória! Você ganhou tempo e a torcida vibra."
     : `Você chegou ${formatTime(Math.max(0, playerTime - Math.min(...times)))} atrás do vencedor.`;
   state.stageDone = true;
-  state.result = { rank: stageRank, copy, time: playerTime, gap };
+  state.result = {
+    rank: stageRank,
+    copy,
+    time: playerTime,
+    gap,
+    sprintPoints: state.actions.reduce((total, action) => total + (action.sprint || 0), 0) + (finishPoints[stageRank - 1] || 0),
+    mountainPoints: state.actions.reduce((total, action) => total + (action.mountain || 0), 0)
+  };
 }
 
 function nextStage() {

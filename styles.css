@@ -163,6 +163,14 @@ h1 em { color: var(--yellow); font-style: normal; }
 .gc-time { color: var(--muted); font: 9px Consolas, "Courier New", monospace; }
 .gc-footer { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
 .gc-footer strong { color: var(--yellow); font: 11px Consolas, "Courier New", monospace; }
+.jersey-list { display: grid; gap: 12px; margin-top: 17px; }
+.jersey-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+.jersey-icon { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; font: 700 12px Arial, sans-serif; }
+.green-jersey { background: #5da944; color: #102014; }
+.polka-jersey { border: 1px solid #e6e5df; background-color: #f0eee7; background-image: radial-gradient(#d94f47 1.5px, transparent 1.7px); background-position: 0 0; background-size: 7px 7px; color: transparent; }
+.jersey-label { display: grid; gap: 3px; color: var(--muted); font-size: 9px; }
+.jersey-label strong { overflow: hidden; color: var(--white); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.jersey-points { color: var(--yellow); font: 10px Consolas, "Courier New", monospace; }
 .stage-count { color: var(--muted); font: 10px Consolas, "Courier New", monospace; }
 .stage-list { display: grid; gap: 5px; max-height: 410px; margin-top: 15px; overflow-y: auto; scrollbar-color: #3a4b52 transparent; scrollbar-width: thin; }
 .stage-item { display: grid; grid-template-columns: 27px 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 8px 6px; border: 0; border-left: 2px solid transparent; background: transparent; color: var(--white); text-align: left; cursor: pointer; }
