@@ -18,6 +18,16 @@ The peloton includes names of well-known professional cyclists as fictional game
 
 This repository contains the first playable browser prototype. It is built with plain HTML, CSS, and JavaScript.
 
+## Source layout
+
+- `data/stages.js` contains the 21-stage route and terrain profiles.
+- `data/riders.js` contains the simulated rider roster and attributes.
+- `game.js` handles race decisions, scoring, saves, and classifications.
+- `scene.js` renders the procedural WebGL 2 race scene.
+- `tests/data.test.js` checks the route and rider data contracts.
+
+Run the data checks with `node --test tests/data.test.js`.
+
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
