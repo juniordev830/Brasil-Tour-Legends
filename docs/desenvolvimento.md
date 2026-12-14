@@ -1,0 +1,82 @@
+# Desenvolvimento
+
+O projeto tem duas entradas principais. [atlas.html](../atlas.html) abre o atlas e a corrida 3D. [index.html](../index.html) abre o campeonato tático. Use o [passo a passo do README](../README.md#rodar-no-computador) para iniciar o servidor local.
+
+## Rodar no GitHub Codespaces
+
+Abra o repositório em um Codespace e rode o comando abaixo no terminal, a partir da raiz do projeto.
+
+```sh
+python3 -m http.server 8080 --bind 0.0.0.0
+```
+
+Na aba **Portas**, abra no navegador o endereço encaminhado da porta **8080** e acrescente `/atlas.html` ao caminho. A rota `/index.html` abre o campeonato tático. Use a porta privada para testar na sua conta. [Encaminhamento de portas no Codespaces](https://docs.github.com/pt/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace).
+
+## Onde fazer cada alteração
+
+| Área | Arquivos | Responsabilidade |
+| --- | --- | --- |
+| Interface do atlas | [atlas.html](../atlas.html), [atlas.css](../atlas.css), [src/atlas.mjs](../src/atlas.mjs), [src/strings.mjs](../src/strings.mjs) | Mapa, seleção de etapas, controles, telemetria, resultados, replay e tradução da interface |
+| Pista e simulação | [src/course.mjs](../src/course.mjs), [src/physics.mjs](../src/physics.mjs) | Perfil da pista jogável, inclinação, regras da corrida, estado dos atletas e classificação |
+| Cena 3D | [src/renderer.mjs](../src/renderer.mjs), [src/scenery.mjs](../src/scenery.mjs), [src/models.mjs](../src/models.mjs) | Câmeras, iluminação, cenário e modelos de ciclistas e bicicletas |
+| Campeonato tático | [index.html](../index.html), [copa.js](../copa.js), [mtb.js](../mtb.js) | Tela do campeonato, decisões por setor, categorias, eventos e carreira nacional |
+| Dados geográficos | [data/](../data/) e [tools/](../tools/) | Catálogo, limites, relevo e scripts de importação. O [guia geográfico](geografia.md) explica as fontes e como reproduzir os dados. |
+| PWA | [manifest.webmanifest](../manifest.webmanifest) e [sw.js](../sw.js) | Identidade do app, instalação e cache para reabrir etapas offline |
+| Protótipo de estrada | [legacy-tour.html](../legacy-tour.html), [game.js](../game.js), [rules.js](../rules.js) | Versão histórica. O endereço [copa.html](../copa.html) redireciona para o campeonato tático. |
+
+O atlas carrega o relevo ao selecionar uma etapa e inicializa o renderizador na largada. O módulo de física avança a prova em passos fixos de 1/60 s, e o renderizador usa esse estado para desenhar a cena. Isso permite testar a corrida com Node.js sem abrir o navegador. [Decisões de arquitetura](arquitetura.md).
+
+### Abrir uma etapa por URL
+
+| Caminho | Resultado |
+| --- | --- |
+| `/atlas.html?uf=RN` | Seleciona o Rio Grande do Norte e sua primeira etapa |
+| `/atlas.html?stage=rn-02` | Seleciona Dunas de Genipabu |
+| `/atlas.html?stage=rn-06` | Seleciona Sol do Seridó |
+
+## Testar
+
+Use Node.js para os testes automatizados. A execução de referência usou Node.js 24.
+
+```sh
+node --test
+```
+
+Para testar a interface em Chromium, instale o Playwright na cópia local e rode o teste de navegador. Esse teste abre um servidor temporário sozinho.
+
+```sh
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node tests/browser-smoke.mjs
+```
+
+O teste percorre o atlas, inicia provas em qualidades diferentes, verifica comandos de toque em um perfil Android emulado e reabre uma etapa offline. O script aceita as opções abaixo para reproduzir um ambiente ou salvar evidências. [Medições e cenários de validação](validacao.md).
+
+| Variável | Uso |
+| --- | --- |
+| `BCL_CHROMIUM` | Caminho para um executável Chromium já instalado |
+| `BCL_PLAYWRIGHT` | Especificador de importação para uma instalação alternativa do Playwright |
+| `BCL_EVIDENCE` | Pasta de destino das capturas e do arquivo de medições |
+| `BCL_VIDEO` | Ativa a captura de quadros do teste quando `BCL_EVIDENCE` está configurada |
+
+## Publicar e depurar
+
+Para publicar, sirva o conteúdo da raiz em uma hospedagem estática. Preserve os caminhos relativos e o tipo MIME de JavaScript para arquivos `.mjs`. A instalação e o cache da PWA precisam de HTTPS na hospedagem ou de `localhost` no desenvolvimento.
+
+| Sintoma | O que verificar |
+| --- | --- |
+| Abriu o campeonato em vez da corrida 3D | Acrescente `/atlas.html` ao endereço |
+| Atlas não carrega ao abrir o arquivo pelo explorador | Inicie o servidor e use `http://localhost:8080/atlas.html` |
+| O botão de largada avisa que a corrida 3D está indisponível | Confira se o navegador aceita WebGL 2 e se a aceleração de hardware está disponível |
+| Offline, uma etapa não aparece | Volte a ficar online, abra a etapa no mesmo endereço e aguarde o carregamento |
+| As teclas não respondem depois de mexer em um menu | Clique na área da corrida para devolver o foco aos controles |
+| Uma atualização publicada ainda mostra arquivos antigos | Verifique no navegador qual service worker está ativo e se a versão nova já assumiu o controle da página |
+
+Ao adicionar módulos essenciais para rodar offline, revise a lista de arquivos do cache em `sw.js`. Ao alterar a versão do cache, confira também a chave usada pelo atlas para guardar a primeira etapa visitada.
+
+## Contribuir
+
+1. Crie uma branch a partir da `main` atualizada.
+2. Reproduza o problema ou confira a etapa antes de editar. Para mudanças de catálogo e relevo, registre as fontes junto aos dados.
+3. Rode os testes Node.js e, se houver mudança de interface, controles ou cache, rode o teste de Chromium.
+4. Abra um pull request com o que mudou e como foi testado. Para mudanças visuais, inclua uma captura do jogo e indique a etapa, a câmera e a qualidade gráfica.
