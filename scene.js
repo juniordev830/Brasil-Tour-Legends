@@ -104,12 +104,16 @@
     stage: -1,
     sector: 0,
     effort: "steady",
+    rearView: false,
     curve: 1.2,
     phase: 0,
     staticBuffer: null,
     staticVertexCount: 0,
     dirty: true
   };
+  const rearViewButton = document.querySelector("#rear-view-button");
+  const nearbyRiders = document.querySelector("#nearby-riders");
+  const sceneViewLabel = document.querySelector("#scene-view-label");
 
   function color(rgb, factor = 1) {
     return [rgb[0] * factor, rgb[1] * factor, rgb[2] * factor];
@@ -207,7 +211,7 @@
     const curve = mountainStage ? 4.2 : rolling ? 3.1 : 1.55;
     const progress = Math.min(scene.sector, 4);
     const playerZ = playerPosition();
-    const nearZ = playerZ + 24;
+    const nearZ = playerZ + (scene.rearView ? 76 : 24);
     const farZ = playerZ - (72 + progress * 44);
     scene.curve = curve;
     scene.phase = randomUnit(scene.stage + 1) * Math.PI * 2;
@@ -448,8 +452,15 @@
       const playerZ = playerPosition();
       const playerX = roadCenter(playerZ, scene.curve, scene.phase);
       const sway = reducedMotion ? 0 : Math.sin(time * 0.0016) * (scene.effort === "attack" ? 0.075 : 0.025);
-      const eye = [playerX + sway, 5, playerZ + 14];
-      const target = [roadCenter(playerZ - 28, scene.curve, scene.phase), 1.25, playerZ - 30];
+      const direction = scene.rearView ? 1 : -1;
+      const eye = scene.rearView
+        ? [playerX + sway, 5, playerZ - 2]
+        : [playerX + sway, 5, playerZ + 14];
+      const target = [
+        roadCenter(playerZ + direction * 30, scene.curve, scene.phase),
+        1.25,
+        playerZ + direction * 30
+      ];
       const viewProjection = multiply(
         perspective(0.9, canvas.width / canvas.height, 0.1, 300),
         lookAt(eye, target)
@@ -465,10 +476,11 @@
       const riderTriangles = [];
       const riderLines = [];
       const pedalPhase = reducedMotion ? 0 : time * (scene.effort === "attack" ? 0.012 : 0.007);
-      addCyclist(riderTriangles, riderLines, playerX, playerZ, 1.55, [0.96, 0.78, 0.17], pedalPhase);
       const opponentOffsets = [-1.8, 1.7, -0.8, 1.9, 0.3];
+      const opponentDistances = [-11, -6, 5, 10, 15];
+      addCyclist(riderTriangles, riderLines, playerX, playerZ, 1.55, [0.96, 0.78, 0.17], pedalPhase);
       opponentOffsets.forEach((offset, index) => {
-        const z = playerZ - 8 - (index % 3) * 4;
+        const z = playerZ + opponentDistances[index];
         const x = roadCenter(z, scene.curve, scene.phase) + offset;
         addCyclist(riderTriangles, riderLines, x, z, 1, rivalColors[index], pedalPhase + index * 0.7);
       });
@@ -490,11 +502,49 @@
     event.preventDefault();
     showError("O contexto 3D foi interrompido. Recarregue a página para restaurar a cena.");
   });
+  rearViewButton.addEventListener("click", () => {
+    scene.rearView = !scene.rearView;
+    scene.dirty = true;
+    rearViewButton.setAttribute("aria-pressed", String(scene.rearView));
+    rearViewButton.innerHTML = scene.rearView
+      ? '<span aria-hidden="true">↷</span> Voltar à visão frontal'
+      : '<span aria-hidden="true">↶</span> Olhar para trás';
+    canvas.setAttribute("aria-label", scene.rearView
+      ? "Visão para trás do ciclista, mostrando os atletas que o seguem"
+      : "Cena tridimensional da corrida vista pelo pelotão");
+    sceneViewLabel.textContent = scene.rearView ? "OLHANDO PARA TRÁS" : "VISÃO DO PELOTÃO";
+    updateNearbyRiders();
+  });
+
+  function updateNearbyRiders() {
+    if (!scene.rearView) {
+      nearbyRiders.textContent = "Confira quem vem atrás do pelotão.";
+      return;
+    }
+    const playerZ = playerPosition();
+    const playerX = roadCenter(playerZ, scene.curve, scene.phase);
+    const closeRiders = scene.riders
+      .map((rider, index) => ({
+        name: rider.name,
+        behind: scene.opponentDistances[index] > 0,
+        distance: Math.hypot(
+          roadCenter(playerZ + scene.opponentDistances[index], scene.curve, scene.phase) +
+            scene.opponentOffsets[index] - playerX,
+          scene.opponentDistances[index]
+        )
+      }))
+      .filter((rider) => rider.behind && rider.distance <= 13)
+      .sort((a, b) => a.distance - b.distance);
+    nearbyRiders.textContent = closeRiders.length
+      ? `${closeRiders.length} ${closeRiders.length === 1 ? "ciclista próximo" : "ciclistas próximos"}: ${closeRiders.map((rider) => rider.name).join(", ")}`
+      : "Nenhum atleta próximo atrás de você.";
+  }
+
   window.addEventListener("resize", resizeCanvas);
   if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas);
 
   window.raceScene = {
-    update({ terrain, stage, sector, effort }) {
+    update({ terrain, stage, sector, effort, riders }) {
       if (!terrainNames[terrain]) {
         showError("Tipo de etapa não reconhecido pelo cenário 3D.");
         return;
@@ -510,8 +560,19 @@
         scene.dirty = true;
       }
       scene.effort = effort;
+      scene.riders = Array.isArray(riders) ? riders : [];
+      scene.opponentOffsets = [-1.8, 1.7, -0.8, 1.9, 0.3];
+      scene.opponentDistances = [-11, -6, 5, 10, 15];
+      const roadNearZ = playerPosition() + (scene.rearView ? 76 : 24);
+      if (scene.lastRoadNearZ !== roadNearZ) {
+        scene.lastRoadNearZ = roadNearZ;
+        scene.dirty = true;
+      }
       sceneLabel.textContent = `CENÁRIO 3D · ${terrainNames[terrain]} · SETOR ${Math.min(scene.sector + 1, 4)}/4`;
-      canvas.setAttribute("aria-label", `Pelotão em cenário tridimensional de ${terrainNames[terrain].toLowerCase()}, setor ${Math.min(scene.sector + 1, 4)} de 4`);
+      canvas.setAttribute("aria-label", scene.rearView
+        ? `Visão para trás do ciclista no cenário ${terrainNames[terrain].toLowerCase()}, setor ${Math.min(scene.sector + 1, 4)} de 4`
+        : `Pelotão em cenário tridimensional de ${terrainNames[terrain].toLowerCase()}, setor ${Math.min(scene.sector + 1, 4)} de 4`);
+      updateNearbyRiders();
     }
   };
 

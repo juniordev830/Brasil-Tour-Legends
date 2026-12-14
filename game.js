@@ -135,6 +135,34 @@ function renderProfile(stage, progress = state.sector) {
   svg.innerHTML = `<defs><linearGradient id="profileFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#f4ca36" stop-opacity=".35"/><stop offset="100%" stop-color="#f4ca36" stop-opacity="0"/></linearGradient></defs><polygon points="0,140 ${points} 640,140" fill="url(#profileFill)"/><polyline points="${points}" fill="none" stroke="#f4ca36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><line x1="0" y1="140" x2="640" y2="140" stroke="#40515a" stroke-width="1"/><line x1="${markerX}" y1="8" x2="${markerX}" y2="140" stroke="#f4ca36" stroke-width="1" stroke-dasharray="4 5" opacity=".8"/><circle cx="${markerX}" cy="${markerY}" r="5" fill="#f3f5f2" stroke="#f4ca36" stroke-width="3"/>`;
 }
 
+function renderMinimap(stage, progress, stageIndex = state.stage) {
+  const svg = $("#minimap-route");
+  const values = stage.profile;
+  const min = Math.min(...values);
+  const range = Math.max(1, Math.max(...values) - min);
+  const points = values.map((height, index) => {
+    const x = 8 + (index / (values.length - 1)) * 144;
+    const y = 68 - ((height - min) / range) * 52;
+    return [x, y];
+  });
+  const route = points.map(([x, y]) => `${x},${y}`).join(" ");
+  const position = clamp(progress, 0, sectors.length) / sectors.length * (points.length - 1);
+  const pointIndex = Math.floor(position);
+  const nextIndex = Math.min(pointIndex + 1, points.length - 1);
+  const ratio = position - pointIndex;
+  const markerX = points[pointIndex][0] + (points[nextIndex][0] - points[pointIndex][0]) * ratio;
+  const markerY = points[pointIndex][1] + (points[nextIndex][1] - points[pointIndex][1]) * ratio;
+  const fill = `8,76 ${route} 152,76`;
+  const checkpoints = [1, 2, 3].map((sector) => {
+    const checkpoint = points[Math.round((sector / sectors.length) * (points.length - 1))];
+    return `<circle class="minimap-checkpoint" cx="${checkpoint[0]}" cy="${checkpoint[1]}" r="2.5"/>`;
+  }).join("");
+
+  svg.innerHTML = `<polygon class="minimap-area" points="${fill}"/><polyline class="minimap-line" points="${route}"/>${checkpoints}<circle class="minimap-player" cx="${markerX}" cy="${markerY}" r="4"/>`;
+  svg.setAttribute("aria-label", `Perfil da etapa ${stageIndex + 1}: setor ${Math.min(progress + 1, sectors.length)} de ${sectors.length}`);
+  $("#minimap-status").textContent = `ETAPA ${String(stageIndex + 1).padStart(2, "0")} · SETOR ${Math.min(progress + 1, sectors.length)}/${sectors.length}`;
+}
+
 function getSectorContext(stage, sector) {
   if (stage.terrain === "tt") {
     return {
@@ -259,10 +287,12 @@ function renderRace() {
       terrain: stage.terrain,
       stage: state.stage,
       sector: state.stageDone ? sectors.length : state.sector,
-      effort: lastAction ? lastAction.effort : "steady"
+      effort: lastAction ? lastAction.effort : "steady",
+      riders: opponents
     });
   }
   renderProfile(stage, state.stageDone ? sectors.length : state.sector);
+  renderMinimap(stage, state.stageDone ? sectors.length : state.sector);
 
   $("#energy-fill").style.width = `${state.energy}%`;
   $("#energy-value").textContent = `${Math.round(state.energy)}%`;
@@ -420,10 +450,12 @@ function showStage(index) {
       terrain: stage.terrain,
       stage: index,
       sector: sectors.length,
-      effort: "steady"
+      effort: "steady",
+      riders: opponents
     });
   }
   renderProfile(stage, sectors.length);
+  renderMinimap(stage, sectors.length, index);
   $("#action-area").classList.add("hidden");
   $("#stage-result").classList.add("hidden");
   $("#sector-value").textContent = "✓";
@@ -441,6 +473,14 @@ document.querySelectorAll(".tactic-button").forEach((button) => {
 });
 $("#start-button").addEventListener("click", startTour);
 $("#next-stage-button").addEventListener("click", nextStage);
+$("#route-minimap").addEventListener("click", (event) => {
+  const button = event.currentTarget;
+  const expanded = button.getAttribute("aria-expanded") !== "true";
+  button.setAttribute("aria-expanded", String(expanded));
+  button.setAttribute("aria-label", expanded
+    ? "Recolher o mapa esquemático da etapa"
+    : "Ampliar o mapa esquemático da etapa");
+});
 $("#stage-list").addEventListener("click", (event) => {
   const button = event.target.closest("[data-stage]");
   if (button) showStage(Number(button.dataset.stage));
