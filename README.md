@@ -1,35 +1,21 @@
-# Francis-Tour-Legends
+# Francis Tour Legends
 
-Francis: Tour Legends é uma simulação 3D de ciclismo por etapas em que você gerencia energia, tática e posicionamento para transformar um jovem ciclista em lenda das grandes voltas.
+Francis Tour Legends is a small, independent browser game about racing a 21-stage Grand Tour. The 2026 edition's stage start and finish towns provide the route framework; distances and terrain profiles are simplified for gameplay. The game is not affiliated with the official Tour de France organization.
 
-## Sobre o projeto
+## Play
 
-O foco do jogo é a decisão durante a prova, não apenas pedalar mais rápido. Em cada etapa, o jogador precisa equilibrar esforço, leitura do pelotão e momento certo de atacar ou se proteger, pensando também no desgaste acumulado ao longo da volta.
+Open `index.html` in a modern browser. No installation, build step, or server is required. Progress is saved in the browser's local storage.
 
-## O que você gerencia
+At each of the four sectors in a stage, choose to **save energy**, **hold a steady pace**, or **attack**. Your decisions affect stage time, energy, and fatigue. Energy carries between stages, with additional recovery after the two rest days. Finish all 21 stages to see your final general classification.
 
-- **Energia:** quando gastar, quando economizar e como chegar inteiro às subidas e aos trechos decisivos.
-- **Tática:** seguir rodas, marcar adversários, trabalhar em equipe e escolher o momento do ataque.
-- **Posicionamento:** evitar ficar preso no pelotão, buscar vento a favor e entrar bem colocado nos trechos estreitos e nas chegadas.
-- **Progressão:** transformar um jovem ciclista em referência das grandes voltas ao longo das temporadas.
+## Stages
 
-## Status
+The route follows the 2026 edition's start and finish towns, from Barcelona to Paris. The stage distances and profiles shown in the game are simplified gameplay values and are not an official route guide.
 
-Projeto em desenvolvimento inicial. Este repositório ainda não publica uma build jogável; por enquanto ele guarda a concepção do jogo e servirá como base para o protótipo.
+## Project status
 
-## Roadmap
+This repository contains the first playable browser prototype. It is built with plain HTML, CSS, and JavaScript.
 
-- [ ] Definir o protótipo jogável de uma etapa
-- [ ] Implementar o sistema de energia e desgaste
-- [ ] Implementar posicionamento no pelotão e leitura de adversários
-- [ ] Criar etapas com perfis diferentes: plana, montanha e contrarrelógio
-- [ ] Adicionar progressão de carreira e temporadas
-- [ ] Publicar instruções de instalação e execução quando houver build
+## License
 
-## Como contribuir
-
-Sugestões de mecânicas, etapas e balanceamento são bem-vindas. Abra uma issue descrevendo a ideia, o problema que ela resolve no jogo e, se possível, um exemplo de como ela funcionaria em uma etapa.
-
-## Licença
-
-Este projeto está licenciado sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
