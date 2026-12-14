@@ -1,5 +1,5 @@
 const stages = [
-  { from: "Barcelona", to: "Barcelona", km: 19, type: "CRI", terrain: "tt", profile: [18, 19, 17, 18, 16, 18, 17, 19] },
+  { from: "Barcelona", to: "Barcelona", km: 19.6, type: "CRE", terrain: "tt", profile: [18, 19, 17, 18, 16, 18, 17, 19] },
   { from: "Tarragona", to: "Barcelona", km: 178, type: "Plano", terrain: "flat", profile: [15, 17, 16, 20, 17, 18, 16, 15] },
   { from: "Granollers", to: "Les Angles", km: 196, type: "Montanha", terrain: "mountain", profile: [15, 19, 28, 38, 53, 65, 77, 82] },
   { from: "Carcassonne", to: "Foix", km: 170, type: "Montanha", terrain: "mountain", profile: [17, 20, 23, 31, 39, 57, 48, 65] },
@@ -35,7 +35,10 @@ const effort = {
   steady: { score: 19, cost: 5, label: "Ritmo constante: sem perder contato com o pelotão." },
   attack: { score: 27, cost: 13, label: "Ataque lançado! O pelotão precisa responder." }
 };
-const saveKey = "francis-tour-legends-2026";
+const saveKey = "francis-tour-legends-2026-rules-v2";
+const riders = [{name:"Você", birth:2003}, ...opponents.map((r,i)=>({...r,birth:[2000,2003,2002,1998,1999][i]}))];
+const teams = [{name:"Francis",ids:[0,2,4]},{name:"Peloton",ids:[1,3,5]}];
+const zero = () => riders.map(()=>0);
 const $ = (selector) => document.querySelector(selector);
 let state = loadGame();
 
@@ -48,6 +51,8 @@ function freshGame() {
     fatigue: 0,
     gc: [0, ...opponents.map(() => 0)],
     stageWins: 0,
+    points: zero(), kom: zero(), wins: zero(), sprintWins: zero(), places: zero(), lastPlace: zero(), ttFraction: zero(),
+    climbWins: riders.map(()=>[0,0,0,0,0]), out: riders.map(()=>false), teamTotals: [0,0], provisional: null,
     stageDone: false,
     actions: [],
     result: null
@@ -120,27 +125,42 @@ function renderStages() {
 }
 
 function getStandings() {
-  return [
-    { name: "Você", time: state.gc[0], player: true },
-    ...opponents.map((rider, index) => ({ name: rider.name, time: state.gc[index + 1], player: false }))
-  ].sort((a, b) => a.time - b.time);
+  return riders.map((r,i)=>({name:r.name,time:state.gc[i],player:i===0,i}))
+    .filter(r=>!state.out[r.i]).sort((a,b)=>a.time-b.time || state.ttFraction[a.i]-state.ttFraction[b.i] || state.places[a.i]-state.places[b.i] || state.lastPlace[a.i]-state.lastPlace[b.i] || a.i-b.i);
 }
 
 function renderClassification() {
   const standings = getStandings();
-  const leader = standings[0].time;
+  const leader = standings[0]?.time ?? 0;
   $("#gc-list").innerHTML = standings.map((rider, index) => {
     const gap = rider.time - leader;
     const timeLabel = index === 0 ? formatTime(rider.time) : `+${formatTime(gap)}`;
     return `<li class="gc-row ${rider.player ? "player" : ""}"><span class="gc-rank">${String(index + 1).padStart(2, "0")}</span><span class="gc-name">${rider.name}</span><span class="gc-time">${timeLabel}</span></li>`;
   }).join("");
   const playerGap = state.gc[0] - leader;
-  $("#gc-gap").textContent = playerGap === 0 ? "Líder" : `+${formatTime(playerGap)}`;
+  $("#gc-gap").textContent = state.out[0] ? "Fora do tempo limite" : playerGap === 0 ? "Líder" : `+${formatTime(playerGap)}`;
+  const ids = standings.map(r=>r.i);
+  const gcOrder = (a,b)=>ids.indexOf(a)-ids.indexOf(b);
+  const green = [...ids].sort((a,b)=>state.points[b]-state.points[a] || state.wins[b]-state.wins[a] || state.sprintWins[b]-state.sprintWins[a] || gcOrder(a,b));
+  const polka = [...ids].sort((a,b)=>state.kom[b]-state.kom[a] || state.climbWins[b].reduce((d,v,k)=>d||v-state.climbWins[a][k],0) || gcOrder(a,b));
+  const white = ids.filter(i=>TourRules.young(riders[i].birth));
+  const name = i=>riders[i]?.name || "—";
+  const provisional = state.stage===0 && state.stageDone ? state.provisional : null;
+  const team = teams.map((t,i)=>({name:t.name,time:state.teamTotals[i]})).filter(t=>t.time!==null).sort((a,b)=>a.time-b.time)[0];
+  const rows = [
+    ["🟨 Amarela",name(ids[0])],
+    ["🟩 Verde",provisional ? name(provisional.green)+" · provisória" : name(green[0])+" · "+(state.points[green[0]]||0)+" pts"],
+    ["⚪🔴 Bolinhas",provisional ? name(provisional.kom)+" · provisória" : name(polka[0])+" · "+(state.kom[polka[0]]||0)+" pts"],
+    ["⬜ Branca",name(white[0])],
+    ["Equipes",team ? team.name+" · "+formatTime(team.time) : "—"]
+  ];
+  $("#jersey-list").textContent = "";
+  rows.forEach(([label,value])=>{const li=document.createElement("li");li.className="gc-row";li.style.gridTemplateColumns="1fr 1fr";li.textContent=label+" — "+value;$("#jersey-list").append(li);});
 }
 
 function renderRace() {
   const stage = currentStage();
-  const isFinal = state.stage === stages.length - 1 && state.stageDone;
+  const isFinal = state.stageDone && (state.stage === stages.length - 1 || state.out[0]);
   $("#welcome-panel").classList.toggle("hidden", state.started);
   $("#race-panel").classList.toggle("hidden", !state.started);
   $("#race-label").textContent = state.started ? "TOUR DE FRANCE · 2026" : "GRANDE VOLTA · 21 ETAPAS";
@@ -152,7 +172,7 @@ function renderRace() {
 
   $("#stage-kicker").textContent = `ETAPA ${String(state.stage + 1).padStart(2, "0")} / 21`;
   $("#stage-route").textContent = `${stage.from} → ${stage.to}`;
-  $("#stage-meta").textContent = `${stage.km} km de jogo · ${stage.type === "CRI" ? "contrarrelógio individual" : stage.type.toLowerCase()}`;
+  $("#stage-meta").textContent = `${stage.km} km de jogo · ${stage.type === "CRE" ? "contrarrelógio por equipes (simulado)" : stage.type === "CRI" ? "contrarrelógio individual" : stage.type.toLowerCase()}`;
   $("#stage-badge").textContent = stage.type;
   $("#route-distance").textContent = `${stage.km} KM`;
   $("#route-start").textContent = stage.from;
@@ -182,6 +202,13 @@ function renderRace() {
 
 function renderResult(isFinal) {
   const playerRank = getStandings().findIndex((rider) => rider.player) + 1;
+  if (state.out[0]) {
+    $("#result-kicker").textContent = "FORA DO TEMPO LIMITE";
+    $("#result-title").textContent = "Eliminado da competição";
+    $("#result-copy").textContent = state.result.copy;
+    $("#next-stage-button").textContent = "Recomeçar o Tour";
+    return;
+  }
   const stageRank = state.result.rank;
   $("#result-kicker").textContent = isFinal ? "CHEGADA EM PARIS" : `ETAPA ${state.stage + 1} CONCLUÍDA`;
   $("#result-title").textContent = isFinal ? (playerRank === 1 ? "Você é o campeão!" : `Você terminou em ${playerRank}º na geral`) : `${stageRank}º na etapa`;
@@ -231,23 +258,46 @@ function finishStage() {
     const effortBase = stage.terrain === "tt" ? 72 : 68;
     return effortBase + terrainSkill * 5 + seeded(state.stage, index + 10) * 13 - state.fatigue * 0.025;
   })];
-  const bestScore = Math.max(...scores);
-  const times = scores.map((score) => Math.round(stage.km * (stage.terrain === "tt" ? 112 : 108) + (bestScore - score) * 9));
-  const stageRank = times.map((time, index) => ({ time, index })).sort((a, b) => a.time - b.time)
-    .findIndex((rider) => rider.index === 0) + 1;
+  const active = scores.map((_,i)=>i).filter(i=>!state.out[i]);
+  const bestScore = Math.max(...active.map(i=>scores[i]));
+  const rawTimes = scores.map(score=>stage.km*(stage.terrain==="tt"?112:108)+(bestScore-score)*9);
+  const times = rawTimes.map(t=>Math.round(t));
+  const order = TourRules.rank(rawTimes,state.out);
+  const winner = times[order[0]];
+  const limit = TourRules.timeLimit(state.stage,stage.km,winner);
+  const stageRank = order.indexOf(0)+1;
+  // Checkpoints are abstractions of the four playable sectors, not real GPS positions.
+  const checkpoint = sector => TourRules.rank([ -state.actions[sector].score, ...opponents.map((r,i)=>-(scores[i+1]/4 + (seeded(state.stage+sector,i+30)-0.5)*8)) ],state.out);
+  const sprintOrder = checkpoint(1);
+  const climbOrder = checkpoint(2);
+  if (state.stage===0) state.provisional={green:sprintOrder[0],kom:checkpoint(3)[0]};
+  if (TourRules.road(state.stage)) {
+    sprintOrder.forEach((i,p)=>{state.points[i]+=TourRules.sprint(p);if(p===0)state.sprintWins[i]++;});
+    // One representative categorized climb per hilly/mountain stage in this prototype.
+    const category = stage.terrain==="mountain" ? (TourRules.coefficients[state.stage]===5?"HC":"1") : stage.terrain==="hilly"?"3":null;
+    if(category) climbOrder.forEach((i,p)=>{state.kom[i]+=TourRules.climb(category,p);if(p===0)state.climbWins[i][["HC","1","2","3","4"].indexOf(category)]++;});
+  }
+  order.forEach((i,p)=>{
+    state.gc[i]+=times[i]-TourRules.bonus(state.stage,p);
+    state.points[i]+=TourRules.finishPoints(state.stage,p);
+    state.places[i]+=p+1; state.lastPlace[i]=p+1;
+    if(state.stage===15)state.ttFraction[i]=rawTimes[i]-times[i];
+    if(p===0)state.wins[i]++;
+    if(times[i]>limit)state.out[i]=true;
+  });
+  teams.forEach((t,i)=>{const time=TourRules.teamTime(times,t.ids,state.out);state.teamTotals[i]=time===null||state.teamTotals[i]===null?null:state.teamTotals[i]+time;});
   const playerTime = times[0];
-  state.gc = state.gc.map((time, index) => time + times[index]);
-  state.stageWins += stageRank === 1 ? 1 : 0;
-  const gap = Math.max(0, ...times) - playerTime;
-  const copy = stageRank === 1
-    ? "Vitória! Você ganhou tempo e a torcida vibra."
-    : `Você chegou ${formatTime(Math.max(0, playerTime - Math.min(...times)))} atrás do vencedor.`;
-  state.stageDone = true;
-  state.result = { rank: stageRank, copy, time: playerTime, gap };
+  state.stageWins += stageRank===1?1:0;
+  const bonus = TourRules.bonus(state.stage,stageRank-1);
+  const copy = (state.out[0] ? "Fora do tempo limite." : stageRank===1?"Vitória de etapa!":`Diferença para o vencedor: ${formatTime(playerTime-winner)}.`)
+    + ` Tempo: ${formatTime(playerTime)} · Limite: ${formatTime(limit)} · Bonificação: ${bonus}s · Verde: ${state.points[0]} pts · Montanha: ${state.kom[0]} pts.`;
+  state.stageDone=true;
+  state.result={rank:stageRank,copy,time:playerTime,gap:playerTime-winner,limit,bonus};
 }
 
 function nextStage() {
-  if (state.stage === stages.length - 1) {
+  if (!state.stageDone) return;
+  if (state.stage === stages.length - 1 || state.out[0]) {
     state = freshGame();
   } else {
     const finishedStage = state.stage;
