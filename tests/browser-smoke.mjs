@@ -1,0 +1,179 @@
+/*
+  Run with Playwright installed: node tests/browser-smoke.mjs
+  Optional: BCL_PLAYWRIGHT=file:///path/to/playwright/index.mjs
+            BCL_CHROMIUM=/path/to/chromium BCL_EVIDENCE=/absolute/output/path
+*/
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium, devices } = await import(process.env.BCL_PLAYWRIGHT || 'playwright');
+const root = fileURLToPath(new URL('..', import.meta.url));
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const server = createServer(async (request, response) => {
+  const req = new URL(request.url, 'http://localhost');
+  const filename = resolve(root, '.' + (req.pathname === '/' ? '/index.html' : req.pathname));
+  try {
+    if (!filename.startsWith(root.endsWith(sep) ? root : root + sep)) throw new Error('outside test directory');
+    response.setHeader('Content-Type', types[extname(filename)] || 'application/octet-stream');
+    response.end(await readFile(filename));
+  } catch {
+    response.statusCode = 404;
+    response.end();
+  }
+});
+await new Promise(done => server.listen(0, '127.0.0.1', done));
+const origin = `http://127.0.0.1:${server.address().port}`;
+const evidence = process.env.BCL_EVIDENCE;
+if (evidence) await mkdir(evidence, { recursive: true });
+
+const chromiumArgs = ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--no-proxy-server'];
+const browser = await chromium.launch({ executablePath: process.env.BCL_CHROMIUM || undefined, args: chromiumArgs });
+const issues = [];
+async function watch(page) {
+  page.on('pageerror', error => issues.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') issues.push(`${message.text()} ${message.location().url}`); });
+  page.on('requestfailed', request => issues.push(`${request.failure().errorText} ${request.url()}`));
+  page.on('response', response => { if (response.status() >= 400) issues.push(`${response.status()} ${response.url()}`); });
+}
+async function screen(page, file, fullPage = false) {
+  if (evidence) await page.screenshot({ path: resolve(evidence, file), fullPage, animations: 'disabled' });
+}
+async function measure(page) {
+  return page.locator('#race-canvas').evaluate(canvas => ({ ...canvas.dataset, cssWidth: canvas.clientWidth, cssHeight: canvas.clientHeight }));
+}
+async function begin(page) {
+  await page.locator('#launch').click();
+  await page.locator('#race-canvas[data-triangles]').waitFor();
+  assert.ok(Number((await measure(page)).triangles) > 1000);
+}
+async function touch(page, selector) {
+  const target = await page.locator(selector).boundingBox();
+  const client = await page.context().newCDPSession(page);
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: target.x + target.width/2, y: target.y + target.height/2 }] });
+  await page.waitForFunction(() => Number.parseInt(document.getElementById('hud-speed').textContent) >= 7);
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+try {
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const page = await desktop.newPage();
+  await watch(page);
+  await page.goto(origin);
+  await page.getByRole('button', {name:'Iniciar ultramaratona'}).click();
+  await page.getByRole('button', {name:'Ritmo'}).click();
+  const prior = await page.locator('#race-clock').innerText();
+  assert.notEqual(prior, '00:00:00');
+  await page.reload();
+  assert.equal(await page.locator('#race-clock').innerText(), prior);
+  await page.locator('#current-atlas').click();
+  await page.waitForFunction(() => document.getElementById("state-select")?.value === "RN");
+  assert.equal(await page.locator('#state-select').inputValue(), 'RN');
+  assert.equal(await page.locator('#state-shapes path').count(), 27);
+  assert.equal(await page.locator('#stage-list button').count(), 7);
+  await page.locator('#reference-image').evaluate(img => img.decode());
+  await page.locator('#route-graphics').waitFor();
+  await page.evaluate(() => scrollTo(0, 0));
+  await screen(page, 'atlas-brasil.png', true);
+  await begin(page);
+  const defaultStats = await measure(page);
+  const videoFrames = [];
+  let capture;
+  if (process.env.BCL_VIDEO && evidence) {
+    capture = await desktop.newCDPSession(page);
+    capture.on('Page.screencastFrame', ({ data, sessionId, metadata }) => {
+      videoFrames.push({ data, timestamp: metadata.timestamp });
+      void capture.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+    });
+    await capture.send('Page.startScreencast', { format: 'jpeg', quality: 80, maxWidth: 1120, maxHeight: 780, everyNthFrame: 1 });
+  }
+  await page.keyboard.down('ArrowUp');
+  await page.waitForFunction(() => Number.parseInt(document.getElementById('hud-speed').textContent) > 15);
+  await screen(page, 'corrida-natal.png');
+  await page.keyboard.press('KeyC');
+  assert.equal(await page.locator('#camera').inputValue(), 'helmet');
+  await page.locator('#camera').selectOption('drone');
+  await page.waitForTimeout(1200);
+  await screen(page, 'drone-natal.png');
+  if (capture) {
+    await capture.send('Page.stopScreencast');
+    if (videoFrames.length > 1) {
+      const escaped = [];
+      for (const [i, frame] of videoFrames.entries()) {
+        const name = `demo-${String(i).padStart(4, '0')}.jpg`;
+        await writeFile(resolve(evidence, name), Buffer.from(frame.data, 'base64'));
+        const duration = videoFrames[i + 1]?.timestamp - frame.timestamp;
+        escaped.push(`file '${name}'`);
+        escaped.push(`duration ${Number.isFinite(duration) ? Math.max(.03, duration).toFixed(4) : '0.15'}`);
+        if (i === videoFrames.length - 1) escaped.push(`file '${name}'`);
+      }
+      await writeFile(resolve(evidence, 'demo-frames.txt'), escaped.join('\n') + '\n');
+    }
+  }
+  await page.keyboard.up('ArrowUp');
+  await page.locator('#pause').click();
+  const paused = await page.locator('#hud-time').innerText();
+  await page.waitForTimeout(180);
+  assert.equal(await page.locator('#hud-time').innerText(), paused);
+  await page.locator('#exit').click();
+
+  await page.locator('#state-select').selectOption('AM');
+  assert.equal(await page.locator('#stage-list button').count(), 7);
+  assert.match(await page.locator('#route-provenance').innerText(), /regional/);
+  await page.locator('#stage-list button').nth(1).click();
+  await page.waitForFunction(() => document.getElementById("elevation-summary").textContent.includes("Mapzen"));
+  await page.locator('#language').selectOption('en');
+  assert.equal(await page.locator('#launch').innerText(), 'Start 3D race');
+  await page.locator('#language').selectOption('es');
+  assert.equal(await page.locator('#launch').innerText(), 'Iniciar carrera 3D');
+  await page.locator('#language').selectOption('pt-BR');
+  await page.locator('#bike').selectOption('gravel');
+  await page.locator('#quality').selectOption('high');
+  await begin(page);
+  const highStats = await measure(page);
+  await screen(page, 'corrida-amazonia.png');
+  await page.locator('#exit').click();
+
+  await page.locator('#state-select').selectOption('RN');
+  await page.locator('#stage-list button').nth(5).click();
+  await page.locator('#quality').selectOption('ultra');
+  await begin(page);
+  const ultraStats = await measure(page);
+  await page.locator('#camera').selectOption('drone');
+  await screen(page, 'corrida-serido.png');
+  await desktop.close();
+
+  const mobile = await browser.newContext({ ...devices['Pixel 7'] });
+  const phone = await mobile.newPage();
+  await watch(phone);
+  await phone.goto(origin + '/atlas.html?stage=rn-03');
+  assert.equal(await phone.locator('#quality').inputValue(), 'low');
+  assert.equal(await phone.locator('#route-title').innerText(), 'Rota dos Ventos');
+  assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await phone.evaluate(() => navigator.serviceWorker.ready);
+  const manifest = await phone.request.get(origin + '/manifest.webmanifest');
+  assert.equal((await manifest.json()).display, 'standalone');
+  await begin(phone);
+  await touch(phone, '[data-control="pedal"]');
+  const androidStats = await measure(phone);
+  assert.ok(Number(androidStats.width) < 400, JSON.stringify(androidStats));
+  assert.ok(Number(androidStats.calls) < Number(highStats.calls), JSON.stringify({ highStats, androidStats }));
+  await screen(phone, 'android-rota-dos-ventos.png');
+  await phone.locator('#exit').click();
+  await mobile.setOffline(true);
+  await phone.reload();
+  await phone.locator('#route-graphics').waitFor();
+  await begin(phone);
+  await mobile.close();
+
+  const result = { chromium: browser.version(), defaultStats, highStats, ultraStats, androidStats, errors: issues, videoFrames: videoFrames.length };
+  if (evidence) await writeFile(resolve(evidence, 'medicoes.json'), JSON.stringify(result, null, 2) + '\n');
+  console.log(JSON.stringify(result, null, 2));
+  assert.deepEqual(issues, []);
+} finally {
+  await browser.close();
+  await new Promise(done => server.close(done));
+}
