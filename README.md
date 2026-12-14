@@ -6,7 +6,7 @@ Francis Tour Legends is a small, independent browser game about racing a 21-stag
 
 Open `index.html` in a modern browser. No installation, build step, or server is required. Progress is saved in the browser's local storage.
 
-At each of the four sectors in a stage, choose to **save energy**, **hold a steady pace**, or **attack**. Your decisions affect stage time, energy, and fatigue. Energy carries between stages, with additional recovery after the two rest days. Finish all 21 stages to see your final general classification.
+At each of the four sectors in a stage, choose to **save energy**, **hold a steady pace**, or **attack**. Tactical bonuses and energy recovery now respond to the local terrain, and the route profile marks your current position. Your decisions affect stage time, energy, and fatigue. Energy carries between stages, with additional recovery after the two rest days. Finish all 21 stages to see your final general classification.
 
 ## Stages
 
