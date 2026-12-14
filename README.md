@@ -1,38 +1,34 @@
 # Brazil Cycling Legends
 
-Simulador brasileiro independente de ciclismo, com foco inicial em ultramaratonas MTB. Projetado para evoluir para um público mundial, sem vínculo com competições ou federações oficiais.
+Simulador independente de ciclismo. Explore 189 etapas nos 26 estados e no Distrito Federal, das dunas de Genipabu às serras do Sul.
 
 ## Jogar
 
-Abra `index.html` em um navegador moderno. Não há instalação, dependências ou servidor obrigatório. O modo principal inclui 26 estados + Distrito Federal, 27 eventos, 189 etapas, categorias solo e dupla, energia, desgaste, classificação acumulada, pódio da etapa e carreira nacional por pontos. O progresso é salvo no navegador, inclusive antes do primeiro setor. O link antigo `copa.html` redireciona ao novo menu.
+```sh
+python -m http.server 8080
+```
 
-Os locais são referências geográficas; percursos, altimetria, distâncias, atletas e pontuação são fictícios. O gráfico apresenta ganho de elevação por etapa, não perfil GPS real.
+Abra [http://localhost:8080/atlas.html](http://localhost:8080/atlas.html) para selecionar etapa, modalidade, equipe, ciclista e pneus. Use W ou ↑ para pedalar, S ou ↓ para frear, A/D para virar, Shift para sprint, F para beber, G para se alimentar, C para trocar de câmera e Esc para pausar.
 
-## Roadmap
+No Android, abra o atlas por HTTPS no Chrome. Use os botões de toque e o item **Instalar app** ou **Adicionar à tela inicial** do navegador. A qualidade Baixo é o padrão em celulares. O cache permite voltar a etapas visitadas sem rede.
 
-- Fase 1 (atual): MTB maratona, interface responsiva 2D, calendário e carreira local.
-- Fase 2: estrada, gravel e XCO com regras específicas; idiomas PT-BR/EN/ES; equipes e atributos de atletas.
-- Fase 3: cenários brasileiros detalhados e animações; avaliação de motor 3D e licenciamento de dados geográficos.
-- Fase 4: multijogador online, versões PC e mobile.
+O [Campeonato tático](index.html) também funciona por arquivo local. Inclui solo e dupla, escolha de ritmo por setor, classificação acumulada e carreira nacional. O endereço antigo `copa.html` leva ao campeonato. O protótipo histórico de estrada está em `legacy-tour.html`.
 
-As fases 2–4 são propostas, não recursos implementados. O protótipo não depende de Unreal Engine.
+## Geografia e corrida
+
+- Atlas com imagem de satélite do Brasil, limites estaduais, altimetria regional em todas as etapas e sete traçados de referência no RN. A pista 3D usa terreno e percursos adaptados. [Mapas, dados e créditos](docs/geografia.md).
+- MTB, Gravel e Estrada com características próprias. Equipes e atletas fictícios, vento, calor, chuva, lama, vácuo, fadiga, hidratação, abastecimento, desgaste, furos e quedas simuladas.
+- Seis participantes por prova, sete modos de câmera, replay de sessão, classificação, pódio e carreira local. Quatro níveis gráficos e três idiomas na interface do atlas. [Arquitetura e escopo](docs/arquitetura.md).
 
 ## Testes
 
 ```sh
-node mtb.test.js
-node race-depth.test.js
-node brazil.test.js
-node rules.test.js
-node game.test.js
+node --test
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node tests/browser-smoke.mjs
 ```
 
-## Legado
+O teste de navegador aceita `BCL_CHROMIUM` e `BCL_EVIDENCE` para usar outro Chromium e gravar evidências.
 
-O protótipo Francis Tour Legends está preservado em `legacy-tour.html`, `game.js` e `rules.js`, fora do menu principal. Seus dados salvos permanecem separados. A versão brasileira preserva a chave anterior do modo MTB para compatibilidade. O jogo de estrada é um protótipo simplificado, não uma representação oficial do Tour de France.
-
-Licença MIT; veja LICENSE.
-
-## Estratégia de corrida
-
-Escolha o atleta completo, escalador ou de resistência antes da prova. Cada setor tem terreno e clima simulados, determinísticos por UF, etapa e setor. Chuva reduz a velocidade, calor aumenta o custo energético e subidas favorecem escaladores. Os cinco rivais têm perfis, energia e táticas próprios, independentes da ação do jogador. Poupar energia pode ser mais eficiente que atacar o tempo todo. O HUD mostra clima, terreno e tempo acumulado. Os valores são parâmetros de jogo, não previsão meteorológica ou dados fisiológicos reais. O formato de salvamento por ações foi mantido; corridas gravadas com a versão anterior são reprocessadas com as novas regras, mas os melhores resultados de carreira já registrados são mantidos.
+[Licença do código](LICENSE) · [Licenças de dados e imagens](docs/geografia.md#fontes-e-licenças)
