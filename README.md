@@ -18,7 +18,7 @@ O [Campeonato tático](index.html) também funciona por arquivo local. Inclui so
 
 - Atlas com imagem de satélite do Brasil, limites estaduais, altimetria regional em todas as etapas e sete traçados de referência no RN. A pista 3D usa terreno e percursos adaptados. [Mapas, dados e créditos](docs/geografia.md).
 - MTB, Gravel e Estrada com características próprias. Equipes e atletas fictícios, vento, calor, chuva, lama, vácuo, fadiga, hidratação, abastecimento, desgaste, furos e quedas simuladas.
-- Seis participantes por prova, sete modos de câmera, replay de sessão, classificação, pódio e carreira local. Quatro níveis gráficos e três idiomas na interface do atlas. [Arquitetura e escopo](docs/arquitetura.md).
+- Seis participantes por prova, sete modos de câmera, replay de sessão, classificação, pódio e carreira local. Quatro níveis gráficos e três idiomas na interface do atlas. [Arquitetura e escopo](docs/arquitetura.md). [Relatório de validação e desempenho](docs/validacao.md).
 
 ## Testes
 

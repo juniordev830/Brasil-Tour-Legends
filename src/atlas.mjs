@@ -33,7 +33,10 @@ const regions = {
 };
 
 function read(key) {
-  try { return JSON.parse(localStorage.getItem(key)) || {}; }
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  }
   catch { return {}; }
 }
 function save(key, value) {
@@ -88,7 +91,12 @@ function applyLanguage() {
   setupSelect('camera', translatedOptions(cameraModes), settings.camera);
   showBest();
   showCareer();
-  if (race) updateHUD();
+  if (race) {
+    const stage = stages.find(([id]) => id === race.course.id);
+    $('race-stage').textContent = `${regions[stage[1]]} · ${text('reference')}`;
+    addCredits(stage);
+    updateHUD();
+  }
 }
 function loadGeo(stage) {
   const [id, uf] = stage;
@@ -132,6 +140,22 @@ function polyline(svg, points, intensity) {
   }
 }
 
+function anchorMap(svg, first, second) {
+  const [, lon, lat] = first;
+  const [, endLon, endLat] = second;
+  const centerX = (lon + endLon) / 2, centerY = (lat + endLat) / 2;
+  const scale = Math.min(250 / Math.max(.62, Math.abs(lon - endLon)), 75 / Math.max(.26, Math.abs(lat - endLat)));
+  const x = value => 160 + (value - centerX) * scale;
+  const y = value => 52 + (centerY - value) * scale;
+  svg.replaceChildren(
+    graphic('image', { href: new URL('../assets/brasil-satelite.webp', import.meta.url),
+      x: x(-74), y: y(6), width: 41 * scale, height: 41 * scale, preserveAspectRatio: 'none' }),
+    graphic('line', { x1: x(lon), y1: y(lat), x2: x(endLon), y2: y(endLat), stroke: '#ffe976', 'stroke-width': 2, 'stroke-dasharray': '4 3' }),
+    graphic('circle', { cx: x(lon), cy: y(lat), r: 4.1, fill: '#ffe976', stroke: '#152018', 'stroke-width': 1.2 }),
+    graphic('circle', { cx: x(endLon), cy: y(endLat), r: 3, fill: '#ffffff', stroke: '#152018', 'stroke-width': 1.2 })
+  );
+}
+
 function nationalMarker(stage) {
   const [, , , [, lon, lat], [, endLon, endLat]] = stage;
   const project = (x, y) => [(x + 74) * 11, (6 - y) * 11.5];
@@ -167,6 +191,8 @@ function setCurrent(stage, focusStage = null) {
     $('reference-credit').replaceChildren(credit, document.createTextNode(' · '), license);
   }
   $('source-link').href = rn ? urls.rn : urls.tourism;
+  $('openstreetmap-link').href = `https://www.openstreetmap.org/#map=12/${start[2]}/${start[1]}`;
+  $('route-map-title').textContent = text(rn ? 'routeMap' : 'anchorMap');
   $('google-link').href = start[0] === end[0] ?
     'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${start[0]}, ${regions[uf]}, Brasil`) :
     'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(`${start[0]}, ${uf}, Brasil`) +
@@ -188,11 +214,11 @@ function setCurrent(stage, focusStage = null) {
     if (version !== viewVersion) return;
     const lines = rn ? data.samples.map(row => [row[0], row[1]]) : [];
     const elevations = rn ? data.samples.map(row => row[7]) : data.map(row => row[5]);
-    $('route-line').parentElement.hidden = !rn;
     if (rn) polyline($('route-line'), lines, false);
+    else anchorMap($('route-line'), start, end);
     polyline($('elevation-line'), elevations.map((e, i) => [i, e]), true);
     $('elevation-line').setAttribute('aria-label', text('profile'));
-    $('route-line').setAttribute('aria-label', text('routeMap'));
+    $('route-line').setAttribute('aria-label', text(rn ? 'routeMap' : 'anchorMap'));
     $('elevation-summary').textContent = rn ?
       `${number(data.meters / 1000, 1)} km · ${number(data.gain)} m D+ · © OpenStreetMap · Copernicus` :
       `${text('regionElev')} ${number(Math.min(...data.flat()))}–${number(Math.max(...data.flat()))} m · Mapzen`;
@@ -374,7 +400,10 @@ async function launch() {
 }
 function stopViewer() {
   cancelAnimationFrame(loop);
-  viewer?.dispose();
+  if (viewer) {
+    $('race-canvas').removeEventListener('webglcontextlost', onContextLost);
+    viewer.dispose();
+  }
   viewer = null;
   race = null;
   playingReplay = false;
@@ -436,6 +465,9 @@ for (const id of ['bike', 'team', 'rider', 'tires', 'quality', 'camera']) {
 }
 $('launch').onclick = launch;
 $('exit').onclick = exit;
+document.querySelector('.masthead a[href="#atlas"]').addEventListener('click', () => {
+  if (race) exit();
+});
 $('restart').onclick = launch;
 $('pause').onclick = () => { togglePause(); $('viewport').focus({ preventScroll: true }); };
 $('drink').onclick = () => { if (race) supply(race, 'drink'); $('viewport').focus({ preventScroll: true }); };

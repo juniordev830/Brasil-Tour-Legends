@@ -11,6 +11,7 @@ const rows = {
   satellite: ['Satélite','Satellite','Satélite'],
   chooseState: ['Estado ou Distrito Federal','State or Federal District','Estado o Distrito Federal'],
   routeMap: ['Traçado de referência','Reference route','Trazado de referencia'],
+  anchorMap: ['Âncoras geográficas','Geographic anchors','Referencias geográficas'],
   profile: ['Perfil de elevação','Elevation profile','Perfil de elevación'],
   sources: ['Fontes geográficas ↗','Geographic sources ↗','Fuentes geográficas ↗'],
   setup: ['Garagem','Garage','Garaje'], discipline: ['Modalidade','Discipline','Modalidad'],

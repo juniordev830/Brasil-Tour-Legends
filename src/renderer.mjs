@@ -221,6 +221,7 @@ export function createRenderer(canvas, course, config) {
       });
       resources.forEach(resource => resource.dispose());
       renderer.dispose();
+      renderer.forceContextLoss();
     }
   };
 }

@@ -5,3 +5,5 @@ body{background:radial-gradient(ellipse at 75% 0%,#344b36 0%,#101820 55%);min-he
 
 .atlas-link { color: #f3d85d; text-decoration: underline; text-underline-offset: .2em; }
 .stage-atlas-link { display: inline-block; margin: .5rem .5rem .75rem 0; }
+
+.atlas-entry { display: inline-flex; width: auto; text-decoration: none; margin-top: .35rem; }
