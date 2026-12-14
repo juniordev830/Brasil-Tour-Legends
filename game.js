@@ -22,6 +22,49 @@ const stages = [
   { from: "Thoiry", to: "Paris Champs-Élysées", km: 130, type: "Plano", terrain: "flat", profile: [17, 18, 16, 19, 18, 16, 19, 17] }
 ];
 
+const weatherConditions = {
+  tailwind: {
+    label: "Vento favorável",
+    icon: "↗",
+    description: "O vento ajuda nas acelerações. Atacar rende mais.",
+    score: { save: -1, steady: 1, attack: 4 },
+    extraAttackCost: 0
+  },
+  headwind: {
+    label: "Vento contrário",
+    icon: "↙",
+    description: "Resista ao vento: poupar e manter o ritmo são mais eficientes.",
+    score: { save: 3, steady: 1, attack: -3 },
+    extraAttackCost: 1
+  },
+  crosswind: {
+    label: "Vento lateral",
+    icon: "↔",
+    description: "O pelotão fica exposto. Ritmo constante oferece mais controle.",
+    score: { save: -1, steady: 4, attack: 1 },
+    extraAttackCost: 0
+  },
+  rain: {
+    label: "Chuva",
+    icon: "☂",
+    description: "Pista escorregadia: ataques custam mais energia e são arriscados.",
+    score: { save: 3, steady: 1, attack: -4 },
+    extraAttackCost: 2
+  },
+  heat: {
+    label: "Calor",
+    icon: "☀",
+    description: "O calor aumenta o desgaste. Poupar energia ganha valor.",
+    score: { save: 3, steady: 1, attack: -4 },
+    extraAttackCost: 3
+  }
+};
+const weatherByStage = [
+  "crosswind", "tailwind", "rain", "headwind", "heat", "rain", "tailwind",
+  "crosswind", "headwind", "heat", "tailwind", "rain", "crosswind", "heat",
+  "headwind", "tailwind", "rain", "crosswind", "headwind", "rain", "tailwind"
+];
+
 const sectors = ["Saída", "Meio da etapa", "Trecho decisivo", "Final"];
 const opponents = [
   { name: "Léo Martin", mountain: 1.3, flat: 0.9 },
@@ -101,7 +144,7 @@ function seeded(stage, rider) {
 }
 
 function currentStage() {
-  return stages[state.stage];
+  return { ...stages[state.stage], weather: weatherConditions[weatherByStage[state.stage]] };
 }
 
 function renderProfile(stage) {
@@ -112,6 +155,13 @@ function renderProfile(stage) {
     return `${x},${y}`;
   }).join(" ");
   svg.innerHTML = `<defs><linearGradient id="profileFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#f4ca36" stop-opacity=".35"/><stop offset="100%" stop-color="#f4ca36" stop-opacity="0"/></linearGradient></defs><polygon points="0,140 ${points} 640,140" fill="url(#profileFill)"/><polyline points="${points}" fill="none" stroke="#f4ca36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><line x1="0" y1="140" x2="640" y2="140" stroke="#40515a" stroke-width="1"/>`;
+}
+
+function renderWeather(stage) {
+  $("#weather-icon").textContent = stage.weather.icon;
+  $("#weather-title").textContent = stage.weather.label;
+  $("#weather-copy").textContent = stage.weather.description;
+  $("#weather-tactics").textContent = `Poupar ${stage.weather.score.save > 0 ? "+" : ""}${stage.weather.score.save} · Manter ${stage.weather.score.steady > 0 ? "+" : ""}${stage.weather.score.steady} · Atacar ${stage.weather.score.attack > 0 ? "+" : ""}${stage.weather.score.attack}`;
 }
 
 function renderStages() {
@@ -174,6 +224,7 @@ function renderRace() {
   $("#stage-route").textContent = `${stage.from} → ${stage.to}`;
   $("#stage-meta").textContent = `${stage.km} km de jogo · ${stage.type === "CRE" ? "contrarrelógio por equipes (simulado)" : stage.type === "CRI" ? "contrarrelógio individual" : stage.type.toLowerCase()}`;
   $("#stage-badge").textContent = stage.type;
+  renderWeather(stage);
   $("#route-distance").textContent = `${stage.km} KM`;
   $("#route-start").textContent = stage.from;
   $("#route-finish").textContent = stage.to;
@@ -233,15 +284,19 @@ function ride(effortKey) {
   const terrainBonus = stage.terrain === "mountain" && effortKey === "attack" ? 6
     : stage.terrain === "flat" && effortKey === "steady" ? 3
       : stage.terrain === "tt" && effortKey !== "save" ? 4 : 0;
+  const weatherBonus = stage.weather.score[effortKey];
+  const extraAttackCost = effortKey === "attack" ? stage.weather.extraAttackCost : 0;
   const fatiguePenalty = state.fatigue * 0.08;
   const energyPenalty = state.energy < 25 ? (25 - state.energy) * 0.22 : 0;
-  const score = choice.score + terrainBonus - fatiguePenalty - energyPenalty + (seeded(state.stage, state.sector) * 2);
-  state.energy = clamp(state.energy - choice.cost, 0, 100);
-  state.fatigue = clamp(state.fatigue + Math.max(0, choice.cost) * 0.8 - (choice.cost < 0 ? 2 : 0), 0, 100);
+  const score = choice.score + terrainBonus + weatherBonus - fatiguePenalty - energyPenalty + (seeded(state.stage, state.sector) * 2);
+  const energyCost = choice.cost + extraAttackCost;
+  state.energy = clamp(state.energy - energyCost, 0, 100);
+  state.fatigue = clamp(state.fatigue + Math.max(0, energyCost) * 0.8 - (energyCost < 0 ? 2 : 0), 0, 100);
   const message = effortKey === "save"
     ? `${choice.label} Energia +${Math.abs(choice.cost)}%.`
     : `${choice.label}${terrainBonus ? ` Vantagem tática no perfil: +${terrainBonus}.` : ""}`;
-  state.actions.push({ score, message });
+  const weatherMessage = ` Clima: ${weatherBonus > 0 ? "+" : ""}${weatherBonus} tático${extraAttackCost ? ` · +${extraAttackCost} energia gasta` : ""}.`;
+  state.actions.push({ score, message: message + weatherMessage });
   state.sector += 1;
 
   if (state.sector >= sectors.length) finishStage();
@@ -325,10 +380,12 @@ function showStage(index) {
     return;
   }
   const stage = stages[index];
+  const stageWithWeather = { ...stage, weather: weatherConditions[weatherByStage[index]] };
   $("#stage-kicker").textContent = `ETAPA ${String(index + 1).padStart(2, "0")} / 21 · CONCLUÍDA`;
   $("#stage-route").textContent = `${stage.from} → ${stage.to}`;
   $("#stage-meta").textContent = `${stage.km} km de jogo · ${stage.type}`;
   $("#stage-badge").textContent = stage.type;
+  renderWeather(stageWithWeather);
   $("#route-distance").textContent = `${stage.km} KM`;
   $("#route-start").textContent = stage.from;
   $("#route-finish").textContent = stage.to;

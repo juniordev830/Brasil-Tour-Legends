@@ -31,6 +31,6 @@ Esses testes também são executados automaticamente no GitHub Actions em cada p
 
 ## Legado
 
-O protótipo Francis Tour Legends está preservado em `legacy-tour.html`, `game.js` e `rules.js`, fora do menu principal. Seus dados salvos permanecem separados. A versão brasileira preserva a chave anterior do modo MTB para compatibilidade. O jogo de estrada é um protótipo simplificado, não uma representação oficial do Tour de France.
+O protótipo Francis Tour Legends está preservado em `legacy-tour.html`, `game.js` e `rules.js`, fora do menu principal. Seus dados salvos permanecem separados. A versão brasileira preserva a chave anterior do modo MTB para compatibilidade. O jogo de estrada é um protótipo simplificado, não uma representação oficial do Tour de France. As etapas do legado incluem clima simulado (vento favorável/contrário, vento lateral, chuva e calor), que altera a pontuação das táticas e o custo energético dos ataques.
 
 Licença MIT; veja LICENSE.
