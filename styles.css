@@ -112,6 +112,29 @@ h1 em { color: var(--yellow); font-style: normal; }
 .stage-heading h1 { margin: 0 0 9px; font-size: clamp(32px, 4vw, 46px); }
 .stage-meta { margin: 0; color: var(--muted); font-size: 13px; }
 .stage-badge { flex: 0 0 auto; padding: 8px 10px; border: 1px solid var(--line); color: var(--yellow); font: 10px Consolas, "Courier New", monospace; text-transform: uppercase; }
+.scene-panel { position: relative; height: clamp(230px, 29vw, 340px); margin-bottom: 14px; overflow: hidden; border: 1px solid #344850; background: #8db9c2; }
+.scene-panel::after { position: absolute; inset: 0; background: linear-gradient(180deg, #10182088 0%, transparent 28%, transparent 72%, #10182088 100%); content: ""; pointer-events: none; }
+#race-scene { display: block; width: 100%; height: 100%; }
+.scene-hud { position: absolute; z-index: 1; right: 13px; bottom: 11px; left: 13px; display: flex; justify-content: space-between; gap: 12px; color: #fff; font: 9px Consolas, "Courier New", monospace; letter-spacing: .1em; text-shadow: 0 1px 5px #101820; pointer-events: none; }
+.scene-tools { position: absolute; z-index: 2; top: 12px; left: 12px; display: grid; gap: 7px; max-width: min(230px, 44%); }
+.scene-tool-button { display: inline-flex; align-items: center; justify-self: start; gap: 6px; min-height: 34px; padding: 0 10px; border: 1px solid #ffffff72; background: #101820cc; color: #fff; cursor: pointer; font-size: 10px; }
+.scene-tool-button:hover, .scene-tool-button[aria-pressed="true"] { border-color: var(--yellow); background: #101820ed; }
+.scene-tool-button span { color: var(--yellow); font-size: 17px; }
+.scene-tool-button:focus-visible, .route-minimap:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.nearby-riders { margin: 0; padding: 6px 8px; background: #101820bf; color: #fff; font-size: 9px; line-height: 1.4; text-shadow: 0 1px 4px #101820; }
+.route-minimap { position: absolute; z-index: 2; top: 12px; right: 12px; display: grid; gap: 3px; width: 158px; padding: 8px; border: 1px solid #ffffff72; background: #101820dc; color: #fff; text-align: left; cursor: pointer; transition: width .2s, background .2s; }
+.route-minimap:hover, .route-minimap[aria-expanded="true"] { border-color: var(--yellow); background: #101820f2; }
+.route-minimap[aria-expanded="true"] { width: 220px; }
+.minimap-heading { display: flex; justify-content: space-between; color: #fff; font: 8px Consolas, "Courier New", monospace; letter-spacing: .1em; }
+.minimap-heading span:last-child { color: var(--yellow); font-size: 13px; line-height: 8px; }
+#minimap-route { display: block; width: 100%; height: 68px; overflow: visible; }
+.route-minimap[aria-expanded="true"] #minimap-route { height: 118px; }
+.minimap-line { fill: none; stroke: #f4ca36; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.minimap-area { fill: #f4ca36; fill-opacity: .15; }
+.minimap-checkpoint { fill: #edf2e8; stroke: #101820; stroke-width: 1.5; }
+.minimap-player { fill: #ef785c; stroke: #fff; stroke-width: 2; }
+.minimap-status { color: #dce5e3; font: 8px Consolas, "Courier New", monospace; }
+.scene-error:not(.hidden) { position: absolute; z-index: 2; inset: 50% 12px auto; margin: 0; color: #fff; font-size: 12px; text-align: center; transform: translateY(-50%); }
 .route-card, .classification, .stages, .status-card { border: 1px solid var(--line); background: var(--panel); }
 .route-card { padding: 17px 19px 13px; }
 .route-topline { display: flex; justify-content: space-between; color: #b0bec1; font-size: 9px; letter-spacing: .1em; }
@@ -156,13 +179,23 @@ h1 em { color: var(--yellow); font-style: normal; }
 .sidebar-heading h2 { font-size: 21px; }
 .yellow-jersey { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #75662c; border-radius: 50%; color: var(--yellow); }
 .gc-list { display: grid; gap: 0; margin: 17px 0 0; padding: 0; list-style: none; }
-.gc-row { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 8px; min-height: 42px; border-top: 1px solid var(--line); }
+.gc-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--line); }
 .gc-rank { color: #788b91; font: 10px Consolas, "Courier New", monospace; }
+.gc-profile { display: grid; min-width: 0; gap: 2px; }
 .gc-name { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.gc-role { color: #81939a; font-size: 8px; }
 .gc-row.player .gc-name { color: var(--yellow); font-weight: 700; }
 .gc-time { color: var(--muted); font: 9px Consolas, "Courier New", monospace; }
 .gc-footer { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
 .gc-footer strong { color: var(--yellow); font: 11px Consolas, "Courier New", monospace; }
+.jersey-list { display: grid; gap: 12px; margin-top: 17px; }
+.jersey-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 9px; }
+.jersey-icon { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; font: 700 12px Arial, sans-serif; }
+.green-jersey { background: #5da944; color: #102014; }
+.polka-jersey { border: 1px solid #e6e5df; background-color: #f0eee7; background-image: radial-gradient(#d94f47 1.5px, transparent 1.7px); background-position: 0 0; background-size: 7px 7px; color: transparent; }
+.jersey-label { display: grid; gap: 3px; color: var(--muted); font-size: 9px; }
+.jersey-label strong { overflow: hidden; color: var(--white); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.jersey-points { color: var(--yellow); font: 10px Consolas, "Courier New", monospace; }
 .stage-count { color: var(--muted); font: 10px Consolas, "Courier New", monospace; }
 .stage-list { display: grid; gap: 5px; max-height: 410px; margin-top: 15px; overflow-y: auto; scrollbar-color: #3a4b52 transparent; scrollbar-width: thin; }
 .stage-item { display: grid; grid-template-columns: 27px 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 8px 6px; border: 0; border-left: 2px solid transparent; background: transparent; color: var(--white); text-align: left; cursor: pointer; }
@@ -191,6 +224,14 @@ footer { display: flex; justify-content: space-between; padding: 19px 5vw; borde
   .welcome-panel { min-height: initial; }
   .welcome-copy { padding: 30px 24px; }
   .welcome-art { min-height: 220px; }
+  .scene-panel { height: 240px; }
+  .scene-tools { top: 8px; left: 8px; max-width: 42%; }
+  .scene-tool-button { min-height: 32px; padding: 0 7px; font-size: 9px; }
+  .nearby-riders { font-size: 8px; }
+  .route-minimap { top: 8px; right: 8px; width: 128px; padding: 6px; }
+  .route-minimap[aria-expanded="true"] { width: 174px; }
+  #minimap-route { height: 55px; }
+  .route-minimap[aria-expanded="true"] #minimap-route { height: 90px; }
   .mountain { left: -120px; }
   .mountain-back { left: 30px; }
   .stage-heading { margin-top: 24px; }

@@ -8,6 +8,9 @@
     <link rel="icon" href="data:,">
     <title>Francis — Tour Legends</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="data/stages.js" defer></script>
+    <script src="data/riders.js" defer></script>
+    <script src="scene.js" defer></script>
     <script src="game.js" defer></script>
   </head>
   <body>
@@ -48,6 +51,27 @@
               <p id="stage-meta" class="stage-meta"></p>
             </div>
             <span id="stage-badge" class="stage-badge"></span>
+          </div>
+
+          <div class="scene-panel">
+            <canvas id="race-scene" role="img" aria-label="Cena 3D da corrida"></canvas>
+            <div class="scene-hud">
+              <span id="scene-label">CENÁRIO 3D · CORRIDA</span>
+              <span id="scene-view-label">VISÃO DO PELOTÃO</span>
+            </div>
+            <div class="scene-tools">
+              <button id="rear-view-button" class="scene-tool-button" type="button" aria-pressed="false">
+                <span aria-hidden="true">↶</span> Olhar para trás
+              </button>
+              <p id="nearby-riders" class="nearby-riders" role="status">Confira quem vem atrás do pelotão.</p>
+            </div>
+            <button id="route-minimap" class="route-minimap" type="button" aria-expanded="false"
+              aria-label="Ampliar o mapa esquemático da etapa">
+              <span class="minimap-heading"><span>MAPA DA ETAPA</span><span aria-hidden="true">⌕</span></span>
+              <svg id="minimap-route" viewBox="0 0 160 82" role="img" aria-label="Percurso da etapa com posição atual"></svg>
+              <span id="minimap-status" class="minimap-status"></span>
+            </button>
+            <p id="scene-error" class="scene-error hidden" role="alert"></p>
           </div>
 
           <div class="route-card">
@@ -107,11 +131,26 @@
           <ol id="gc-list" class="gc-list"></ol>
           <div class="gc-footer"><span>Sua diferença</span><strong id="gc-gap">—</strong></div>
         </section>
+        <section class="classification jersey-classification">
+          <div class="sidebar-heading"><div><p class="kicker">DISPUTAS PARALELAS</p><h2>Camisas</h2></div></div>
+          <div class="jersey-list">
+            <div class="jersey-row">
+              <span class="jersey-icon green-jersey" aria-hidden="true">V</span>
+              <span class="jersey-label">Pontos <strong id="sprint-leader">Disputa aberta</strong></span>
+              <span id="sprint-points" class="jersey-points">0 pts</span>
+            </div>
+            <div class="jersey-row">
+              <span class="jersey-icon polka-jersey" aria-hidden="true">●</span>
+              <span class="jersey-label">Montanha <strong id="mountain-leader">Disputa aberta</strong></span>
+              <span id="mountain-points" class="jersey-points">0 pts</span>
+            </div>
+          </div>
+        </section>
         <section class="stages">
           <div class="sidebar-heading"><div><p class="kicker">O PERCURSO</p><h2>Etapas</h2></div><span id="stage-count" class="stage-count">0 / 21</span></div>
           <div id="stage-list" class="stage-list"></div>
         </section>
-        <p class="disclaimer">Simulação independente para entretenimento. Não afiliada à organização oficial do Tour de France.</p>
+        <p class="disclaimer">Simulação independente. Ciclistas reais são personagens fictícios; atributos e resultados não são oficiais. Sem afiliação ao Tour de France.</p>
       </aside>
     </main>
     <footer><span>FRANCIS TOUR LEGENDS</span><span>FEITO PARA QUEM AMA A ESTRADA</span></footer>
