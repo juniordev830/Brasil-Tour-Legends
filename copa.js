@@ -1,10 +1,23 @@
 (function browser(){
  const $=id=>document.getElementById(id),key="uci-copa-mtb-v1";
- const read=()=>{try{const v=JSON.parse(localStorage.getItem(key));return v&&Array.isArray(v.actions)&&v.actions.length<=28&&v.records&&typeof v.records==="object"?v:null;}catch{return null;}};
+ const read=()=>{try{
+  const v=JSON.parse(localStorage.getItem(key));
+  if(v===null)return null;
+  const validActions=Array.isArray(v?.actions)&&v.actions.length<=28&&v.actions.every(a=>["save","steady","attack"].includes(a));
+  const validRecords=v?.records&&typeof v.records==="object"&&!Array.isArray(v.records)&&Object.entries(v.records).every(([key,rank])=>{
+   const [savedMode,uf,...extra]=key.split(":");
+   return extra.length===0&&["solo","duo"].includes(savedMode)&&MTB.events.some(e=>e.uf===uf)&&Number.isInteger(rank)&&rank>=1&&rank<=6;
+  });
+  if(!v||typeof v!=="object"||Array.isArray(v)||!validActions||!validRecords||typeof v.active!=="boolean"){
+   console.warn("O progresso salvo está inválido e será reiniciado.");
+   return null;
+  }
+  return v;
+ }catch(error){console.warn("Não foi possível carregar o progresso salvo.",error);return null;}};
  let saved=read(),records=saved?.records||{},selected=saved?.uf||"RN",mode=saved?.mode||"solo",actions=saved?.actions||[],state=(saved?.active||actions.length)?MTB.start(selected,mode):null;
  if(!MTB.events.some(e=>e.uf===selected)){selected="RN";state=null;actions=[];} if(!["solo","duo"].includes(mode)){mode="solo";state=null;actions=[];}
  if(state)for(const a of actions)state=MTB.ride(state,a);
- const save=()=>{try{localStorage.setItem(key,JSON.stringify({uf:selected,mode,actions,records,active:!!state}));}catch{}};
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify({uf:selected,mode,actions,records,active:!!state}));}catch(error){console.warn("Não foi possível salvar o progresso neste navegador.",error);}};
  const format=t=>{const x=Math.round(t);return [Math.floor(x/3600),Math.floor(x%3600/60),x%60].map(v=>String(v).padStart(2,"0")).join(":");};
  const add=(parent,tag,str)=>{const el=document.createElement(tag);el.textContent=str;parent.append(el);return el;};
  for(const region of new Set(MTB.events.map(e=>e.region))){const el=add($("region"),"option",region);el.value=region;}
