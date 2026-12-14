@@ -1,1 +1,130 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brazil Cycling Legends — Campeonato Nacional</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="copa.css"><script defer src="mtb.js"></script><script defer src="copa.js"></script></head><body><header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">B</span> BRAZIL <strong>CYCLING LEGENDS</strong></a><span class="edition">TEMPORADA NACIONAL · MTB</span></header><main class="copa"><section class="copa-hero"><p class="kicker">CAMPEONATO NACIONAL · MTB</p><h1>O BRASIL É <em>O SEU PERCURSO.</em></h1><p>27 destinos · 189 etapas · 5 regiões</p><p class="muted">Simulador independente de ultramaratonas. Percursos, distâncias e dados fictícios; sem afiliação oficial.</p></section><div class="tour-stats"><div><strong>27</strong><span>Unidades federativas</span></div><div><strong>189</strong><span>Etapas</span></div><div><strong>5</strong><span>Regiões</span></div><div><strong>2</strong><span>Categorias jogáveis</span></div></div><div class="copa-grid"><section class="copa-panel"><h2>Calendário brasileiro</h2><label for="region">Região</label><select id="region"><option value="">Todas as regiões</option></select><div id="events" class="event-grid"></div></section><section class="copa-panel"><h2 id="event-title">Escolha seu evento</h2><p id="event-desc"></p><p id="event-stats" class="event-stats"></p><h3>Ganho de elevação por etapa</h3><div id="elevation" class="elevation"></div><ol id="itinerary"></ol><label for="mode">Categoria</label><select id="mode"><option value="solo">Solo</option><option value="duo">Dupla</option></select><button class="primary-button" id="start" disabled>Iniciar ultramaratona</button><div id="race" hidden><h2 id="stage"></h2><p id="terrain"></p><div id="sector-track" class="sector-track"></div><div id="metrics"></div><div class="tactic-options"><button class="tactic-button" data-tactic="save">Poupar</button><button class="tactic-button" data-tactic="steady">Ritmo</button><button class="tactic-button attack-button" data-tactic="attack">Atacar</button></div><p id="status" role="status"></p><h3>Classificação acumulada</h3><ol id="standings"></ol><h3>Pódio da última etapa</h3><ol id="podium"></ol></div></section><aside class="copa-panel"><h2>Campeonato</h2><p id="championship"></p><progress id="career-progress" max="27" value="0" aria-label="Eventos concluídos"></progress><ol id="completed"></ol><p class="muted">Melhor resultado de cada UF por categoria. Pontuação própria da simulação.</p><hr><h3>Modalidades</h3><p>MTB maratona · disponível</p><p class="muted">Estrada · Gravel · XCO — planejadas</p></aside></div><footer><span>BRAZIL CYCLING LEGENDS · PROJETO INDEPENDENTE</span><span>Locais de referência reais, percursos e atletas simulados.</span></footer></main></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Brazil Cycling Legends — Campeonato Nacional</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="copa.css">
+  <script defer src="mtb.js"></script>
+  <script defer src="career.js"></script>
+  <script defer src="copa.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">B</span> BRAZIL <strong>CYCLING LEGENDS</strong></a>
+    <span class="edition">TEMPORADA NACIONAL · MTB</span>
+  </header>
+  <main class="copa">
+    <section class="copa-hero">
+      <p class="kicker">CAMPEONATO NACIONAL · MTB</p>
+      <h1>O BRASIL É <em>O SEU PERCURSO.</em></h1>
+      <p>27 destinos · 189 etapas · 5 regiões</p>
+      <p class="muted">27 percursos cênico-culturais conceituais de 200 km. Distâncias e traçados de jogo, sem afiliação oficial ou validação GPS.</p>
+    </section>
+    <div class="tour-stats">
+      <div><strong>27</strong><span>Unidades federativas</span></div>
+      <div><strong>189</strong><span>Etapas</span></div>
+      <div><strong>5</strong><span>Regiões</span></div>
+      <div><strong>2</strong><span>Categorias jogáveis</span></div>
+    </div>
+    <div class="copa-grid">
+      <section class="copa-panel">
+        <h2>Calendário brasileiro</h2>
+        <label for="region">Região</label>
+        <select id="region"><option value="">Todas as regiões</option></select>
+        <div id="events" class="event-grid"></div>
+      </section>
+      <section class="copa-panel">
+        <h2 id="event-title">Escolha seu evento</h2>
+        <p id="event-desc"></p>
+        <p id="event-stats" class="event-stats"></p>
+        <h3>Ganho de elevação por etapa</h3>
+        <div id="elevation" class="elevation"></div>
+        <h3>Rota cênico-cultural · 200 km</h3>
+        <ol id="itinerary" class="route-itinerary" aria-label="Rota conceitual da prova em sete trechos"></ol>
+        <label for="mode">Categoria</label>
+        <select id="mode"><option value="solo">Solo</option><option value="duo">Dupla</option></select>
+        <button class="primary-button" id="start" disabled>Ir ao aeroporto</button>
+        <section id="travel" class="travel-panel" hidden aria-labelledby="travel-title">
+          <p class="travel-kicker">LOGÍSTICA DA COMPETIÇÃO</p>
+          <h3 id="travel-title">Viagem para a prova</h3>
+          <div class="travel-route">
+            <div class="travel-stop" id="airport-stop">
+              <span class="travel-number">01</span>
+              <strong id="airport-name">Aeroporto de origem</strong>
+              <small>Check-in e embarque simulados</small>
+            </div>
+            <span class="travel-connector" aria-hidden="true">✈</span>
+            <div class="travel-stop" id="start-stop">
+              <span class="travel-number">02</span>
+              <strong id="race-start-name">Largada da prova</strong>
+              <small>Deslocamento até o percurso</small>
+            </div>
+          </div>
+          <p id="travel-status" role="status">Apresente-se para o embarque.</p>
+          <button class="primary-button" id="board">Embarcar</button>
+          <button class="primary-button" id="arrive" hidden>Seguir para a largada</button>
+        </section>
+        <div id="race" hidden>
+          <h2 id="stage"></h2>
+          <p id="terrain"></p>
+          <div id="sector-track" class="sector-track"></div>
+          <div id="metrics"></div>
+          <div class="tactic-options">
+            <button class="tactic-button" data-tactic="save">Poupar</button>
+            <button class="tactic-button" data-tactic="steady">Ritmo</button>
+            <button class="tactic-button attack-button" data-tactic="attack">Atacar</button>
+          </div>
+          <p id="status" role="status"></p>
+          <h3>Classificação acumulada</h3>
+          <ol id="standings"></ol>
+          <h3>Pódio da última etapa</h3>
+          <ol id="podium"></ol>
+          <h3>Histórico das etapas</h3>
+          <ol id="stage-history"></ol>
+        </div>
+      </section>
+      <aside class="copa-panel">
+        <h2>Campeonato</h2>
+        <p id="championship"></p>
+        <progress id="career-progress" max="27" value="0" aria-label="Eventos concluídos"></progress>
+        <ol id="completed"></ol>
+        <p class="muted">Melhor resultado de cada UF por categoria. Pontuação própria da simulação.</p>
+        <hr>
+        <h3>Modalidades</h3>
+        <p>MTB maratona · disponível</p>
+        <p class="muted">Estrada · Gravel · XCO — planejadas</p>
+      </aside>
+    </div>
+    <section class="copa-panel shop-panel" aria-labelledby="shop-title">
+      <div class="shop-heading">
+        <div>
+          <h2 id="shop-title">Loja do atleta</h2>
+          <p class="muted">Equipamentos e suplementos fictícios, com efeitos apenas dentro do jogo.</p>
+        </div>
+        <p id="credits" class="credits">1.200 créditos</p>
+      </div>
+      <div class="shop-columns">
+        <div>
+          <h3>Bicicletas</h3>
+          <div id="bike-store" class="shop-products"></div>
+        </div>
+        <div>
+          <h3>Suplementos</h3>
+          <div id="supplement-store" class="shop-products"></div>
+          <label for="prepared-supplement">Preparar para a próxima competição</label>
+          <select id="prepared-supplement"><option value="">Sem suplemento</option></select>
+        </div>
+      </div>
+      <p id="shop-status" role="status"></p>
+      <p class="muted">Créditos são fictícios. Não há compras com dinheiro real nem recomendação de saúde.</p>
+    </section>
+    <footer>
+      <span>BRAZIL CYCLING LEGENDS · PROJETO INDEPENDENTE</span>
+      <span>Locais de referência reais, percursos e atletas simulados.</span>
+    </footer>
+  </main>
+</body>
+</html>

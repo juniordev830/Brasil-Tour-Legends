@@ -13,6 +13,13 @@ function integration(rules,game){
  storage.clear();
  const eliminated=run(`startTour();state.actions=[{score:-1000},{score:-1000},{score:-1000},{score:-1000}];state.sector=4;finishStage();const eliminated=state.out[0]&&state.result.time>state.result.limit&&!getStandings().some(r=>r.player);nextStage();return {eliminated,reset:!state.started&&state.stage===0};`);
  check(eliminated.eliminated&&eliminated.reset,"Time cut and restart");
- return {first,full,eliminated};
+ const weather=run(`const labels=stages.map((_,i)=>weatherConditions[weatherByStage[i]].label);state.started=true;state.stage=4;state.sector=0;state.energy=100;state.fatigue=0;state.actions=[];ride("attack");const actual={energy:state.energy,score:state.actions[0].score};const expectedLabel=currentStage().weather.label;return {labels,attack:actual,label:expectedLabel};`);
+ check(weather.labels.length===21&&weather.labels.includes("Chuva")&&weather.labels.includes("Calor"),"Stage weather calendar");
+ check(weather.label==="Calor"&&weather.attack.energy===84,"Heat increases attack energy cost");
+ const weatherImpact=run(`state.started=true;state.stage=4;state.sector=0;state.energy=100;state.fatigue=0;state.actions=[];weatherConditions.heat.score.attack=0;weatherConditions.heat.extraAttackCost=0;ride("attack");return {score:state.actions[0].score,energy:state.energy};`);
+ check(weather.attack.score-weatherImpact.score===-4&&weatherImpact.energy-weather.attack.energy===3,"Weather changes attack score and energy cost");
+ const restoredWeather=run(`return {stage:state.stage,label:currentStage().weather.label};`);
+ check(restoredWeather.stage===4&&restoredWeather.label==="Calor","Weather remains deterministic after save and reload");
+ return {first,full,eliminated,weather,restoredWeather};
 }
 console.log(integration(fs.readFileSync(path.join(__dirname,'rules.js'),'utf8'),fs.readFileSync(path.join(__dirname,'game.js'),'utf8')));

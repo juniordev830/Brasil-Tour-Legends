@@ -17,6 +17,7 @@ jobs:
       - name: Run test suite
         run: |
           node mtb.test.js
+          node career.test.js
           node brazil.test.js
           node rules.test.js
           node game.test.js
