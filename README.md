@@ -21,6 +21,7 @@ As fases 2–4 são propostas, não recursos implementados. O protótipo não de
 
 ```sh
 node mtb.test.js
+node race-depth.test.js
 node brazil.test.js
 node rules.test.js
 node game.test.js
@@ -31,3 +32,7 @@ node game.test.js
 O protótipo Francis Tour Legends está preservado em `legacy-tour.html`, `game.js` e `rules.js`, fora do menu principal. Seus dados salvos permanecem separados. A versão brasileira preserva a chave anterior do modo MTB para compatibilidade. O jogo de estrada é um protótipo simplificado, não uma representação oficial do Tour de France.
 
 Licença MIT; veja LICENSE.
+
+## Estratégia de corrida
+
+Escolha o atleta completo, escalador ou de resistência antes da prova. Cada setor tem terreno e clima simulados, determinísticos por UF, etapa e setor. Chuva reduz a velocidade, calor aumenta o custo energético e subidas favorecem escaladores. Os cinco rivais têm perfis, energia e táticas próprios, independentes da ação do jogador. Poupar energia pode ser mais eficiente que atacar o tempo todo. O HUD mostra clima, terreno e tempo acumulado. Os valores são parâmetros de jogo, não previsão meteorológica ou dados fisiológicos reais. O formato de salvamento por ações foi mantido; corridas gravadas com a versão anterior são reprocessadas com as novas regras, mas os melhores resultados de carreira já registrados são mantidos.
