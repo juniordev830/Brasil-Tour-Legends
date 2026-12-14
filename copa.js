@@ -154,10 +154,10 @@
 
   function renderEventDetails(event) {
     $("event-title").textContent = event.name + " · " + event.base;
-    $("event-desc").textContent = event.terrain + " · circuito fictício";
+    $("event-desc").textContent = event.terrain + " · roteiro conceitual com referências cênicas e culturais; locais não formam trilha GPS verificada.";
     $("event-stats").textContent =
-      event.stages.reduce((sum, stage) => sum + stage.km, 0) +
-      " km · " +
+      event.routeKm +
+      " km de percurso · " +
       event.stages.reduce((sum, stage) => sum + stage.gain, 0) +
       " m D+ · 7 etapas";
 
@@ -173,7 +173,11 @@
 
     $("itinerary").replaceChildren();
     event.stages.forEach(stage => {
-      add($("itinerary"), "li", stage.title + " · " + stage.km + " km · " + stage.gain + " m D+");
+      const item = add($("itinerary"), "li", "");
+      item.className = "route-leg";
+      add(item, "strong", stage.routeFrom + " → " + stage.routeTo);
+      add(item, "span", stage.highlight).className = "route-highlight";
+      add(item, "small", stage.title + " · " + stage.km + " km · " + stage.gain + " m D+");
     });
   }
 

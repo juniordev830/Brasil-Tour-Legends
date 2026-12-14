@@ -29,6 +29,253 @@ function createMTB() {
     { uf: "SC", name: "Santa Catarina", region: "Sul", base: "Urubici", terrain: "Serra catarinense", technical: 1.3, altitude: 1.7 }
   ];
 
+  const routeLegKm = [22, 28, 30, 34, 32, 30, 24];
+  const scenicRoutes = {
+    AC: [
+      ["Praça Povos da Floresta", "Memória dos povos indígenas e da floresta acreana"],
+      ["Mercado Velho", "Arquitetura e sabores do ciclo da borracha"],
+      ["Parque Ambiental Chico Mendes", "Floresta amazônica e memória do líder seringueiro"],
+      ["Horto Florestal", "Trilhas urbanas entre árvores nativas"],
+      ["Gameleira", "Marco histórico às margens do rio Acre"],
+      ["Passarela Joaquim Macedo", "Paisagem ribeirinha e encontro dos rios"],
+      ["Praça da Revolução", "Centro cívico e patrimônio de Rio Branco"]
+    ],
+    AP: [
+      ["Fortaleza de São José", "Fortificação colonial e história da Amazônia"],
+      ["Orla do Amazonas", "Paisagem do maior rio da região"],
+      ["Marco Zero do Equador", "Monumento da linha equatorial"],
+      ["Museu Sacaca", "Culturas e conhecimentos tradicionais amazônicos"],
+      ["Curiaú", "Território quilombola e tradições afro-amapaenses"],
+      ["Complexo do Araxá", "Orla, marés e cultura ribeirinha"],
+      ["Praça Floriano Peixoto", "Lago e memória urbana de Macapá"]
+    ],
+    AM: [
+      ["Corredeira do Urubuí", "Rios e corredeiras de Presidente Figueiredo"],
+      ["Cachoeira de Iracema", "Quedas d'água em floresta amazônica"],
+      ["Caverna do Maroaga", "Paisagem de arenito e mata"],
+      ["Gruta da Judéia", "Formações naturais e trilhas da região"],
+      ["Cachoeira da Asframa", "Circuito de águas cercado por floresta"],
+      ["Balneário do Urubuí", "Vida de rio e lazer regional"],
+      ["Praça da Vitória", "Centro comunitário de Presidente Figueiredo"]
+    ],
+    PA: [
+      ["Centro Cultural João Fona", "Acervo arqueológico e história do Baixo Amazonas"],
+      ["Mercado 2000", "Sabores e comércio popular de Santarém"],
+      ["Alter do Chão", "Cultura tapajônica e praias do rio Tapajós"],
+      ["Ponta do Cururu", "Paisagem de praias e águas amazônicas"],
+      ["Ponta de Pedras", "Comunidades e praias do Tapajós"],
+      ["Serra da Piroca", "Vista panorâmica da região de Alter do Chão"],
+      ["Orla de Santarém", "Encontro paisagístico dos rios Tapajós e Amazonas"]
+    ],
+    RO: [
+      ["Museu das Comunicações", "Memória de Marechal Rondon e das comunicações"],
+      ["Beira Rio Cultural", "Paisagem e vida às margens do rio Machado"],
+      ["Parque Ecológico", "Cerrado e floresta no entorno urbano"],
+      ["Casa do Artesão", "Artesanato e produção cultural rondoniense"],
+      ["Nova Londrina", "Paisagem rural e comunidades do município"],
+      ["Praça Dominguinhos", "Convivência e cultura local"],
+      ["Orla do rio Machado", "Ciclo urbano junto às águas de Ji-Paraná"]
+    ],
+    RR: [
+      ["Praça das Águas", "Arquitetura cívica e memória de Boa Vista"],
+      ["Orla Taumanan", "Paisagem do rio Branco"],
+      ["Parque Anauá", "Espaço cultural e de eventos de Roraima"],
+      ["Monumento aos Pioneiros", "Memória das comunidades que formaram o estado"],
+      ["Praia Grande", "Praias sazonais e paisagem do rio Branco"],
+      ["Parque Ecológico Bosque dos Papagaios", "Cerrado e fauna regional"],
+      ["Praça do Centro Cívico", "Conjunto urbano planejado de Boa Vista"]
+    ],
+    TO: [
+      ["Centro de Ponte Alta", "Cultura sertaneja e artesanato do Jalapão"],
+      ["Cachoeira da Velha", "Queda d'água no rio Novo"],
+      ["Prainha do rio Novo", "Paisagem de cerrado e águas claras"],
+      ["Dunas do Jalapão", "Dunas douradas e campos de cerrado"],
+      ["Comunidade Mumbuca", "Tradição comunitária do artesanato de capim-dourado"],
+      ["Serra do Espírito Santo", "Mirantes sobre o cerrado jalapoeiro"],
+      ["Praça da Cultura", "Encontro comunitário em Ponte Alta"]
+    ],
+    AL: [
+      ["Centro histórico de Piranhas", "Casario colorido e patrimônio ribeirinho"],
+      ["Museu do Sertão", "Memória da navegação e do sertão alagoano"],
+      ["Usina de Angiquinho", "Patrimônio da antiga geração hidrelétrica"],
+      ["Mirante Secular", "Vista do cânion do rio São Francisco"],
+      ["Centro de Artesanato", "Trabalhos e tradições do sertão"],
+      ["Estação ferroviária", "Memória da ferrovia e do desenvolvimento regional"],
+      ["Orla do São Francisco", "Paisagem do Velho Chico junto à cidade"]
+    ],
+    BA: [
+      ["Centro histórico de Lençóis", "Casario e memória do ciclo do diamante"],
+      ["Ribeirão do Meio", "Poços naturais e trilhas da Chapada"],
+      ["Serrano", "Paisagem de piscinas naturais e rochas"],
+      ["Cachoeira da Primavera", "Queda d'água entre a vegetação da Chapada"],
+      ["Mucugezinho", "Riacho e formações rochosas"],
+      ["Morro do Pai Inácio", "Mirante emblemático da Chapada Diamantina"],
+      ["Praça Horácio de Mattos", "Arquitetura e vida cultural de Lençóis"]
+    ],
+    CE: [
+      ["Praça de Guaramiranga", "Casario serrano e tradições locais"],
+      ["Mosteiro dos Jesuítas", "Patrimônio histórico e religioso de Baturité"],
+      ["Pico Alto", "Mirante sobre a serra de Baturité"],
+      ["Parque das Trilhas", "Mata atlântica serrana e caminhos naturais"],
+      ["Centro de Pacoti", "Arquitetura e cultura da serra"],
+      ["Praça de Mulungu", "Paisagem cafeeira e convivência local"],
+      ["Igreja Matriz de Guaramiranga", "Marco cultural no centro da cidade"]
+    ],
+    MA: [
+      ["Centro de Barreirinhas", "Cultura e comércio às margens do rio Preguiças"],
+      ["Beira-Rio", "Paisagem fluvial e embarcações regionais"],
+      ["Vassouras", "Pequenos Lençóis e comunidades ribeirinhas"],
+      ["Mandacaru", "Farol e vistas do litoral maranhense"],
+      ["Caburé", "Paisagem entre o rio Preguiças e o mar"],
+      ["Lagoa de Barreirinhas", "Dunas e lagoas sazonais dos Lençóis"],
+      ["Praça da Matriz", "Retorno ao patrimônio urbano da cidade"]
+    ],
+    PB: [
+      ["Centro de Cabaceiras", "Casario do Cariri e memória sertaneja"],
+      ["Lajedo do Pai Mateus", "Inscrições rupestres e formações graníticas"],
+      ["Sítio Bravo", "Paisagem de lajedos e vegetação da caatinga"],
+      ["Roliúde Nordestina", "Memória das produções audiovisuais regionais"],
+      ["Museu Histórico de Cabaceiras", "História e cultura do Cariri paraibano"],
+      ["Igreja de Nossa Senhora da Conceição", "Patrimônio religioso local"],
+      ["Praça do Bode", "Artesanato, criação caprina e identidade do Cariri"]
+    ],
+    PE: [
+      ["Centro histórico de Triunfo", "Casario e cultura do Sertão do Pajeú"],
+      ["Cine Theatro Guarany", "Patrimônio cultural e cinematográfico"],
+      ["Açude João Barbosa", "Paisagem urbana e memória sertaneja"],
+      ["Pico do Papagaio", "Mirante serrano e trilhas de altitude"],
+      ["Engenho São Pedro", "Memória rural e arquitetura histórica"],
+      ["Casa Grande das Almas", "Patrimônio arquitetônico do município"],
+      ["Praça Carolino Campos", "Convivência e história de Triunfo"]
+    ],
+    PI: [
+      ["Museu da Natureza", "História natural e arqueologia da região"],
+      ["Boqueirão da Pedra Furada", "Paisagem e sítio arqueológico da Serra da Capivara"],
+      ["Trilha do Baixão das Andorinhas", "Cânions e paredões do parque"],
+      ["Cerâmica Serra da Capivara", "Artesanato inspirado no patrimônio arqueológico"],
+      ["Sítio do Meio", "Registros arqueológicos e paisagem da caatinga"],
+      ["Toca do Boqueirão do Sítio da Pedra Furada", "Arte rupestre e memória ancestral"],
+      ["Centro de São Raimundo Nonato", "Cultura e história do sertão piauiense"]
+    ],
+    RN: [
+      ["Mirante do Canto", "Vista das serras e do sertão potiguar"],
+      ["Centro histórico de Martins", "Casario e memória da serra"],
+      ["Casa de Pedra", "Formação natural e tradição local"],
+      ["Museu Histórico de Martins", "Patrimônio e memória regional"],
+      ["Cachoeira de Umarizeira", "Paisagem serrana e águas sazonais"],
+      ["Mirante do Carrasco", "Vegetação de altitude e horizonte sertanejo"],
+      ["Praça Almino Afonso", "Ponto de encontro e cultura de Martins"]
+    ],
+    SE: [
+      ["Museu de Arqueologia de Xingó", "Acervo sobre os povos do baixo São Francisco"],
+      ["Orla de Canindé", "Paisagem do rio São Francisco"],
+      ["Cânion de Xingó", "Paredões e águas represadas do Velho Chico"],
+      ["Centro de Artesanato", "Tradições e trabalhos do sertão sergipano"],
+      ["Grota do Angico", "Memória do cangaço e trilhas da caatinga"],
+      ["Memorial da Rota do Cangaço", "História regional de Lampião e Maria Bonita"],
+      ["Praça de Canindé", "Cultura ribeirinha e vida comunitária"]
+    ],
+    DF: [
+      ["Praça dos Três Poderes", "Conjunto cívico de Brasília"],
+      ["Catedral Metropolitana", "Arquitetura modernista e patrimônio cultural"],
+      ["Memorial JK", "Memória da construção da capital"],
+      ["Parque da Cidade", "Paisagem urbana e espaços de lazer"],
+      ["Ermida Dom Bosco", "Mirante sobre o lago Paranoá"],
+      ["Parque Nacional de Brasília", "Cerrado e nascentes do Distrito Federal"],
+      ["Torre de TV", "Feira de artesanato e vista do eixo monumental"]
+    ],
+    GO: [
+      ["Centro histórico de Pirenópolis", "Casario colonial e patrimônio goiano"],
+      ["Igreja Matriz de Nossa Senhora do Rosário", "Arquitetura religiosa e memória local"],
+      ["Museu das Cavalhadas", "Tradição das festas equestres de Pirenópolis"],
+      ["Parque Estadual dos Pireneus", "Cerrado de altitude e mirantes"],
+      ["Cachoeira do Abade", "Trilhas e quedas d'água do cerrado"],
+      ["Fazenda Babilônia", "Patrimônio rural e história regional"],
+      ["Rua do Lazer", "Gastronomia e cultura do centro histórico"]
+    ],
+    MT: [
+      ["Centro de Chapada dos Guimarães", "Arquitetura e cultura mato-grossense"],
+      ["Cachoeira Véu de Noiva", "Queda d'água no Parque Nacional"],
+      ["Cidade de Pedra", "Formações de arenito do cerrado"],
+      ["Centro Geodésico da América do Sul", "Mirante e referência geográfica regional"],
+      ["Circuito das Cachoeiras", "Trilhas e águas da Chapada"],
+      ["Morro dos Ventos", "Paisagem de paredões e planalto"],
+      ["Praça Dom Wunibaldo", "Memória e convivência no centro da cidade"]
+    ],
+    MS: [
+      ["Praça da Liberdade", "Monumento das piraputangas e cultura de Bonito"],
+      ["Gruta de São Miguel", "Cavernas e formações calcárias"],
+      ["Gruta do Lago Azul", "Patrimônio natural e águas de tom intenso"],
+      ["Projeto Jiboia", "Educação ambiental e fauna do Pantanal"],
+      ["Balneário Municipal", "Rio Formoso e paisagem cárstica"],
+      ["Aquário Natural", "Nascentes e ecossistemas de água cristalina"],
+      ["Casa da Memória Raída", "Memória e cultura da comunidade de Bonito"]
+    ],
+    ES: [
+      ["Praça Arthur Gerhardt", "Centro histórico e imigração de montanha"],
+      ["Casa da Cultura", "Memória das comunidades pomeranas e italianas"],
+      ["Rota do Lagarto", "Paisagem rural e vistas da Pedra Azul"],
+      ["Parque Estadual da Pedra Azul", "Mata atlântica e formação rochosa"],
+      ["Campinho", "Arquitetura e tradições da serra capixaba"],
+      ["Cascata do Galo", "Queda d'água e floresta de montanha"],
+      ["Rua de Lazer", "Gastronomia e cultura de Domingos Martins"]
+    ],
+    MG: [
+      ["Centro histórico de Conceição do Mato Dentro", "Casario e memória do ciclo do ouro"],
+      ["Igreja Matriz de Nossa Senhora da Conceição", "Patrimônio religioso e arquitetura colonial"],
+      ["Parque Natural Municipal do Tabuleiro", "Serra do Espinhaço e paisagem de altitude"],
+      ["Cachoeira do Tabuleiro", "Uma das grandes quedas d'água de Minas Gerais"],
+      ["Alto do Cruzeiro", "Vista da cidade e das montanhas do Espinhaço"],
+      ["Mercado Municipal", "Sabores e produção cultural mineira"],
+      ["Praça da Saudade", "Convivência e patrimônio do município"]
+    ],
+    RJ: [
+      ["Museu Imperial", "Patrimônio histórico do período imperial"],
+      ["Palácio de Cristal", "Arquitetura e jardins do centro histórico"],
+      ["Catedral de São Pedro de Alcântara", "Arte sacra e memória petropolitana"],
+      ["Museu Casa de Santos Dumont", "História da aviação e cultura brasileira"],
+      ["Palácio Quitandinha", "Arquitetura e memória cultural do século XX"],
+      ["Vale do Bonfim", "Paisagem rural aos pés da Serra dos Órgãos"],
+      ["Parque Nacional da Serra dos Órgãos", "Floresta atlântica e montanhas"]
+    ],
+    SP: [
+      ["Centro de São Bento do Sapucaí", "Casario serrano e cultura da Mantiqueira"],
+      ["Capelinha de Mosaico", "Arte comunitária e patrimônio local"],
+      ["Bauzinho", "Mirante para a formação da Pedra do Baú"],
+      ["Pedra do Baú", "Monumento natural da Serra da Mantiqueira"],
+      ["Bairro do Paiol Grande", "Paisagem rural e tradições de montanha"],
+      ["Cachoeira dos Amores", "Trilhas e águas da Mantiqueira"],
+      ["Praça Cônego Bento", "Memória e convivência no centro"]
+    ],
+    PR: [
+      ["Centro histórico de Morretes", "Casario colonial e culinária do barreado"],
+      ["Estrada da Graciosa", "Caminho histórico pela Serra do Mar"],
+      ["Porto de Cima", "Memória ferroviária e paisagem do Nhundiaquara"],
+      ["Parque Estadual Pico do Marumbi", "Montanhas e floresta atlântica"],
+      ["Centro histórico de Antonina", "Patrimônio portuário e cultura caiçara"],
+      ["Praça Coronel Macedo", "Arquitetura e vida cultural de Antonina"],
+      ["Rio Nhundiaquara", "Paisagem fluvial e retorno a Morretes"]
+    ],
+    RS: [
+      ["Centro de Cambará do Sul", "Cultura dos campos de cima da serra"],
+      ["Parque Nacional de Aparados da Serra", "Cânion Itaimbezinho e mata de araucárias"],
+      ["Trilha do Vértice", "Mirantes sobre os paredões do Itaimbezinho"],
+      ["Cânion Fortaleza", "Campos de altitude e grandes escarpas"],
+      ["Museu Municipal Irmã Tarcila", "Memória e história dos tropeiros"],
+      ["Passo da Ilha", "Paisagem fluvial e campos sulinos"],
+      ["Praça Central", "Tradições gaúchas e convivência local"]
+    ],
+    SC: [
+      ["Centro de Urubici", "Cultura serrana e arquitetura local"],
+      ["Cascata do Avencal", "Queda d'água e paredões da serra"],
+      ["Inscrições Rupestres", "Registros arqueológicos da região"],
+      ["Gruta Nossa Senhora de Lourdes", "Tradição religiosa em paisagem natural"],
+      ["Morro da Igreja", "Mirante de altitude da Serra Catarinense"],
+      ["Serra do Corvo Branco", "Estrada cênica entre paredões rochosos"],
+      ["Morro do Campestre", "Formações de arenito e campos de altitude"]
+    ]
+  };
+
   const stageTemplates = [
     { title: "Prólogo", km: 22, gain: 420 },
     { title: "Maratona", km: 82, gain: 1250 },
@@ -41,14 +288,28 @@ function createMTB() {
 
   const events = eventData.map(event => {
     const { altitude, ...eventInfo } = event;
+    const route = scenicRoutes[event.uf];
+    if (!route || route.length !== stageTemplates.length) {
+      throw new Error("Missing seven-stop scenic route for " + event.uf);
+    }
+    let routeFrom = event.base;
     return {
       ...eventInfo,
-      stages: stageTemplates.map((template, index) => ({
-        title: template.title,
-        km: Math.round(template.km * (0.92 + (event.technical - 1) * 0.45)),
-        gain: Math.round(template.gain * altitude / 10) * 10,
-        technical: Math.min(1.6, event.technical + (index === 2 ? 0.15 : 0))
-      }))
+      routeKm: routeLegKm.reduce((total, km) => total + km, 0),
+      stages: stageTemplates.map((template, index) => {
+        const [routeTo, highlight] = route[index];
+        const stage = {
+          title: template.title,
+          km: routeLegKm[index],
+          gain: Math.round(template.gain * altitude / 10) * 10,
+          technical: Math.min(1.6, event.technical + (index === 2 ? 0.15 : 0)),
+          routeFrom,
+          routeTo,
+          highlight
+        };
+        routeFrom = routeTo;
+        return stage;
+      })
     };
   });
   const riders = ["Você", "L. Martins", "G. Moreau", "T. Ribeiro", "M. Duarte", "P. Laurent"];

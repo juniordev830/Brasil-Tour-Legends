@@ -79,6 +79,11 @@ function runBrowserFlow(html, app) {
   const initialEvents = page.nodes.get("events").children;
   assert.equal(initialEvents.filter(button => !button.disabled).length, 1, "only the starting state is unlocked");
   assert(initialEvents.find(button => button.textContent.startsWith("RN ·") && !button.disabled));
+  assert.equal(page.nodes.get("event-stats").textContent.startsWith("200 km de percurso"), true);
+  const itinerary = page.nodes.get("itinerary").children;
+  assert.equal(itinerary.length, 7, "the route is displayed as seven legs");
+  assert(itinerary[0].children[0].textContent.includes("Martins →"));
+  assert(itinerary.some(item => item.children[1].textContent.includes("serras")));
   assert.equal(page.nodes.get("credits").textContent, "1.200 créditos");
 
   const bike = findProduct(page, "bike-store", "sertao-carbon");

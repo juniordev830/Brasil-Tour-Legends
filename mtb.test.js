@@ -13,8 +13,17 @@ function testCalendar() {
   assert.equal(MTB.events.length, 27);
   assert.equal(new Set(MTB.events.map(event => event.uf)).size, 27);
   assert(MTB.events.every(event =>
-    event.stages.length === 7 && event.stages.every(stage => stage.km > 0 && stage.gain > 0)
-  ), "each event has seven valid stages");
+    event.routeKm === 200 &&
+    event.stages.length === 7 &&
+    event.stages.reduce((total, stage) => total + stage.km, 0) === 200 &&
+    event.stages.every(stage =>
+      stage.km > 0 &&
+      stage.gain > 0 &&
+      stage.routeFrom &&
+      stage.routeTo &&
+      stage.highlight
+    )
+  ), "each state has a seven-leg, 200 km scenic and cultural route");
 }
 
 function testTransitionsAndImmutability() {
@@ -51,10 +60,10 @@ function testTransitionsAndImmutability() {
 function testDeterministicResults() {
   const season = playSeason("RN", "solo", () => "steady");
   assert.equal(season.rank, 2);
-  assert.deepEqual(season.times, [94421, 92735, 95301, 97055, 99389, 101873]);
+  assert.deepEqual(season.times, [43049, 42366, 43288, 44196, 45248, 46504]);
   assert.deepEqual(
     season.history.map(stage => stage.times[0]),
-    [4187, 15176, 14051, 19943, 16310, 14017, 10737]
+    [4187, 5871, 7103, 7651, 6653, 6642, 4942]
   );
 
   const duo = playSeason("RN", "duo", action => action % 4 === 3 ? "attack" : "steady");
