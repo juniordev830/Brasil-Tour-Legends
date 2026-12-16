@@ -96,6 +96,12 @@ select { background: #101a15; color: var(--text); border: 1px solid #486255; bor
 @media (pointer: coarse) { .touch-controls { display: flex; } .race-notice { bottom: 56px; } }
 @media (max-width: 970px) { .atlas-grid { grid-template-columns: 1fr 1.35fr; } .setup-panel { grid-column: 1 / -1; } .fields { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 620px) { .masthead { flex-wrap: wrap; gap: 8px; } .masthead nav { order: 3; width: 100%; font-size: .86rem; } .atlas-grid { grid-template-columns: 1fr; } .fields { grid-template-columns: repeat(2,minmax(0,1fr)); } .section-intro { align-items: start; } #national-map { max-height: 295px; } .hud { top: 6px; left: 6px; width: 55%; grid-template-columns: repeat(2,minmax(0,1fr)); } .hud div { padding: 4px; } .hud b { font-size: .78rem; } .race-actions { top: 6px; right: 6px; flex-direction: column; } .race-actions select, .race-actions button { padding: 4px; min-height: 28px; font-size: .75rem; } }
+/* Keep the camera column out of the two-column HUD on narrow screens. */
+@media (max-width: 620px) {
+  .race-actions { width: min(140px, calc(45% - 18px)); }
+  .race-actions .field { width: 100%; min-width: 0; }
+  .race-actions select { width: 100%; min-width: 0; }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .reference-photo { margin: 10px 0; border-radius: 6px; overflow: hidden; background: #101c16; }
 .reference-photo img { display: block; width: 100%; height: clamp(100px, 14vw, 180px); object-fit: cover; }

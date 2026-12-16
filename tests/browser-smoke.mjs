@@ -183,7 +183,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v6');
+    const previous = await caches.open('bcl-v7');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -234,14 +234,17 @@ try {
     const bounds = viewport.getBoundingClientRect();
     const groups = [...viewport.querySelectorAll('#touch > div')].map(group =>
       [...group.querySelectorAll('button')].map(btn => btn.getBoundingClientRect()));
+    const hud = viewport.querySelector('.hud').getBoundingClientRect();
+    const actions = viewport.querySelector('.race-actions').getBoundingClientRect();
     return {
+      separated: hud.right + 6 <= actions.left && actions.right <= bounds.right,
       inside: groups.flat().every(r => r.width >= 45 && r.height >= 45 && r.left >= bounds.left && r.right <= bounds.right),
       spaced: groups.every(group => group.slice(1).every((r, i) => r.left - group[i].right >= 6)),
       actions: [...viewport.querySelectorAll('.race-actions button, .race-actions select')]
         .every(el => el.getBoundingClientRect().height >= 44)
     };
   });
-  assert.deepEqual(targets, { inside: true, spaced: true, actions: true });
+  assert.deepEqual(targets, { separated: true, inside: true, spaced: true, actions: true });
   await touch(smallPhone, '[data-control="pedal"]');
   // Simulate an Android app switch while Chromium keeps firing animation frames.
   await smallPhone.evaluate(() => {
