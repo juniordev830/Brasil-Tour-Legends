@@ -1,6 +1,6 @@
 'use strict';
 
-const version = 'bcl-v5';
+const version = 'bcl-v6';
 const geographyPath = /^data\/(rn\/rn-0[1-7]|national\/[a-z]{2})\.json$/;
 const root = new URL(self.registration.scope);
 const shell = [

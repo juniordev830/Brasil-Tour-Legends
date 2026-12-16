@@ -23,6 +23,8 @@ const isMobile = matchMedia('(pointer: coarse)').matches || /Android/i.test(navi
 const media = new Map();
 const controls = Object.create(null);
 const controlSources = new Map();
+const touchButtons = new Map([...$('touch').querySelectorAll('button[data-control]')]
+  .map(button => [button.dataset.control, button]));
 const keyMap = { KeyW: 'pedal', ArrowUp: 'pedal', KeyS: 'brake', ArrowDown: 'brake',
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'boost', ShiftRight: 'boost' };
 const regions = {
@@ -112,7 +114,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v5'))
+        void worker.then(registration => registration && caches.open('bcl-v6'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -256,12 +258,16 @@ function setControl(key, source, pressed) {
   const sources = controlSources.get(key);
   if (pressed) sources.add(source);
   else sources.delete(source);
-  controls[key] = sources.size > 0;
+  const active = sources.size > 0;
+  if (controls[key] === active) return;
+  controls[key] = active;
+  touchButtons.get(key)?.toggleAttribute('data-active', active);
 }
 
 function clearControls() {
   controlSources.clear();
   for (const key of Object.keys(controls)) controls[key] = false;
+  for (const button of touchButtons.values()) button.removeAttribute('data-active');
 }
 
 const stats = ['speed','position','distance','time','energy','hydration','grade','condition','wear','fatigue'];
@@ -524,8 +530,7 @@ document.addEventListener('visibilitychange', () => {
     loop = requestAnimationFrame(animate);
   }
 });
-for (const button of $('touch').querySelectorAll('button')) {
-  const key = button.dataset.control;
+for (const [key, button] of touchButtons) {
   button.addEventListener('pointerdown', e => {
     e.preventDefault();
     if (!race || race.paused) return;

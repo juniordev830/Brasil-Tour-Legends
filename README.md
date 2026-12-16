@@ -51,6 +51,8 @@ O [guia de desenvolvimento](docs/desenvolvimento.md#rodar-no-github-codespaces) 
 | Trocar a câmera | `C` ou menu de câmeras | Menu **Câmera** |
 | Pausar e retomar | `Esc` ou botão de pausa | **Pausar** e **Continuar** |
 
+Na tela de toque, o botão fica claro e ganha um contorno interno enquanto o comando está ativo, sem mudar de posição.
+
 Ao trocar de aba ou colocar o jogo em segundo plano, a corrida 3D em andamento pausa e solta os comandos pressionados. Ao voltar, toque em **Continuar** para retomar do mesmo ponto; o tempo em segundo plano não entra na corrida.
 
 O painel da prova mostra velocidade, posição, inclinação, clima, energia e hidratação. Subidas, chuva, vácuo e desgaste afetam a pilotagem ou o esforço. Há sete câmeras, incluindo primeira pessoa, terceira pessoa e drone.
