@@ -20,6 +20,7 @@ button, select { font: inherit; }
 button, select, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .6; }
+#touch button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .masthead, .footer { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 15px clamp(16px, 4vw, 80px); min-height: 65px; }
 .masthead { background: #0b1510; border-bottom: 1px solid var(--border); }

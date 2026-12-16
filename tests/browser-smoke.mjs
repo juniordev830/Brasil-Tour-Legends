@@ -183,7 +183,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v12');
+    const previous = await caches.open('bcl-v13');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -280,6 +280,9 @@ try {
     document.dispatchEvent(new Event('visibilitychange'));
   });
   assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
+  const touchControlsEnabled = () => smallPhone.locator('#touch button').evaluateAll(buttons =>
+    buttons.every(button => !button.disabled));
+  assert.equal(await smallPhone.locator('#touch button:disabled').count(), 5);
   const hiddenClock = await smallPhone.locator('#hud-time').innerText();
   await smallPhone.locator('#pause').evaluate(button => button.click());
   assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
@@ -290,7 +293,9 @@ try {
     document.dispatchEvent(new Event('visibilitychange'));
   });
   assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
+  assert.equal(await smallPhone.locator('#touch button:disabled').count(), 5);
   await smallPhone.locator('#pause').tap();
+  assert.ok(await touchControlsEnabled());
   await smallPhone.waitForFunction(prior => document.querySelector('#hud-time').textContent !== prior, hiddenClock);
   await smallPhone.setViewportSize({ width: 600, height: 300 });
   assert.equal(await smallPhone.locator('#hud > div:visible').count(), 6);
