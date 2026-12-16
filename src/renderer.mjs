@@ -172,7 +172,7 @@ export function createRenderer(canvas, course, config) {
     key.shadow.bias = -.00025;
     key.shadow.normalBias = .027;
   }
-  const landscape = makeScenery(scene, course, preset);
+  const landscape = makeScenery(scene, course, preset, config.language);
   const cyclists = [makeRider(config.bike, teams[config.team].color, 0, config.quality !== 'low'), ...rivals.map((r, i) =>
     makeRider('mtb', r.color, i + 1, config.quality === 'ultra'))];
   cyclists.forEach(r => scene.add(r.object));

@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
+import { translate } from './strings.mjs';
 import { clamp, mix, randomFrom } from './course.mjs';
 
 const box = new T.BoxGeometry(1, 1, 1);
@@ -64,7 +65,7 @@ function strip(course, points, columns, at, near, far, skip = -1) {
   return surface(position, color, indices);
 }
 
-function makeBanner(scene, course, d, title, mainColor) {
+function makeBanner(scene, course, d, title, mainColor, checkered) {
   const x = course.path(d), y = course.roadY(d), z = -d;
   const material = new T.MeshStandardMaterial({ color: mainColor });
   const group = new T.Group();
@@ -76,9 +77,9 @@ function makeBanner(scene, course, d, title, mainColor) {
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = '#162b21';
   context.fillRect(0, 96, canvas.width, 32);
-  context.font = '900 68px sans-serif';
+  context.font = '900 82px sans-serif';
   context.textAlign = 'center';
-  context.fillText(title, 384, 73);
+  context.fillText(title, 384, 78, 710);
   context.fillStyle = '#eef4ed';
   context.font = '700 18px sans-serif';
   context.fillText('BRAZIL CYCLING LEGENDS', 384, 118);
@@ -100,7 +101,7 @@ function makeBanner(scene, course, d, title, mainColor) {
   group.position.set(x, y, z);
   scene.add(group);
 
-  if (title !== 'FEED ZONE') {
+  if (checkered) {
     const marker = new T.Object3D();
     const geometry = box;
     for (const color of ['#f3f0e4', '#171c1a']) {
@@ -182,7 +183,7 @@ function makeRNWater(scene, course, preset, sections) {
   return texture;
 }
 
-export function makeScenery(scene, course, preset) {
+export function makeScenery(scene, course, preset, language = 'pt-BR') {
   const random = randomFrom(course.seed);
   const potiguar = course.landscape;
   const ground = new T.MeshStandardMaterial({ map: grainTexture(course.seed), vertexColors: true, roughness: .94 });
@@ -385,8 +386,8 @@ export function makeScenery(scene, course, preset) {
     scene.add(water);
   }
 
-  for (const [d, title] of [[8, 'START'], [course.length * .56, 'FEED ZONE'], [course.length - .4, 'FINISH']]) {
-    const banner = makeBanner(scene, course, d, title, title === 'FEED ZONE' ? '#a3e2a6' : '#f5da57');
+  for (const [d, key, checkered] of [[8, 'raceGateStart', true], [course.length * .56, 'raceGateFeed', false], [course.length - .4, 'raceGateFinish', true]]) {
+    const banner = makeBanner(scene, course, d, translate(language, key), checkered ? '#f5da57' : '#a3e2a6', checkered);
     banner.userData.distance = d;
     sections.push(banner);
   }
