@@ -6,7 +6,7 @@ import { createCourse } from './src/course.mjs';
 import { createRace, tick } from './src/physics.mjs';
 import { advanceCrank, pedalPosition } from './src/rider-pose.mjs';
 import { makeRider } from './src/models.mjs';
-import { Vector3 } from './vendor/three.module.min.js';
+import { Color, Vector3 } from './vendor/three.module.min.js';
 
 const getCourse = stage => createCourse(stages.find(row => row[0] === stage),
   JSON.parse(readFileSync(new URL(`./data/rn/${stage}.json`, import.meta.url))));
@@ -26,6 +26,20 @@ test('as águas e formas do cenário potiguar preservam o leito e a inclinação
     }
   }
   assert.equal(shapes.size, 6);
+});
+
+test('a areia da pista de Genipabu se distingue da margem sem alterar os outros percursos', () => {
+  const geo = getCourse('rn-02').landscape;
+  const luminance = value => {
+    const { r, g, b } = new Color(value);
+    return .2126 * r + .7152 * g + .0722 * b;
+  };
+  assert.equal(geo.trackTints.length, 3);
+  assert.ok(luminance(geo.roadside) - luminance(geo.trackTints[2]) > .18);
+  assert.ok(luminance(geo.trackTints[0]) < luminance(geo.trackTints[1]));
+  for (const [id] of stages.filter(([id, uf]) => uf === 'RN' && id !== 'rn-02')) {
+    assert.equal(getCourse(id).landscape.trackTints, undefined);
+  }
 });
 
 test('a roda livre preserva a fase dos pedais e o replay guarda o esforço', () => {

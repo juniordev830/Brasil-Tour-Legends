@@ -189,8 +189,9 @@ export function makeScenery(scene, course, preset) {
   const road = new T.MeshStandardMaterial({ map: potiguar ? grainTexture(course.seed + 5, true) : ground.map, vertexColors: true, roughness: .98 });
   const asphalt = course.surface === 'asphalt';
   const roadColors = asphalt ? ['#41454a', '#737a7d'] : course.zone === 'dunes' ? ['#b2916c', '#d6bb91'] : ['#8c6046', '#c18d64'];
-  const roadEdge = new T.Color(potiguar?.roadside ?? roadColors[1]);
-  const darkRoad = new T.Color(roadColors[0]), lightRoad = new T.Color(roadColors[1]);
+  const [darkTint, lightTint, edgeTint] = potiguar?.trackTints ?? roadColors;
+  const roadEdge = new T.Color(edgeTint ?? potiguar?.roadside ?? lightTint);
+  const darkRoad = new T.Color(darkTint), lightRoad = new T.Color(lightTint);
   const earth = new T.Color(potiguar?.sand ?? course.ground), plants = new T.Color(potiguar?.scrub ?? course.meadow);
   const stone = new T.Color(potiguar?.rock ?? course.ground), shoulder = new T.Color(potiguar?.roadside ?? course.ground);
   const color = new T.Color();
