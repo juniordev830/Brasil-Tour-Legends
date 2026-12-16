@@ -119,6 +119,12 @@ select { background: #101a15; color: var(--text); border: 1px solid #486255; bor
   .hud { grid-template-columns: repeat(3,minmax(59px,1fr)); }
 }
 
+/* Short landscape phones need the road visible between the HUD and the touch row. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 430px) {
+  .hud div:nth-child(n+7) { display: none; }
+  .hud { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
 .atlas-career, .race-standings { color: var(--muted); font-size: .83rem; margin-bottom: 12px; }
 .atlas-career summary, .race-standings summary { color: var(--text); cursor: pointer; }
 .atlas-career p { margin: 9px 0 4px; }

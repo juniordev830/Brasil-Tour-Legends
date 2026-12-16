@@ -183,7 +183,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v9');
+    const previous = await caches.open('bcl-v10');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -290,6 +290,20 @@ try {
   assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
   await smallPhone.locator('#pause').tap();
   await smallPhone.waitForFunction(prior => document.querySelector('#hud-time').textContent !== prior, hiddenClock);
+  await smallPhone.setViewportSize({ width: 600, height: 300 });
+  assert.equal(await smallPhone.locator('#hud > div:visible').count(), 6);
+  for (const id of ['speed', 'position', 'distance', 'time', 'energy', 'hydration']) {
+    assert.ok(await smallPhone.locator('#hud-' + id).isVisible(), id);
+  }
+  const landscape = await smallPhone.locator('#viewport').evaluate(viewport => {
+    const hud = viewport.querySelector('.hud').getBoundingClientRect();
+    const touch = viewport.querySelector('#touch').getBoundingClientRect();
+    return { clear: hud.bottom + 12 <= touch.top, size: [...viewport.querySelectorAll('#touch button')].every(
+      button => button.getBoundingClientRect().height >= 45) };
+  });
+  assert.deepEqual(landscape, { clear: true, size: true });
+  await smallPhone.setViewportSize({ width: 320, height: 700 });
+  assert.equal(await smallPhone.locator('#hud > div:visible').count(), 8);
   await narrow.close();
   await mobile.close();
 
