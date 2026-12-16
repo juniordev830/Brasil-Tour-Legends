@@ -183,7 +183,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v5');
+    const previous = await caches.open('bcl-v6');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -226,6 +226,10 @@ try {
   await watch(smallPhone);
   await smallPhone.goto(origin + '/atlas.html?stage=rn-02');
   await begin(smallPhone);
+  await screen(smallPhone, 'genipabu-320.png');
+  const smallStats = await measure(smallPhone);
+  assert.equal(await smallPhone.locator('#race-title').innerText(), 'Dunas de Genipabu');
+  assert.ok(Number(smallStats.calls) < 95 && Number(smallStats.triangles) < 26000, JSON.stringify(smallStats));
   const targets = await smallPhone.locator('#viewport').evaluate(viewport => {
     const bounds = viewport.getBoundingClientRect();
     const groups = [...viewport.querySelectorAll('#touch > div')].map(group =>
@@ -260,7 +264,7 @@ try {
   await narrow.close();
   await mobile.close();
 
-  const result = { chromium: browser.version(), defaultStats, highStats, ultraStats, androidStats, errors: issues, videoFrames: videoFrames.length };
+  const result = { chromium: browser.version(), defaultStats, highStats, ultraStats, androidStats, smallStats, errors: issues, videoFrames: videoFrames.length };
   if (evidence) await writeFile(resolve(evidence, 'medicoes.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result, null, 2));
   assert.deepEqual(issues, []);

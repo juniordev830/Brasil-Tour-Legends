@@ -4,6 +4,8 @@ const styles = {
   'rn-01': { sand: '#d9bd91', rock: '#b87149', scrub: '#487348', sky: '#579dcc', horizon: '#f0dfbc', sun: '#ffe2b3',
     coast: { shore: 29, level: -8, bend: 9 }, shape: 'cliffs', plant: 'coastal', roadside: '#bb966b' },
   'rn-02': { sand: '#dfc9a0', rock: '#c2a47a', scrub: '#788951', sky: '#5ba6d3', horizon: '#f1e7cc', sun: '#fff0cc',
+    // Warm, compacted sand: a continuous edge, not painted lines or extra geometry.
+    trackTints: ['#816448', '#b4936b', '#9a7751'],
     lake: { d: 220, x: 46, along: 100, across: 28, level: -10 }, shape: 'dunes', plant: 'restinga', roadside: '#c9ad82' },
   'rn-03': { sand: '#beab83', rock: '#a77757', scrub: '#5b7947', sky: '#66acd2', horizon: '#dbe6d8', sun: '#fff0cb',
     coast: { shore: 65, level: -6.5, bend: 15 }, shape: 'coastalPlain', plant: 'restinga', roadside: '#aa805f' },
