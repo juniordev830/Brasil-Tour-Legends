@@ -174,7 +174,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v1');
+    const previous = await caches.open('bcl-v2');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -203,6 +203,25 @@ try {
   await phone.locator('#stage-list button').nth(5).click();
   await phone.locator('#route-graphics').waitFor();
   await begin(phone);
+  const narrow = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 320, height: 700 } });
+  const smallPhone = await narrow.newPage();
+  await watch(smallPhone);
+  await smallPhone.goto(origin + '/atlas.html?stage=rn-02');
+  await begin(smallPhone);
+  const targets = await smallPhone.locator('#viewport').evaluate(viewport => {
+    const bounds = viewport.getBoundingClientRect();
+    const groups = [...viewport.querySelectorAll('#touch > div')].map(group =>
+      [...group.querySelectorAll('button')].map(btn => btn.getBoundingClientRect()));
+    return {
+      inside: groups.flat().every(r => r.width >= 45 && r.height >= 45 && r.left >= bounds.left && r.right <= bounds.right),
+      spaced: groups.every(group => group.slice(1).every((r, i) => r.left - group[i].right >= 6)),
+      actions: [...viewport.querySelectorAll('.race-actions button, .race-actions select')]
+        .every(el => el.getBoundingClientRect().height >= 44)
+    };
+  });
+  assert.deepEqual(targets, { inside: true, spaced: true, actions: true });
+  await touch(smallPhone, '[data-control="pedal"]');
+  await narrow.close();
   await mobile.close();
 
   const result = { chromium: browser.version(), defaultStats, highStats, ultraStats, androidStats, errors: issues, videoFrames: videoFrames.length };
