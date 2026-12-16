@@ -1,34 +1,85 @@
 # Brazil Cycling Legends
 
-Simulador independente de ciclismo. Explore 189 etapas nos 26 estados e no Distrito Federal, das dunas de Genipabu às serras do Sul.
+Jogo independente de ciclismo para navegador, com **189 etapas nas 27 unidades federativas do Brasil**. Escolha um percurso no atlas e corra em 3D, ou dispute o campeonato tático de MTB por etapas.
 
-## Jogar
+[Primeiros passos](#rodar-no-computador) · [Controles](#controles) · [Android](#jogar-no-android) · [Desenvolvimento](docs/desenvolvimento.md)
 
-```sh
-python -m http.server 8080
-```
+![Arte conceitual de um pelotão no litoral potiguar](assets/capa-potiguar.webp)
 
-Abra [http://localhost:8080/atlas.html](http://localhost:8080/atlas.html) para selecionar etapa, modalidade, equipe, ciclista e pneus. Use W ou ↑ para pedalar, S ou ↓ para frear, A/D para virar, Shift para sprint, F para beber, G para se alimentar, C para trocar de câmera e Esc para pausar.
+## Modos de jogo
 
-No Android, abra o atlas por HTTPS no Chrome. Use os botões de toque e o item **Instalar app** ou **Adicionar à tela inicial** do navegador. A qualidade Baixo é o padrão em celulares. O cache permite voltar a etapas visitadas sem rede.
+| Modo | Como funciona | Arquivo de entrada |
+| --- | --- | --- |
+| **Corrida 3D** | Provas individuais de MTB, Gravel ou Estrada. Escolha equipe, ciclista e pneus e dispute a etapa com cinco adversários controlados pelo jogo. A chegada libera classificação, pódio e replay da corrida. | [Atlas 3D](atlas.html) |
+| **Campeonato tático** | Ultramaratona de MTB com categorias Solo e Dupla. Cada evento reúne sete etapas, com quatro setores por etapa. Em cada setor, escolha **Poupar**, **Ritmo** ou **Atacar** e acompanhe a classificação acumulada. A carreira nacional pontua a melhor colocação por UF em cada categoria. | [Campeonato tático](index.html) |
 
-O [Campeonato tático](index.html) também funciona por arquivo local. Inclui solo e dupla, escolha de ritmo por setor, classificação acumulada e carreira nacional. O endereço antigo `copa.html` leva ao campeonato. O protótipo histórico de estrada está em `legacy-tour.html`.
+A corrida 3D registra o melhor tempo por etapa e modalidade e mantém um histórico de colocações. Preferências, resultados e progresso ficam no navegador e no endereço em que você joga. O replay fica disponível durante a sessão da corrida.
 
-## Geografia e corrida
+## Rodar no computador
 
-- Atlas com imagem de satélite do Brasil, limites estaduais, altimetria regional em todas as etapas e sete traçados de referência no RN. A pista 3D usa terreno e percursos adaptados. [Mapas, dados e créditos](docs/geografia.md).
-- MTB, Gravel e Estrada com características próprias. Equipes e atletas fictícios, vento, calor, chuva, lama, vácuo, fadiga, hidratação, abastecimento, desgaste, furos e quedas simuladas.
-- Seis participantes por prova, sete modos de câmera, replay de sessão, classificação, pódio e carreira local. Quatro níveis gráficos e três idiomas na interface do atlas. [Arquitetura e escopo](docs/arquitetura.md). [Relatório de validação e desempenho](docs/validacao.md).
+Para a corrida 3D, use um navegador atual com **WebGL 2**. Para servir os arquivos localmente, basta ter Python 3. O jogo já inclui a biblioteca gráfica e os dados das etapas.
 
-## Testes
+1. Baixe o projeto e entre na pasta.
+
+   ```sh
+   git clone https://github.com/juniordev830/Brasil-Tour-Legends.git
+   cd Brasil-Tour-Legends
+   ```
+
+2. Deixe o servidor rodando em um terminal.
+
+   ```sh
+   python3 -m http.server 8080 --bind 127.0.0.1
+   ```
+
+   No Windows, use `py -3 -m http.server 8080 --bind 127.0.0.1` ou `python -m http.server 8080 --bind 127.0.0.1`, conforme o comando disponível.
+
+3. Abra o [Atlas 3D](http://localhost:8080/atlas.html). Selecione o estado e a etapa, ajuste a bicicleta na garagem e clique em **Largar em 3D**. Para começar no RN, abra [Dunas de Genipabu](http://localhost:8080/atlas.html?stage=rn-02).
+4. Para jogar o modo por turnos, abra o [Campeonato tático](http://localhost:8080/index.html). Ele também pode ser aberto diretamente pelo arquivo `index.html`.
+
+O [guia de desenvolvimento](docs/desenvolvimento.md#rodar-no-github-codespaces) explica como abrir o jogo pelo GitHub Codespaces.
+
+## Controles
+
+| Ação | Teclado | Toque |
+| --- | --- | --- |
+| Pedalar | Segure `W` ou `↑` | Segure **↑** |
+| Frear | `S` ou `↓` | **↓** |
+| Virar | `A` e `D` ou `←` e `→` | **←** e **→** |
+| Sprint | `Shift` | **⚡** |
+| Beber e se alimentar | `F` e `G` | **Água** e **Alimento** |
+| Trocar a câmera | `C` ou menu de câmeras | Menu **Câmera** |
+| Pausar e retomar | `Esc` ou botão de pausa | **Pausar** e **Continuar** |
+
+O painel da prova mostra velocidade, posição, inclinação, clima, energia e hidratação. Subidas, chuva, vácuo e desgaste afetam a pilotagem ou o esforço. Há sete câmeras, incluindo primeira pessoa, terceira pessoa e drone.
+
+## Jogar no Android
+
+1. Abra o `atlas.html` de uma cópia hospedada por **HTTPS** no Chrome do celular.
+2. Use os controles na tela. O jogo começa com a qualidade **Baixo** em celulares e oferece também **Médio**, **Alto** e **Ultra**.
+3. Para instalar como app web, use a opção de instalação no menu do Chrome. Primeiro acesse com internet e carregue as etapas que pretende revisitar offline. [Guia do Chrome para Android](https://support.google.com/chrome/answer/9658361?hl=pt-BR&co=GENIE.Platform%3DAndroid).
+
+Esta versão é um app web instalável (PWA). O repositório não oferece pacote Android nem versão na Google Play. O teste móvel foi emulado, não em aparelho físico.
+
+A configuração de qualidade altera resolução, distância de desenho, densidade dos cenários e sombras. A validação em perfil de Android emulado está registrada no [relatório de desempenho](docs/validacao.md).
+
+## Atlas e percursos
+
+O mapa cobre os **26 estados e o Distrito Federal**, com **sete etapas por UF**. O atlas mostra limites estaduais, imagem de satélite e perfis de elevação. As sete etapas do Rio Grande do Norte incluem traçados de referência, entre eles Atlântico e Falésias, Dunas de Genipabu e Sol do Seridó. As corridas usam pistas adaptadas e mais curtas que os corredores de referência. [Origem dos dados, método e licenças](docs/geografia.md).
+
+A interface do atlas está disponível em português, inglês e espanhol. Nomes de etapas e descrições culturais permanecem em português.
+
+## Para desenvolver
+
+O projeto usa HTML, CSS e JavaScript, com Three.js e WebGL 2 na corrida 3D. O modo tático roda em JavaScript separado. A aplicação pode ser servida por hospedagem estática.
 
 ```sh
 node --test
-npm install --no-save --no-package-lock playwright
-npx playwright install chromium
-node tests/browser-smoke.mjs
 ```
 
-O teste de navegador aceita `BCL_CHROMIUM` e `BCL_EVIDENCE` para usar outro Chromium e gravar evidências.
+- [Desenvolvimento](docs/desenvolvimento.md) · Mapa dos arquivos, testes de navegador, PWA e contribuição.
+- [Protótipo Ruby](docs/desenvolvimento.md#protótipo-ruby) · Simulador experimental, separado das corridas no navegador.
+- [Arquitetura](docs/arquitetura.md) · Motor gráfico, execução e limites da versão.
+- [Validação](docs/validacao.md) · Cenários testados e medições publicadas.
 
-[Licença do código](LICENSE) · [Licenças de dados e imagens](docs/geografia.md#fontes-e-licenças)
+O código usa a [licença MIT](LICENSE). Cartografia, elevação e fotografias têm [créditos e licenças próprios](docs/geografia.md#fontes-e-licenças).
