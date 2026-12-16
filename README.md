@@ -53,6 +53,8 @@ O [guia de desenvolvimento](docs/desenvolvimento.md#rodar-no-github-codespaces) 
 
 Na tela de toque, o botão fica claro e ganha um contorno interno enquanto o comando está ativo, sem mudar de posição.
 
+No celular deitado com pouca altura, o painel mostra velocidade, posição, distância, tempo, energia e hidratação para deixar mais pista visível.
+
 Em telas estreitas, o seletor de câmera fica ao lado dos indicadores, sem cobrir o painel de corrida. Em telas de até 420 px, a lista usa nomes curtos, como **3ª pessoa** e **Cinema**, e mantém a câmera escolhida ao redimensionar.
 
 Os pórticos de largada, apoio e chegada seguem o idioma escolhido ao iniciar a corrida.
