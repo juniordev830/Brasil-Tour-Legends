@@ -42,6 +42,12 @@ Use Node.js para os testes automatizados. A execução de referência usou Node.
 node --test
 ```
 
+A suíte Node inclui uma verificação local da instalação da PWA:
+escopo em subpasta, página inicial, dimensões reais dos ícones PNG e arquivos
+pré-carregados para uso offline. Rode só esse grupo com
+`node --test pwa-install.test.mjs`. Ele não gera um pacote Android, não
+valida a Play Store e não substitui teste em aparelho físico.
+
 Para testar a interface em Chromium, instale o Playwright na cópia local e rode o teste de navegador. Esse teste abre um servidor temporário sozinho.
 
 ```sh
