@@ -42,6 +42,8 @@ const rows = {
   broadcast: ['Transmissão','Broadcast','Transmisión'], finish: ['Chegada','Finish line','Meta'],
   chaseShort: ['3ª pessoa','Chase','3.ª persona'], helmetShort: ['1ª pessoa','First person','1.ª persona'],
   cinematicShort: ['Cinema','Cinema','Cine'], broadcastShort: ['TV','TV','TV'],
+  raceGateStart: ['LARGADA','START','SALIDA'], raceGateFeed: ['APOIO','FEED ZONE','AVITUALLAMIENTO'],
+  raceGateFinish: ['CHEGADA','FINISH','META'],
   reference: ['Terreno real · corrida adaptada','Real terrain · adapted race','Terreno real · carrera adaptada'],
   corridor: ['Altimetria de corredor por OSM e Copernicus. Trecho 3D condensado, com piso e paisagem adaptados. Acesso real sujeito à checagem local.',
     'OSM and Copernicus corridor elevations. Condensed 3D sector with adapted surface and scenery. Verify real access locally.',

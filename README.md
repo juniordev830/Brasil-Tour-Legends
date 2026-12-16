@@ -55,6 +55,8 @@ Na tela de toque, o botão fica claro e ganha um contorno interno enquanto o com
 
 Em telas estreitas, o seletor de câmera fica ao lado dos indicadores, sem cobrir o painel de corrida. Em telas de até 420 px, a lista usa nomes curtos, como **3ª pessoa** e **Cinema**, e mantém a câmera escolhida ao redimensionar.
 
+Os pórticos de largada, apoio e chegada seguem o idioma escolhido ao iniciar a corrida.
+
 Em Genipabu, a areia compactada da pista tem bordas mais escuras que as dunas ao redor, também no modo Leve.
 
 Ao trocar de aba ou colocar o jogo em segundo plano, a corrida 3D em andamento pausa e solta os comandos pressionados. Ao voltar, toque em **Continuar** para retomar do mesmo ponto; o tempo em segundo plano não entra na corrida.

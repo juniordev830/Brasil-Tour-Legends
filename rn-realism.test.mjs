@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { stages } from './data/atlas-data.mjs';
 import { createCourse } from './src/course.mjs';
+import { translate } from './src/strings.mjs';
 import { createRace, tick } from './src/physics.mjs';
 import { advanceCrank, pedalPosition } from './src/rider-pose.mjs';
 import { makeRider } from './src/models.mjs';
@@ -79,4 +80,11 @@ test('o ciclista móvel usa uma malha animada com vértices e transformações v
     mesh.skeleton.dispose();
     geometry.dispose();
   }
+});
+
+test('os pórticos usam rótulos distintos de acordo com o idioma escolhido', () => {
+  const keys = ['raceGateStart', 'raceGateFeed', 'raceGateFinish'];
+  assert.deepEqual(keys.map(key => translate('pt-BR', key)), ['LARGADA', 'APOIO', 'CHEGADA']);
+  assert.deepEqual(keys.map(key => translate('en', key)), ['START', 'FEED ZONE', 'FINISH']);
+  assert.deepEqual(keys.map(key => translate('es', key)), ['SALIDA', 'AVITUALLAMIENTO', 'META']);
 });

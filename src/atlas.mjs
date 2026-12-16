@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v9'))
+        void worker.then(registration => registration && caches.open('bcl-v10'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -403,7 +403,7 @@ async function launch() {
     canvas.setAttribute('aria-label', oldCanvas.getAttribute('aria-label'));
     $('race-canvas').replaceWith(canvas);
     canvas.addEventListener('webglcontextlost', onContextLost);
-    viewer = createRenderer(canvas, course, config);
+    viewer = createRenderer(canvas, course, { ...config, language });
     race = createRace(course, config);
     addCredits(stage);
     buildHUD();
