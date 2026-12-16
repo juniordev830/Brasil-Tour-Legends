@@ -79,6 +79,26 @@ O mapa cobre os **26 estados e o Distrito Federal**, com **sete etapas por UF**.
 
 A interface do atlas está disponível em português, inglês e espanhol. Nomes de etapas e descrições culturais permanecem em português.
 
+## Arquitetura em um mapa
+
+```mermaid
+flowchart TD
+    Portal["index.html · menu"] --> Atlas["atlas.html + atlas.mjs · corrida 3D"]
+    Portal --> Tatica["copa.html + copa.js · modo tático"]
+    Geo["data/ · etapas e perfis"] --> Atlas
+    Atlas --> Sim["course.mjs + physics.mjs · simulação"]
+    Atlas --> Render["renderer.mjs · Three.js / WebGL 2"]
+    Sim -->|estado da corrida| Render
+    Atlas --> Save["localStorage · recordes e preferências"]
+    Atlas --> Worker["sw.js · arquivos e etapas offline"]
+```
+
+O [atlas](atlas.html) cria a pista a partir dos [dados das etapas](data/) e
+atualiza o [renderizador](src/renderer.mjs) com o estado da
+[simulação](src/physics.mjs). O [modo tático](copa.html) é independente.
+Recordes ficam no navegador; o [service worker](sw.js) guarda arquivos e
+etapas já visitadas para uso offline.
+
 ## Para desenvolver
 
 O projeto usa HTML, CSS e JavaScript, com Three.js e WebGL 2 na corrida 3D. O modo tático roda em JavaScript separado. A aplicação pode ser servida por hospedagem estática.
