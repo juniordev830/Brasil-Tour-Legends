@@ -1,6 +1,6 @@
 import { boundaries, stages } from '../data/atlas-data.mjs';
 import { createCourse, mix } from './course.mjs';
-import { bikes, createRace, ranking, riders, rivals, supply, teams, tick } from './physics.mjs';
+import { bikes, canSupply, createRace, ranking, riders, rivals, supply, teams, tick } from './physics.mjs';
 import { photos } from '../data/photos.mjs';
 import { colors } from '../data/colors.mjs';
 import { languages, translate } from './strings.mjs';
@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v12'))
+        void worker.then(registration => registration && caches.open('bcl-v13'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -302,8 +302,8 @@ function updateHUD() {
     $(`hud-${id}`).previousElementSibling.textContent = text(id);
     $(`hud-${id}`).textContent = values[id];
   }
-  $('drink').disabled = a.bottles < 1 || a.finish !== null;
-  $('eat').disabled = a.gels < 1 || a.finish !== null;
+  $('drink').disabled = !canSupply(race, 'drink');
+  $('eat').disabled = !canSupply(race, 'eat');
   $('race-notice').textContent = playingReplay ? text('replaying') :
     a.finish !== null ? text('finished') : race.elapsed === 0 ? text('start') : race.noticeTime > 0 ? text(race.notice) : '';
 }

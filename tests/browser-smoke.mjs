@@ -183,7 +183,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v11');
+    const previous = await caches.open('bcl-v12');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -236,6 +236,8 @@ try {
       options => [options[0].textContent, options[1].textContent, options[4].textContent]), compactChoices[lang]);
   }
   await begin(smallPhone);
+  assert.ok(await smallPhone.locator('#drink').isDisabled(), 'Água indisponível com hidratação cheia');
+  assert.ok(await smallPhone.locator('#eat').isDisabled(), 'Alimento indisponível com energia cheia');
   await smallPhone.locator('#camera').selectOption('helmet');
   await smallPhone.setViewportSize({ width: 500, height: 700 });
   await smallPhone.waitForFunction(() => document.querySelector('#camera option:checked').textContent === 'Primeira pessoa');
