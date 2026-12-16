@@ -112,7 +112,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v4'))
+        void worker.then(registration => registration && caches.open('bcl-v5'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -323,7 +323,7 @@ function finalize() {
 }
 
 function animate(now) {
-  if (!viewer || !race) return;
+  if (!viewer || !race || document.hidden) return;
   const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
   last = now;
   if (playingReplay) {
@@ -398,7 +398,8 @@ async function launch() {
     hudClock = 0;
     presentation = null;
     lastFrame = viewer.draw(race.athletes, 0, 0, val('camera'), false);
-    loop = requestAnimationFrame(animate);
+    if (document.hidden) setPaused(true);
+    else loop = requestAnimationFrame(animate);
     screen.scrollIntoView();
     $('viewport').focus({ preventScroll: true });
     $('load-status').textContent = '';
@@ -430,12 +431,15 @@ function exit() {
   $('atlas').scrollIntoView();
   $('launch').focus({ preventScroll: true });
 }
-function togglePause() {
-  if (!race || race.playerFinish !== null) return;
-  race.paused = !race.paused;
+function setPaused(paused) {
+  race.paused = paused;
   clearControls();
-  $('pause').textContent = text(race.paused ? 'resume' : 'pause');
+  $('pause').textContent = text(paused ? 'resume' : 'pause');
   updateHUD();
+}
+function togglePause() {
+  if (!race || race.playerFinish !== null || document.hidden) return;
+  setPaused(!race.paused);
 }
 function cycleCamera() {
   $('camera').value = cameraModes[(cameraModes.indexOf(val('camera')) + 1) % cameraModes.length];
@@ -510,7 +514,15 @@ document.addEventListener('keyup', e => {
 });
 window.addEventListener('blur', clearControls);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && race && !race.paused && race.playerFinish === null) togglePause();
+  if (!race || !viewer) return;
+  cancelAnimationFrame(loop);
+  last = 0; // Do not advance the clock or replay for elapsed time in the background.
+  if (document.hidden) {
+    clearControls();
+    if (!race.paused && race.playerFinish === null) setPaused(true);
+  } else {
+    loop = requestAnimationFrame(animate);
+  }
 });
 for (const button of $('touch').querySelectorAll('button')) {
   const key = button.dataset.control;

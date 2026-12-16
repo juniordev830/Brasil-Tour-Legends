@@ -177,7 +177,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v3');
+    const previous = await caches.open('bcl-v4');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -233,6 +233,24 @@ try {
   });
   assert.deepEqual(targets, { inside: true, spaced: true, actions: true });
   await touch(smallPhone, '[data-control="pedal"]');
+  // Simulate an Android app switch while Chromium keeps firing animation frames.
+  await smallPhone.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
+  const hiddenClock = await smallPhone.locator('#hud-time').innerText();
+  await smallPhone.locator('#pause').evaluate(button => button.click());
+  assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
+  await smallPhone.waitForTimeout(350);
+  assert.equal(await smallPhone.locator('#hud-time').innerText(), hiddenClock);
+  await smallPhone.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
+  await smallPhone.locator('#pause').tap();
+  await smallPhone.waitForFunction(prior => document.querySelector('#hud-time').textContent !== prior, hiddenClock);
   await narrow.close();
   await mobile.close();
 
