@@ -183,7 +183,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v13');
+    const previous = await caches.open('bcl-v14');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -273,6 +273,12 @@ try {
     };
   });
   assert.deepEqual(targets, { separated: true, inside: true, spaced: true, actions: true });
+  const longPressMenu = await smallPhone.locator('[data-control="pedal"]').evaluate(button => ({
+    control: button.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
+    outside: document.querySelector('#viewport').dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+  }));
+  assert.deepEqual(longPressMenu, { control: false, outside: true });
   await touch(smallPhone, '[data-control="pedal"]');
   // Simulate an Android app switch while Chromium keeps firing animation frames.
   await smallPhone.evaluate(() => {

@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v14'))
+        void worker.then(registration => registration && caches.open('bcl-v15'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -541,9 +541,11 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 for (const [key, button] of touchButtons) {
+  // Android may open a context menu during a sustained press.
+  button.addEventListener('contextmenu', e => e.preventDefault());
   button.addEventListener('pointerdown', e => {
+    if (!race || button.disabled || e.button !== 0) return;
     e.preventDefault();
-    if (!race || button.disabled) return;
     button.setPointerCapture(e.pointerId);
     setControl(key, e.pointerId, true);
   });
