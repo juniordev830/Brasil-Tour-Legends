@@ -18,6 +18,8 @@ const urls = {
   rn: 'https://www.rn.gov.br/postagem/turismo/'
 };
 const cameraModes = ['chase', 'helmet', 'side', 'drone', 'cinematic', 'broadcast', 'finish'];
+const compactCamera = matchMedia('(max-width: 420px)');
+const compactCameraLabels = { chase: 'chaseShort', helmet: 'helmetShort', cinematic: 'cinematicShort', broadcast: 'broadcastShort' };
 const tier = ['low', 'medium', 'high', 'ultra'];
 const isMobile = matchMedia('(pointer: coarse)').matches || /Android/i.test(navigator.userAgent);
 const media = new Map();
@@ -83,6 +85,13 @@ function setupSelect(id, opts, initial) {
 }
 const translatedOptions = names => names.map(id => [id, text(id)]);
 
+function updateCameraOptions() {
+  setupSelect('camera', cameraModes.map(id => [
+    id, text(compactCamera.matches ? compactCameraLabels[id] ?? id : id)
+  ]), settings.camera);
+}
+compactCamera.addEventListener('change', updateCameraOptions);
+
 function applyLanguage() {
   document.documentElement.lang = language;
   for (const el of document.querySelectorAll('[data-msg]')) el.textContent = text(el.dataset.msg);
@@ -94,7 +103,7 @@ function applyLanguage() {
   setupSelect('rider', Object.entries(riders).map(([id, v]) => [id, v.name]), settings.rider);
   setupSelect('tires', translatedOptions(['balanced','grip','slick']), settings.tires);
   setupSelect('quality', translatedOptions(tier), settings.quality);
-  setupSelect('camera', translatedOptions(cameraModes), settings.camera);
+  updateCameraOptions();
   showBest();
   showCareer();
   if (race) {
@@ -114,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v8'))
+        void worker.then(registration => registration && caches.open('bcl-v9'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();

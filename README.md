@@ -53,7 +53,7 @@ O [guia de desenvolvimento](docs/desenvolvimento.md#rodar-no-github-codespaces) 
 
 Na tela de toque, o botão fica claro e ganha um contorno interno enquanto o comando está ativo, sem mudar de posição.
 
-Em telas estreitas, o seletor de câmera fica ao lado dos indicadores, sem cobrir o painel de corrida.
+Em telas estreitas, o seletor de câmera fica ao lado dos indicadores, sem cobrir o painel de corrida. Em telas de até 420 px, a lista usa nomes curtos, como **3ª pessoa** e **Cinema**, e mantém a câmera escolhida ao redimensionar.
 
 Em Genipabu, a areia compactada da pista tem bordas mais escuras que as dunas ao redor, também no modo Leve.
 

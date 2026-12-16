@@ -183,7 +183,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v7');
+    const previous = await caches.open('bcl-v8');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -225,7 +225,33 @@ try {
   const smallPhone = await narrow.newPage();
   await watch(smallPhone);
   await smallPhone.goto(origin + '/atlas.html?stage=rn-02');
+  const compactChoices = {
+    'pt-BR': ['3ª pessoa', '1ª pessoa', 'Cinema'],
+    en: ['Chase', 'First person', 'Cinema'],
+    es: ['3.ª persona', '1.ª persona', 'Cine'],
+  };
+  for (const lang of ['en', 'es', 'pt-BR']) {
+    await smallPhone.locator('#language').selectOption(lang);
+    assert.deepEqual(await smallPhone.locator('#camera option').evaluateAll(
+      options => [options[0].textContent, options[1].textContent, options[4].textContent]), compactChoices[lang]);
+  }
   await begin(smallPhone);
+  await smallPhone.locator('#camera').selectOption('helmet');
+  await smallPhone.setViewportSize({ width: 500, height: 700 });
+  await smallPhone.waitForFunction(() => document.querySelector('#camera option:checked').textContent === 'Primeira pessoa');
+  assert.equal(await smallPhone.locator('#camera').inputValue(), 'helmet');
+  await smallPhone.setViewportSize({ width: 320, height: 700 });
+  await smallPhone.waitForFunction(() => document.querySelector('#camera option:checked').textContent === '1ª pessoa');
+  assert.equal(await smallPhone.locator('#camera').inputValue(), 'helmet');
+  const fits = await smallPhone.locator('#camera').evaluate(select => {
+    const ctx = document.createElement('canvas').getContext('2d');
+    const css = getComputedStyle(select);
+    ctx.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    const width = select.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - 20;
+    return [...select.options].every(option => ctx.measureText(option.textContent).width <= width);
+  });
+  assert.ok(fits, 'Os nomes compactos cabem ao lado do indicador do seletor');
+  await smallPhone.locator('#camera').selectOption('chase');
   await screen(smallPhone, 'genipabu-320.png');
   const smallStats = await measure(smallPhone);
   assert.equal(await smallPhone.locator('#race-title').innerText(), 'Dunas de Genipabu');
