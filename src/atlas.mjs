@@ -108,7 +108,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v1'))
+        void worker.then(registration => registration && caches.open('bcl-v2'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();

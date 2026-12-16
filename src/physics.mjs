@@ -1,4 +1,5 @@
 import { clamp, mix, randomFrom } from './course.mjs';
+import { advanceCrank } from './rider-pose.mjs';
 
 export const bikes = {
   mtb: { power: 1.02, grip: 1.18, drag: .017, tire: .080, suspension: .080 },
@@ -26,7 +27,7 @@ export function createRace(course, config) {
   const cyclist = (index) => ({
     distance: index ? 7 + (6 - index) * 1.75 : 0,
     lateral: index ? (index % 3 - 1) * 1.55 : .05,
-    speed: 0, sideSpeed: 0, hydration: 100, energy: 100, fatigue: 0, wear: 0,
+    speed: 0, sideSpeed: 0, effort: 0, braking: 0, crankAngle: index * 1.8, hydration: 100, energy: 100, fatigue: 0, wear: 0,
     falls: 0, repair: 0, bottles: 2, gels: 2, finish: null, preference: random()
   });
   return {
@@ -97,20 +98,24 @@ export function tick(race, input, dt) {
     const activeRepair = a.repair > 0;
     a.repair = Math.max(0, a.repair - dt);
     const motor = pedal && !activeRepair ? (sprint && a.energy > 9 ? 5.1 : 3.1) * gear.power : 0;
+    a.effort = motor ? (sprint && a.energy > 9 ? 1 : .56) : 0;
     const conditioning = clamp(.72 + a.energy * .0028 - a.fatigue * .0025 - (100 - a.hydration) * .0019, .35, 1);
     const boost = i ? .84 + a.preference * .18 : 1;
     const drag = gear.drag * (drafting ? i ? .81 : team.draft : 1) * Math.max(0, a.speed + race.wind * .32) ** 2;
     const brake = !i && input.brake ? 7 : 0;
+    a.braking = brake / 7;
     const resistance = (offRoad ? .85 : .18) + (race.rain ? .23 : .035) +
       (course.surface === 'asphalt' ? .02 : config.tires === 'grip' && !i ? .37 : .29);
     const delta = motor * conditioning * boost - drag - incline * 7 / (incline > 0 ? rider.climb : 1) - brake - resistance;
     a.speed = clamp(a.speed + delta * dt, 0, 22);
     if (activeRepair) a.speed = Math.max(0, a.speed - 4.6 * dt);
     a.distance += a.speed * dt;
+    a.crankAngle = advanceCrank(a.crankAngle, a.speed, a.effort, dt);
     if (a.distance >= course.length) {
       const remainder = (a.distance - course.length) / Math.max(a.speed, .01);
       a.distance = course.length;
       a.finish = race.elapsed - remainder;
+      a.effort = 0;
       if (!i) race.playerFinish = a.finish;
     }
     const strain = pedal ? (sprint ? .95 : .22) * (1 + Math.max(0, incline) * 3) : -.36;
@@ -138,7 +143,8 @@ export function tick(race, input, dt) {
     race.frameClock += dt;
     if (race.frameClock >= .10 && race.frames.length < 24000) {
       race.frameClock %= .10;
-      race.frames.push({ t: race.elapsed, rain: race.rain, athletes: athletes.map(({ distance, lateral, speed }) => ({ distance, lateral, speed })) });
+      race.frames.push({ t: race.elapsed, rain: race.rain, athletes: athletes.map(({ distance, lateral, speed, sideSpeed, effort, braking, crankAngle }) =>
+        ({ distance, lateral, speed, sideSpeed, effort, braking, crankAngle })) });
     }
   }
 }
