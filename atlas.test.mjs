@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { boundaries, stages } from './data/atlas-data.mjs';
 import { colors } from './data/colors.mjs';
 import { createCourse } from './src/course.mjs';
-import { createRace, ranking, supply, tick } from './src/physics.mjs';
+import { canSupply, createRace, ranking, supply, tick } from './src/physics.mjs';
 
 const data = (file) => JSON.parse(readFileSync(new URL('./data/' + file, import.meta.url), 'utf8'));
 const config = { bike: 'mtb', team: 'potiguar', rider: 'allround', tires: 'balanced' };
@@ -106,4 +106,28 @@ test('pedalling, braking, steering, hydration, wear, weather and replay remain d
     return race.frames;
   }
   assert.deepEqual(play(), play());
+});
+
+test('supply availability matches pause, finish, inventory and the 98 percent threshold', () => {
+  const race = createRace(course(find('am-02')), config);
+  const rider = race.athletes[0];
+  for (const [kind, meter, stock] of [['drink', 'hydration', 'bottles'], ['eat', 'energy', 'gels']]) {
+    rider[meter] = 98;
+    assert.equal(canSupply(race, kind), false);
+    assert.equal(supply(race, kind), false);
+    rider[meter] = 97.9;
+    race.paused = true;
+    assert.equal(canSupply(race, kind), false);
+    race.paused = false;
+    rider.finish = 1;
+    assert.equal(canSupply(race, kind), false);
+    rider.finish = null;
+    rider[stock] = 0;
+    assert.equal(canSupply(race, kind), false);
+    rider[stock] = 1;
+    assert.equal(canSupply(race, kind), true);
+    assert.equal(supply(race, kind), true);
+    assert.equal(rider[stock], 0);
+    assert.equal(rider[meter], 100);
+  }
 });

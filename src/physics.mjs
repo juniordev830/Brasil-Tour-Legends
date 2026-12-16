@@ -42,16 +42,23 @@ function notify(race, id) {
   race.noticeTime = 2.8;
 }
 
-export function supply(race, kind) {
+export function canSupply(race, kind) {
   const player = race.athletes[0];
   if (race.paused || player.finish !== null) return false;
-  if (kind === 'drink' && player.bottles > 0 && player.hydration < 98) {
+  if (kind === 'drink') return player.bottles > 0 && player.hydration < 98;
+  return kind === 'eat' && player.gels > 0 && player.energy < 98;
+}
+
+export function supply(race, kind) {
+  if (!canSupply(race, kind)) return false;
+  const player = race.athletes[0];
+  if (kind === 'drink') {
     player.bottles -= 1;
     player.hydration = Math.min(100, player.hydration + 27);
-  } else if (kind === 'eat' && player.gels > 0 && player.energy < 98) {
+  } else {
     player.gels -= 1;
     player.energy = Math.min(100, player.energy + 23);
-  } else return false;
+  }
   notify(race, kind);
   return true;
 }
