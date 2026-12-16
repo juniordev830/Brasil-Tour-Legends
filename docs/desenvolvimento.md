@@ -50,7 +50,7 @@ npx playwright install chromium
 node tests/browser-smoke.mjs
 ```
 
-O teste percorre o atlas, inicia provas em qualidades diferentes, verifica comandos de toque em um perfil Android emulado e reabre uma etapa offline. O script aceita as opções abaixo para reproduzir um ambiente ou salvar evidências. [Medições e cenários de validação](validacao.md).
+O teste percorre o atlas, inicia provas em qualidades diferentes, verifica comandos de toque em um perfil Android emulado, confirma que soltar um dedo não interrompe a pedalada enquanto outro mantém o botão pressionado e reabre uma etapa offline. O script aceita as opções abaixo para reproduzir um ambiente ou salvar evidências. [Medições e cenários de validação](validacao.md).
 
 | Variável | Uso |
 | --- | --- |
