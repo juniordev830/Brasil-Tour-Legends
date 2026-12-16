@@ -13,10 +13,12 @@ const { chromium, devices } = await import(process.env.BCL_PLAYWRIGHT || 'playwr
 const root = fileURLToPath(new URL('..', import.meta.url));
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const mount = '/jogos/ciclismo/';
 const server = createServer(async (request, response) => {
   const req = new URL(request.url, 'http://localhost');
-  const filename = resolve(root, '.' + (req.pathname === '/' ? '/index.html' : req.pathname));
   try {
+    if (!req.pathname.startsWith(mount)) throw new Error('outside test mount');
+    const filename = resolve(root, req.pathname.slice(mount.length) || 'index.html');
     if (!filename.startsWith(root.endsWith(sep) ? root : root + sep)) throw new Error('outside test directory');
     response.setHeader('Content-Type', types[extname(filename)] || 'application/octet-stream');
     response.end(await readFile(filename));
@@ -26,7 +28,7 @@ const server = createServer(async (request, response) => {
   }
 });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
-const origin = `http://127.0.0.1:${server.address().port}`;
+const origin = `http://127.0.0.1:${server.address().port}${mount.slice(0, -1)}`;
 const evidence = process.env.BCL_EVIDENCE;
 if (evidence) await mkdir(evidence, { recursive: true });
 
@@ -84,7 +86,8 @@ try {
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await desktop.newPage();
   await watch(page);
-  await page.goto(origin);
+  assert.equal((await page.request.get(new URL('/atlas.html', origin).href)).status(), 404);
+  await page.goto(origin + '/');
   await page.getByRole('button', {name:'Iniciar ultramaratona'}).click();
   await page.getByRole('button', {name:'Ritmo'}).click();
   const prior = await page.locator('#race-clock').innerText();
@@ -182,7 +185,7 @@ try {
   assert.equal(await phone.locator('#quality').inputValue(), 'low');
   assert.equal(await phone.locator('#route-title').innerText(), 'Rota dos Ventos');
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await phone.evaluate(() => navigator.serviceWorker.ready);
+  assert.equal(await phone.evaluate(async () => (await navigator.serviceWorker.ready).scope), origin + '/');
   const manifest = await phone.request.get(origin + '/manifest.webmanifest');
   assert.equal((await manifest.json()).display, 'standalone');
   await begin(phone);
