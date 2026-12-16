@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v13'))
+        void worker.then(registration => registration && caches.open('bcl-v14'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -302,6 +302,7 @@ function updateHUD() {
     $(`hud-${id}`).previousElementSibling.textContent = text(id);
     $(`hud-${id}`).textContent = values[id];
   }
+  for (const button of touchButtons.values()) button.disabled = race.paused || a.finish !== null;
   $('drink').disabled = !canSupply(race, 'drink');
   $('eat').disabled = !canSupply(race, 'eat');
   $('race-notice').textContent = playingReplay ? text('replaying') :
@@ -542,7 +543,7 @@ document.addEventListener('visibilitychange', () => {
 for (const [key, button] of touchButtons) {
   button.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (!race || race.paused) return;
+    if (!race || button.disabled) return;
     button.setPointerCapture(e.pointerId);
     setControl(key, e.pointerId, true);
   });
