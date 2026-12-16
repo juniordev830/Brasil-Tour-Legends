@@ -100,7 +100,9 @@ select { background: #101a15; color: var(--text); border: 1px solid #486255; bor
 .reference-photo figcaption { color: var(--muted); font-size: .74rem; padding: 6px 8px; }
 @media (pointer: coarse) {
   #viewport { height: min(66svh, 800px); min-height: 275px; }
+  .touch-controls > div { display: flex; gap: 6px; }
   .touch-controls button { min-width: 45px; min-height: 45px; }
+  .race-actions select, .race-actions button { min-height: 44px; }
   .hud div:nth-child(n+9) { display: none; }
 }
 @media (pointer: coarse) and (orientation: landscape) {
