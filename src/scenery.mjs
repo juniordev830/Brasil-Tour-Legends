@@ -338,12 +338,21 @@ export function makeScenery(scene, course, preset, language = 'pt-BR') {
         const d = base + random() * 25, side = n % 2 ? 1 : -1;
         const lateral = (course.width + 1.9 + random() * 2.3) * side;
         const x = course.path(d) + lateral, y = groundAt(d, lateral);
-        item(n % 3 ? 'shirt' : 'roof', x, y + 1.12, -d, .43, .61, .23);
-        item('face', x, y + 1.55, -d, .154, .174, .143);
-        item('window', x, y + .42, -d, .29, .72, .19);
-        if (n % 4 === 0) {
-          item('trunk', x + .27, y + 1.31, -d, .026, 2.47, .023, 0, -.11);
-          item(n % 3 ? 'shirt' : 'paint', x + .61, y + 2.42, -d, .68, .42, .05, .16);
+        const shirt = n % 3 ? 'shirt' : 'roof', facing = -side * Math.PI / 2;
+        const cheering = n % 4 === 0;
+        // Face the riders, with relaxed or raised arms. Reuse the existing
+        // instanced boxes so the extra silhouettes do not add draw batches.
+        item(shirt, x, y + 1.13, -d, .36, .53, .21, facing);
+        item('face', x, y + 1.51, -d, .19, .22, .19);
+        for (const hand of [-1, 1]) {
+          item('window', x, y + .434, -d + hand * .102, .132, .75, .17, facing);
+          const raised = cheering && hand === 1;
+          item(shirt, x, y + (raised ? 1.47 : 1.095), -d + hand * .248,
+            .115, .43, .13, facing, 0, hand * (raised ? .49 : -.24));
+        }
+        if (cheering) {
+          item('trunk', x + side * .27, y + 1.31, -d + .35, .026, 2.47, .023, 0, -side * .11);
+          item(n % 3 ? 'shirt' : 'paint', x + side * .61, y + 2.42, -d + .35, .68, .42, .05, side * .16);
         }
       }
     }
