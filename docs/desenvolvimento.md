@@ -48,7 +48,7 @@ pré-carregados para uso offline. Rode só esse grupo com
 `node --test pwa-install.test.mjs`. Ele não gera um pacote Android, não
 valida a Play Store e não substitui teste em aparelho físico.
 
-Para testar a interface em Chromium, instale o Playwright na cópia local e rode o teste de navegador. Esse teste abre um servidor temporário sozinho.
+Para testar a interface em Chromium, instale o Playwright na cópia local e rode o teste de navegador. Esse teste abre um servidor temporário sozinho e serve o jogo só em uma subpasta, para detectar caminhos que dependam da raiz do domínio.
 
 ```sh
 npm install --no-save --no-package-lock playwright
@@ -94,6 +94,27 @@ Para publicar, sirva o conteúdo da raiz em uma hospedagem estática. Preserve o
 | Uma atualização publicada ainda mostra arquivos antigos | Verifique no navegador qual service worker está ativo e se a versão nova já assumiu o controle da página |
 
 Ao adicionar módulos essenciais para rodar offline, revise a lista de arquivos do cache em `sw.js`. Ao alterar a versão do cache, confira também a chave usada pelo atlas para guardar a primeira etapa visitada.
+
+## Próximo passo para Android
+
+Uma opção para levar a PWA existente ao Android sem reescrever o jogo é uma
+*Trusted Web Activity*, gerada pelo Bubblewrap. Antes de testar esse caminho,
+é preciso ter uma origem HTTPS sob controle do projeto, inclusive
+`/.well-known/assetlinks.json` na **raiz da origem**, mesmo que o jogo esteja
+numa subpasta. A associação deve corresponder ao pacote Android e ao
+certificado que assina a versão instalada. Sem ela, o navegador pode abrir
+o jogo numa aba com barra de endereço.
+[Guia do Chrome para Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity/quick-start/)
+e [associação de origens](https://developer.chrome.com/docs/android/trusted-web-activity/multi-origin).
+
+Antes de enviar à loja, revalide o
+[nível de API exigido pelo Google Play](https://developer.android.com/google/play/requirements/target-sdk)
+e as [regras de teste da conta](https://support.google.com/googleplay/android-developer/answer/9845334?hl=pt-BR).
+Teste a instalação em aparelho físico, uma corrida com toque, a suspensão e
+retomada e o acesso offline depois do primeiro carregamento.
+Este repositório ainda não fornece pacote Android nem uma origem de
+distribuição confirmada. Os testes de navegador não substituem um
+[teste do pacote Android](https://developer.android.com/guide/app-bundle/test).
 
 ## Contribuir
 
