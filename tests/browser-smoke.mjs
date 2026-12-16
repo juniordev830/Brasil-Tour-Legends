@@ -54,10 +54,14 @@ async function begin(page) {
 }
 async function touch(page, selector) {
   const target = await page.locator(selector).boundingBox();
+  const resting = await page.locator(selector).evaluate(button => getComputedStyle(button).backgroundColor);
   const client = await page.context().newCDPSession(page);
   await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: target.x + target.width/2, y: target.y + target.height/2 }] });
   await page.waitForFunction(() => Number.parseInt(document.getElementById('hud-speed').textContent) >= 7);
+  assert.equal(await page.locator(selector).getAttribute('data-active'), '');
+  assert.notEqual(await page.locator(selector).evaluate(button => getComputedStyle(button).backgroundColor), resting);
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForFunction(sel => !document.querySelector(sel).hasAttribute('data-active'), selector);
 }
 
 async function overlappingPedalPresses(page) {
@@ -76,10 +80,12 @@ async function overlappingPedalPresses(page) {
       button.setPointerCapture = capture;
     }
   });
+  assert.equal(await page.locator('[data-control="pedal"]').getAttribute('data-active'), '');
   await page.waitForFunction(() => Number.parseInt(document.getElementById('hud-speed').textContent) >= 7,
     null, { timeout: 5000 });
   await page.locator('[data-control="pedal"]').evaluate(button =>
     button.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 11, pointerType: 'touch' })));
+  assert.equal(await page.locator('[data-control="pedal"]').getAttribute('data-active'), null);
 }
 
 try {
@@ -177,7 +183,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v4');
+    const previous = await caches.open('bcl-v5');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
