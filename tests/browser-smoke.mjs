@@ -58,6 +58,28 @@ async function touch(page, selector) {
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
+async function overlappingPedalPresses(page) {
+  await page.locator('[data-control="pedal"]').evaluate(button => {
+    // The real touch/capture path is also exercised by touch() below.
+    // Deliver deterministic pointer IDs to cover partial release and late capture loss.
+    const capture = button.setPointerCapture;
+    button.setPointerCapture = () => {};
+    const send = (type, pointerId) => button.dispatchEvent(new PointerEvent(type, { pointerId, pointerType: 'touch' }));
+    try {
+      send('pointerdown', 11);
+      send('pointerdown', 12);
+      send('pointerup', 12);
+      send('lostpointercapture', 12);
+    } finally {
+      button.setPointerCapture = capture;
+    }
+  });
+  await page.waitForFunction(() => Number.parseInt(document.getElementById('hud-speed').textContent) >= 7,
+    null, { timeout: 5000 });
+  await page.locator('[data-control="pedal"]').evaluate(button =>
+    button.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 11, pointerType: 'touch' })));
+}
+
 try {
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await desktop.newPage();
@@ -164,6 +186,7 @@ try {
   const manifest = await phone.request.get(origin + '/manifest.webmanifest');
   assert.equal((await manifest.json()).display, 'standalone');
   await begin(phone);
+  await overlappingPedalPresses(phone);
   await touch(phone, '[data-control="pedal"]');
   const androidStats = await measure(phone);
   assert.ok(Number(androidStats.width) < 400, JSON.stringify(androidStats));

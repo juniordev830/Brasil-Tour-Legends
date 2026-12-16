@@ -22,6 +22,7 @@ const tier = ['low', 'medium', 'high', 'ultra'];
 const isMobile = matchMedia('(pointer: coarse)').matches || /Android/i.test(navigator.userAgent);
 const media = new Map();
 const controls = Object.create(null);
+const controlSources = new Map();
 const keyMap = { KeyW: 'pedal', ArrowUp: 'pedal', KeyS: 'brake', ArrowDown: 'brake',
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'boost', ShiftRight: 'boost' };
 const regions = {
@@ -247,7 +248,16 @@ function addCredits(stage) {
       [link('Mapzen Terrain Tiles', urls.mapzen)]));
 }
 
+function setControl(key, source, pressed) {
+  if (!controlSources.has(key)) controlSources.set(key, new Set());
+  const sources = controlSources.get(key);
+  if (pressed) sources.add(source);
+  else sources.delete(source);
+  controls[key] = sources.size > 0;
+}
+
 function clearControls() {
+  controlSources.clear();
   for (const key of Object.keys(controls)) controls[key] = false;
 }
 
@@ -483,7 +493,7 @@ $('replay').onclick = () => {
 document.addEventListener('keydown', e => {
   if (!race || /SELECT|INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)) return;
   if (Object.hasOwn(keyMap, e.code)) {
-    if (!race.paused) controls[keyMap[e.code]] = true;
+    if (!race.paused) setControl(keyMap[e.code], e.code, true);
     e.preventDefault();
   } else if (!e.repeat) {
     if (e.code === 'Escape') togglePause();
@@ -493,7 +503,7 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('keyup', e => {
-  if (Object.hasOwn(keyMap, e.code)) controls[keyMap[e.code]] = false;
+  if (Object.hasOwn(keyMap, e.code)) setControl(keyMap[e.code], e.code, false);
 });
 window.addEventListener('blur', clearControls);
 document.addEventListener('visibilitychange', () => {
@@ -505,10 +515,10 @@ for (const button of $('touch').querySelectorAll('button')) {
     e.preventDefault();
     if (!race || race.paused) return;
     button.setPointerCapture(e.pointerId);
-    controls[key] = true;
+    setControl(key, e.pointerId, true);
   });
-  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, () => {
-    controls[key] = false;
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, e => {
+    setControl(key, e.pointerId, false);
   });
 }
 function onContextLost(e) {
