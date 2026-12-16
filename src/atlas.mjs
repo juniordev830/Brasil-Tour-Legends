@@ -84,6 +84,9 @@ const translatedOptions = names => names.map(id => [id, text(id)]);
 function applyLanguage() {
   document.documentElement.lang = language;
   for (const el of document.querySelectorAll('[data-msg]')) el.textContent = text(el.dataset.msg);
+  for (const el of document.querySelectorAll('[data-aria-msg]')) {
+    el.setAttribute('aria-label', text(el.dataset.ariaMsg));
+  }
   setupSelect('bike', translatedOptions(Object.keys(bikes)), settings.bike);
   setupSelect('team', Object.entries(teams).map(([id, v]) => [id, v.name]), settings.team);
   setupSelect('rider', Object.entries(riders).map(([id, v]) => [id, v.name]), settings.rider);
@@ -109,7 +112,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v3'))
+        void worker.then(registration => registration && caches.open('bcl-v4'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();

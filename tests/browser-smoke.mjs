@@ -177,7 +177,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v2');
+    const previous = await caches.open('bcl-v3');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -188,7 +188,16 @@ try {
   assert.equal(await phone.evaluate(async () => (await navigator.serviceWorker.ready).scope), origin + '/');
   const manifest = await phone.request.get(origin + '/manifest.webmanifest');
   assert.equal((await manifest.json()).display, 'standalone');
+  const touchLabels = {"pt-BR": ["Virar à esquerda", "Virar à direita", "Frear", "Pedalar", "Sprint"], "en": ["Steer left", "Steer right", "Brake", "Pedal", "Sprint"], "es": ["Girar a la izquierda", "Girar a la derecha", "Frenar", "Pedalear", "Esprintar"]};
+  for (const lang of ['en', 'es', 'pt-BR']) {
+    await phone.locator('#language').selectOption(lang);
+    assert.deepEqual(await phone.locator('#touch button').evaluateAll(buttons =>
+      buttons.map(button => button.getAttribute('aria-label'))), touchLabels[lang]);
+  }
   await begin(phone);
+  for (const label of touchLabels['pt-BR']) {
+    await phone.getByRole('button', { name: label, exact: true }).waitFor();
+  }
   await overlappingPedalPresses(phone);
   await touch(phone, '[data-control="pedal"]');
   const androidStats = await measure(phone);

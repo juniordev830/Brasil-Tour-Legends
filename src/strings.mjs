@@ -1,4 +1,9 @@
 const rows = {
+  steerLeft: ["Virar à esquerda", "Steer left", "Girar a la izquierda"],
+  steerRight: ["Virar à direita", "Steer right", "Girar a la derecha"],
+  touchBrake: ["Frear", "Brake", "Frenar"],
+  touchPedal: ["Pedalar", "Pedal", "Pedalear"],
+  touchSprint: ["Sprint", "Sprint", "Esprintar"],
   explore: ['Explorar etapas','Explore stages','Explorar etapas'],
   career: ['Campeonato tático','Tactical championship','Campeonato táctico'],
   tour: ['Circuito nacional de ciclismo','National cycling circuit','Circuito nacional de ciclismo'],
