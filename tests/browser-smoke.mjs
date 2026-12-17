@@ -209,7 +209,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v30');
+    const previous = await caches.open('bcl-v31');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -461,6 +461,12 @@ try {
     const stop = smallPhone.locator('#pause');
     await replay.tap();
     assert.ok(await results.isHidden());
+    assert.ok(await smallPhone.locator('#touch').isHidden(), 'Comandos de corrida não devem cobrir o replay');
+    assert.equal(await smallPhone.locator('#race-notice').evaluate(el => getComputedStyle(el).bottom), '14px');
+    await smallPhone.setViewportSize({ width: 600, height: 300 });
+    assert.ok(await smallPhone.locator('#touch').isHidden());
+    assert.ok(await stop.isVisible());
+    await smallPhone.setViewportSize({ width: 320, height: 700 });
     for (const [locale, label] of [['es', 'Salir de la repetición'], ['pt-BR', 'Encerrar replay'], ['en', 'End replay']]) {
       await smallPhone.locator('#language').selectOption(locale);
       assert.equal(await stop.innerText(), label);
@@ -483,6 +489,11 @@ try {
     assert.ok(await results.isVisible());
     assert.equal(await smallPhone.evaluate(() => document.activeElement.id), 'replay');
     assert.deepEqual(await saveState(), before);
+    assert.ok(await smallPhone.locator('#touch').isHidden());
+    await smallPhone.locator('#restart').tap();
+    await pedal.waitFor({ state: 'visible' });
+    assert.ok(await pedal.isEnabled());
+    await touch(smallPhone, '[data-control="pedal"]');
     console.log('Replay: toque e Esc retornam aos resultados sem alterar recorde ou carreira.');
   }
   await narrow.close();

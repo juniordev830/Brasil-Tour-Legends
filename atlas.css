@@ -85,6 +85,8 @@ select { background: #101a15; color: var(--text); border: 1px solid #486255; bor
 .race-actions .field span { padding: 2px 5px; border-radius: 4px; background: #101815eb; }
 .race-notice { text-align: center; bottom: 14px; left: 50%; transform: translateX(-50%); color: white; background: #13241de8; border-radius: 6px; padding: 7px 10px; width: max-content; max-width: 72%; pointer-events: none; }
 .race-notice:empty { display: none; }
+#viewport[data-race-finished] .touch-controls { display: none; }
+#viewport[data-race-finished] .race-notice { bottom: 14px; }
 .touch-controls { bottom: 8px; inset-inline: 7px; justify-content: space-between; display: none; pointer-events: none; }
 .touch-controls button { background: #12241bcb; color: white; border: 1px solid #afc4b0; height: 40px; min-width: 36px; border-radius: 5px; touch-action: none; pointer-events: auto; }
 /* Momentary input feedback: preserve button size and use an inset outline as well as color. */
