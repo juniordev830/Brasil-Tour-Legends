@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v24'))
+        void worker.then(registration => registration && caches.open('bcl-v25'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -485,11 +485,14 @@ for (const [uf, d] of Object.entries(boundaries)) {
   path.dataset.uf = uf;
   path.append(graphic('title', {}));
   path.lastChild.textContent = regions[uf];
-  path.addEventListener('click', () => setCurrent(byState(uf)[0]));
+  const selectState = () => {
+    if (current[1] !== uf) setCurrent(byState(uf)[0]);
+  };
+  path.addEventListener('click', selectState);
   path.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      setCurrent(byState(uf)[0]);
+      selectState();
     }
   });
   $('state-shapes').append(path);

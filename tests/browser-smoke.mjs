@@ -208,7 +208,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v23');
+    const previous = await caches.open('bcl-v24');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -250,6 +250,17 @@ try {
   const smallPhone = await narrow.newPage();
   await watch(smallPhone);
   await smallPhone.goto(origin + '/atlas.html?stage=rn-02');
+  await smallPhone.locator('#state-shapes [data-uf="RN"]').press('Enter');
+  assert.equal(await smallPhone.locator('#stage-list [data-stage="rn-02"]').getAttribute('aria-pressed'), 'true',
+    'Reabrir o mesmo estado no mapa deve manter a etapa selecionada');
+  await smallPhone.locator('#state-shapes [data-uf="RN"]').dispatchEvent('click');
+  assert.equal(await smallPhone.locator('#stage-list [data-stage="rn-02"]').getAttribute('aria-pressed'), 'true');
+  await smallPhone.locator('#state-shapes [data-uf="AM"]').dispatchEvent('click');
+  assert.equal(await smallPhone.locator('#state-select').inputValue(), 'AM');
+  assert.equal(await smallPhone.locator('#stage-list button').first().getAttribute('aria-pressed'), 'true');
+  await smallPhone.goto(origin + '/atlas.html?stage=rn-02');
+
+
   const setupTargets = await smallPhone.locator('#state-select, .setup-panel select').evaluateAll(items =>
     items.map(item => item.getBoundingClientRect().height));
   assert.equal(setupTargets.length, 6);
