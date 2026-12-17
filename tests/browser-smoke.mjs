@@ -208,7 +208,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v19');
+    const previous = await caches.open('bcl-v20');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -366,6 +366,12 @@ try {
   assert.deepEqual(landscape, { clear: true, size: true });
   await smallPhone.setViewportSize({ width: 320, height: 700 });
   assert.equal(await smallPhone.locator('#hud > div:visible').count(), 8);
+  await smallPhone.locator('#exit').tap();
+  await smallPhone.waitForFunction(() => {
+    const launch = document.querySelector('#launch');
+    const bounds = launch.getBoundingClientRect();
+    return document.activeElement === launch && bounds.top >= 0 && bounds.bottom <= innerHeight;
+  }, null, { timeout: 3000 });
   await narrow.close();
   await mobile.close();
 
