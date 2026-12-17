@@ -110,6 +110,7 @@ select { background: #101a15; color: var(--text); border: 1px solid #486255; bor
 @media (pointer: coarse) {
   #viewport { height: min(66svh, 800px); min-height: 275px; }
   .stage-list button { min-height: 44px; }
+  #state-select, .setup-panel select { min-height: 44px; }
   .touch-controls > div { display: flex; gap: 6px; }
   .touch-controls button { min-width: 45px; min-height: 45px; }
   .race-actions select, .race-actions button { min-height: 44px; }

@@ -208,7 +208,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v20');
+    const previous = await caches.open('bcl-v21');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -250,6 +250,10 @@ try {
   const smallPhone = await narrow.newPage();
   await watch(smallPhone);
   await smallPhone.goto(origin + '/atlas.html?stage=rn-02');
+  const setupTargets = await smallPhone.locator('#state-select, .setup-panel select').evaluateAll(items =>
+    items.map(item => item.getBoundingClientRect().height));
+  assert.equal(setupTargets.length, 6);
+  assert.ok(setupTargets.every(height => height >= 44), 'Seletores do atlas devem ter 44 px no toque');
   const stageTargets = await smallPhone.locator('#stage-list button').evaluateAll(buttons =>
     buttons.map(button => button.getBoundingClientRect().height));
   assert.ok(stageTargets.length > 1 && stageTargets.every(height => height >= 44),
