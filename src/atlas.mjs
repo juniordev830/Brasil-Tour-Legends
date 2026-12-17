@@ -110,6 +110,7 @@ function applyLanguage() {
     const stage = stages.find(([id]) => id === race.course.id);
     $('race-stage').textContent = `${regions[stage[1]]} · ${text('reference')}`;
     addCredits(stage);
+    if (race.paused && race.playerFinish === null) $('pause').textContent = text('resume');
     updateHUD();
   }
 }
@@ -123,7 +124,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v27'))
+        void worker.then(registration => registration && caches.open('bcl-v28'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();

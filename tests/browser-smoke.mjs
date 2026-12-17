@@ -208,7 +208,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v26');
+    const previous = await caches.open('bcl-v27');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -404,6 +404,11 @@ try {
   });
   assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
   assert.equal(await smallPhone.locator('#touch button:disabled').count(), 5);
+  for (const [language, label] of [['en', 'Resume'], ['es', 'Continuar'], ['pt-BR', 'Continuar']]) {
+    await smallPhone.locator('#language').selectOption(language);
+    assert.equal(await smallPhone.locator('#pause').innerText(), label,
+      'Trocar idioma durante a pausa deve manter a ação de continuar');
+  }
   await smallPhone.locator('#pause').tap();
   assert.ok(await touchControlsEnabled());
   assert.doesNotMatch(await smallPhone.locator('#race-notice').innerText(), /Corrida pausada/);
