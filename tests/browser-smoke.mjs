@@ -192,7 +192,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v15');
+    const previous = await caches.open('bcl-v16');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -267,6 +267,17 @@ try {
   const smallStats = await measure(smallPhone);
   assert.equal(await smallPhone.locator('#race-title').innerText(), 'Dunas de Genipabu');
   assert.ok(Number(smallStats.calls) < 95 && Number(smallStats.triangles) < 26000, JSON.stringify(smallStats));
+  // HUD refreshes the clock but should not replace unchanged accessibility text.
+  await smallPhone.evaluate(() => {
+    window.stableRaceHud = {
+      label: document.querySelector('#hud-time').previousElementSibling.firstChild,
+      clock: document.querySelector('#hud-time').textContent
+    };
+  });
+  await touch(smallPhone, '[data-control="pedal"]');
+  await smallPhone.waitForFunction(() => document.querySelector('#hud-time').textContent !== window.stableRaceHud.clock);
+  assert.ok(await smallPhone.evaluate(() =>
+    document.querySelector('#hud-time').previousElementSibling.firstChild === window.stableRaceHud.label));
   const targets = await smallPhone.locator('#viewport').evaluate(viewport => {
     const bounds = viewport.getBoundingClientRect();
     const groups = [...viewport.querySelectorAll('#touch > div')].map(group =>
