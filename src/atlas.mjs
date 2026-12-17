@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v16'))
+        void worker.then(registration => registration && caches.open('bcl-v17'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -288,6 +288,10 @@ function buildHUD() {
   }));
 }
 
+function setTextIfChanged(element, value) {
+  if (element.textContent !== value) element.textContent = value;
+}
+
 function updateHUD() {
   const a = race.athletes[0], course = race.course;
   const values = {
@@ -299,14 +303,15 @@ function updateHUD() {
     wear: `${number(a.wear)}%`, fatigue: `${number(a.fatigue)}%`
   };
   for (const id of stats) {
-    $(`hud-${id}`).previousElementSibling.textContent = text(id);
-    $(`hud-${id}`).textContent = values[id];
+    const element = $(`hud-${id}`);
+    setTextIfChanged(element.previousElementSibling, text(id));
+    setTextIfChanged(element, values[id]);
   }
   for (const button of touchButtons.values()) button.disabled = race.paused || a.finish !== null;
   $('drink').disabled = !canSupply(race, 'drink');
   $('eat').disabled = !canSupply(race, 'eat');
-  $('race-notice').textContent = playingReplay ? text('replaying') :
-    a.finish !== null ? text('finished') : race.elapsed === 0 ? text('start') : race.noticeTime > 0 ? text(race.notice) : '';
+  setTextIfChanged($('race-notice'), playingReplay ? text('replaying') :
+    a.finish !== null ? text('finished') : race.elapsed === 0 ? text('start') : race.noticeTime > 0 ? text(race.notice) : '');
 }
 
 function finalize() {
