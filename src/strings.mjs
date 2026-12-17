@@ -65,6 +65,7 @@ const rows = {
   rain: ['Chuva e lama','Rain and mud','Lluvia y barro'], heat: ['Calor','Heat','Calor'], clear: ['Tempo firme','Clear','Despejado'],
   service: ['Ponto de abastecimento','Feed station','Avituallamiento'], fall: ['Queda · retomando','Crash · recovering','Caída · recuperando'],
   puncture: ['Furo de pneu · reparo','Flat tyre · repair','Pinchazo · reparación'], start: ['Pedale com W/↑ ou toque em ↑ para largar.','Press W/↑ or hold ↑ to start pedalling.','Pulsa W/↑ o mantén ↑ para pedalear.'],
+  endReplay: ['Encerrar replay','End replay','Salir de la repetición'],
   you: ['Você','You','Tú'], replaying: ['Replay em andamento','Replay playing','Reproduciendo repetición'],
   finished: ['Etapa concluída','Stage finished','Etapa completada']
 };

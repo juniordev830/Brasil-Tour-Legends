@@ -110,7 +110,8 @@ function applyLanguage() {
     const stage = stages.find(([id]) => id === race.course.id);
     $('race-stage').textContent = `${regions[stage[1]]} · ${text('reference')}`;
     addCredits(stage);
-    if (race.paused && race.playerFinish === null) $('pause').textContent = text('resume');
+    if (playingReplay) $('pause').textContent = text('endReplay');
+    else if (race.paused && race.playerFinish === null) $('pause').textContent = text('resume');
     updateHUD();
   }
 }
@@ -124,7 +125,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v30'))
+        void worker.then(registration => registration && caches.open('bcl-v31'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -347,6 +348,22 @@ function finalize() {
   showBest();
 }
 
+function endReplay(early = false) {
+  const pause = $('pause');
+  const active = document.activeElement;
+  playingReplay = false;
+  $('results').hidden = false;
+  pause.textContent = text('pause');
+  pause.disabled = true;
+  if (early) {
+    $('camera').value = 'finish';
+    lastFrame = viewer.draw(race.athletes, race.elapsed, 0, val('camera'), race.rain);
+  }
+  // Preserve focus outside the replay controls.
+  if (active === $('viewport') || active === pause) $('replay').focus();
+  updateHUD();
+}
+
 function animate(now) {
   if (!viewer || !race || document.hidden) return;
   const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
@@ -358,13 +375,7 @@ function animate(now) {
     const m = Math.max(0, Math.min(1, (replayTime - a.t) / (b.t - a.t)));
     const frame = a.athletes.map((r, i) => Object.fromEntries(Object.keys(r).map(k => [k, mix(r[k], b.athletes[i][k], m)])));
     lastFrame = viewer.draw(frame, replayTime, dt, val('camera'), a.rain);
-    if (replayTime >= race.frames.at(-1).t) {
-      playingReplay = false;
-      $('results').hidden = false;
-      // Restore keyboard navigation only if focus is still on the replay viewport.
-      if (document.activeElement === $('viewport')) $('replay').focus();
-      updateHUD();
-    }
+    if (replayTime >= race.frames.at(-1).t) endReplay();
   } else if (!race.paused && (controls.pedal || controls.boost || race.elapsed > 0)) {
     cursor += dt;
     const step = 1 / 60;
@@ -527,6 +538,10 @@ document.querySelector('.masthead a[href="#atlas"]').addEventListener('click', (
 });
 $('restart').onclick = launch;
 $('pause').onclick = event => {
+  if (playingReplay) {
+    endReplay(true);
+    return;
+  }
   togglePause();
   // Keyboard activation should leave Continue focused until the rider resumes.
   if (event.detail === 0 && race?.paused) return;
@@ -538,11 +553,18 @@ $('replay').onclick = () => {
   replayTime = race.frames[0].t;
   replayIndex = 0;
   playingReplay = true;
+  $('pause').textContent = text('endReplay');
+  $('pause').disabled = false;
   $('camera').value = 'cinematic';
   $('results').hidden = true;
   $('viewport').focus();
 };
 document.addEventListener('keydown', e => {
+  if (playingReplay && e.code === 'Escape' && !e.repeat && !e.defaultPrevented && e.target.tagName !== 'SELECT') {
+    e.preventDefault();
+    endReplay(true);
+    return;
+  }
   if (!race || /SELECT|INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)) return;
   if (Object.hasOwn(keyMap, e.code)) {
     if (!race.paused && !e.repeat) setControl(keyMap[e.code], e.code, true);

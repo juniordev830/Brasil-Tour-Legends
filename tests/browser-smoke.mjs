@@ -1,6 +1,7 @@
 /*
   Run with Playwright installed: node tests/browser-smoke.mjs
-  Optional: BCL_PLAYWRIGHT=file:///path/to/playwright/index.mjs
+  Optional: BCL_REPLAY=1 runs a complete touch race to test replay exit.
+            BCL_PLAYWRIGHT=file:///path/to/playwright/index.mjs
             BCL_CHROMIUM=/path/to/chromium BCL_EVIDENCE=/absolute/output/path
 */
 import assert from 'node:assert/strict';
@@ -208,7 +209,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v29');
+    const previous = await caches.open('bcl-v30');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -433,6 +434,57 @@ try {
     const bounds = launch.getBoundingClientRect();
     return document.activeElement === launch && bounds.top >= 0 && bounds.bottom <= innerHeight;
   }, null, { timeout: 3000 });
+  if (process.env.BCL_REPLAY === '1') {
+    await smallPhone.locator('#bike').selectOption('gravel');
+    await smallPhone.locator('#tires').selectOption('grip');
+    await smallPhone.locator('#language').selectOption('en');
+    await begin(smallPhone);
+    const pedal = smallPhone.locator('[data-control="pedal"]');
+    await pedal.scrollIntoViewIfNeeded();
+    const target = await pedal.boundingBox();
+    const cdp = await narrow.newCDPSession(smallPhone);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: target.x + target.width / 2, y: target.y + target.height / 2 }]
+    });
+    const results = smallPhone.locator('#results');
+    try {
+      await results.waitFor({ state: 'visible', timeout: 240000 });
+    } finally {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    const saveState = () => smallPhone.evaluate(() => [
+      localStorage.getItem('bcl-atlas-records-v1'), localStorage.getItem('bcl-atlas-career-v1')
+    ]);
+    const before = await saveState();
+    assert.ok(JSON.parse(before[0])['rn-02:gravel'] > 0);
+    const replay = smallPhone.locator('#replay');
+    const stop = smallPhone.locator('#pause');
+    await replay.tap();
+    assert.ok(await results.isHidden());
+    for (const [locale, label] of [['es', 'Salir de la repetición'], ['pt-BR', 'Encerrar replay'], ['en', 'End replay']]) {
+      await smallPhone.locator('#language').selectOption(locale);
+      assert.equal(await stop.innerText(), label);
+      assert.ok(await stop.evaluate(button => {
+        const b = button.getBoundingClientRect();
+        const hud = document.querySelector('.hud').getBoundingClientRect();
+        const viewport = document.querySelector('#viewport').getBoundingClientRect();
+        return b.height >= 44 && b.left >= hud.right && b.right <= viewport.right;
+      }), 'O botão de encerrar não invade o HUD nem é cortado');
+    }
+    assert.ok(await stop.isEnabled());
+    await stop.tap();
+    assert.ok(await results.isVisible());
+    assert.ok(await stop.isDisabled());
+    assert.equal(await stop.innerText(), 'Pause');
+    assert.equal(await smallPhone.locator('#camera').inputValue(), 'finish');
+    await replay.press('Enter');
+    assert.ok(await results.isHidden());
+    await smallPhone.keyboard.press('Escape');
+    assert.ok(await results.isVisible());
+    assert.equal(await smallPhone.evaluate(() => document.activeElement.id), 'replay');
+    assert.deepEqual(await saveState(), before);
+    console.log('Replay: toque e Esc retornam aos resultados sem alterar recorde ou carreira.');
+  }
   await narrow.close();
   await mobile.close();
 
