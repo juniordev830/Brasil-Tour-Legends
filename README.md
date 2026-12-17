@@ -83,6 +83,12 @@ A interface do atlas está disponível em português, inglês e espanhol. Nomes 
 
 ## Arquitetura em um mapa
 
+<!-- gitdiagram:inicio -->
+[![GitDiagram — arquitetura interativa](https://gitdiagram.com/juniordev830/Brasil-Tour-Legends/diagram.png)](https://gitdiagram.com/juniordev830/Brasil-Tour-Legends)
+
+[Explorar arquitetura interativa no GitDiagram](https://gitdiagram.com/juniordev830/Brasil-Tour-Legends). A imagem acompanha a versão gerada no serviço; o Mermaid abaixo mantém um mapa local versionado.
+<!-- gitdiagram:fim -->
+
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryTextColor":"#17243b","lineColor":"#8a72aa","edgeLabelBackground":"#f4f0fa","tertiaryTextColor":"#17243b"},"flowchart":{"curve":"basis","nodeSpacing":18,"rankSpacing":30,"wrappingWidth":150}}}%%
 flowchart TD
