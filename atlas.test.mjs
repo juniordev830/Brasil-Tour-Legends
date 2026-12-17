@@ -131,3 +131,23 @@ test('supply availability matches pause, finish, inventory and the 98 percent th
     assert.equal(rider[meter], 100);
   }
 });
+
+test('replay includes the finish when the last cyclist crosses between samples', () => {
+  const route = course(find('rn-01'));
+  const race = createRace(route, config);
+  tick(race, { pedal: true }, .05);
+  tick(race, { pedal: true }, .05);
+  assert.equal(race.frames.length, 1);
+  race.athletes.slice(1).forEach(a => { a.finish = race.elapsed; a.distance = route.length; });
+  const player = race.athletes[0];
+  player.distance = route.length - .05;
+  player.speed = 9;
+  tick(race, { pedal: true }, 1 / 60);
+  assert.ok(Number.isFinite(player.finish));
+  assert.equal(race.frames.length, 2);
+  const [before, after] = race.frames;
+  assert.ok(after.t > before.t);
+  assert.equal(after.athletes[0].distance, route.length);
+  tick(race, { pedal: true }, 1 / 60);
+  assert.equal(race.frames.length, 2);
+});
