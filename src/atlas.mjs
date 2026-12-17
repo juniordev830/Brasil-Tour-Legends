@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v18'))
+        void worker.then(registration => registration && caches.open('bcl-v19'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -497,7 +497,6 @@ for (const id of ['bike', 'team', 'rider', 'tires', 'quality', 'camera']) {
     save(settingsKey, settings);
     if (id === 'camera' && race && !playingReplay) {
       lastFrame = viewer.draw(race.athletes, race.elapsed, 0, val('camera'), race.rain);
-      $('viewport').focus({ preventScroll: true });
     }
     showBest();
   });

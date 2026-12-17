@@ -208,7 +208,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v17');
+    const previous = await caches.open('bcl-v18');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -294,6 +294,15 @@ try {
   await smallPhone.waitForFunction(() => document.querySelector('#hud-time').textContent !== window.stableRaceHud.clock);
   assert.ok(await smallPhone.evaluate(() =>
     document.querySelector('#hud-time').previousElementSibling.firstChild === window.stableRaceHud.label));
+  // Changing the native camera select must not interrupt repeated navigation.
+  await smallPhone.locator("#camera").focus();
+  await smallPhone.locator("#camera").press("ArrowDown");
+  assert.equal(await smallPhone.locator("#camera").inputValue(), "helmet");
+  assert.equal(await smallPhone.evaluate(() => document.activeElement.id), "camera");
+  await smallPhone.keyboard.press("ArrowDown");
+  assert.equal(await smallPhone.locator("#camera").inputValue(), "side");
+  await smallPhone.locator("#camera").selectOption("chase");
+  await smallPhone.locator("#viewport").focus();
   const targets = await smallPhone.locator('#viewport').evaluate(viewport => {
     const bounds = viewport.getBoundingClientRect();
     const groups = [...viewport.querySelectorAll('#touch > div')].map(group =>
