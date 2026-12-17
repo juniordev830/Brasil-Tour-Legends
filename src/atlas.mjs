@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v22'))
+        void worker.then(registration => registration && caches.open('bcl-v23'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -215,6 +215,7 @@ function setCurrent(stage, focusStage = null) {
   $('stage-list').replaceChildren(...byState(uf).map((v, index) => {
     const button = node('button', '');
     button.type = 'button';
+    button.disabled = launching;
     button.dataset.stage = v[0];
     button.append(node('strong', String(index + 1).padStart(2, '0')), node('span', v[2]));
     button.setAttribute('aria-pressed', String(v === stage));
@@ -382,16 +383,24 @@ function animate(now) {
   loop = requestAnimationFrame(animate);
 }
 
+function lockSetup(locked) {
+  for (const item of document.querySelectorAll('#state-select, .setup-panel select, #stage-list button')) {
+    item.disabled = locked;
+  }
+  $('state-shapes').inert = locked;
+}
+
 async function launch() {
   if (launching) return;
   const stage = current;
+  const config = Object.fromEntries(['bike', 'team', 'rider', 'tires', 'quality'].map(id => [id, val(id)]));
   launching = true;
+  lockSetup(true);
   $('launch').disabled = true;
   $('load-status').textContent = text('loading');
   try {
     const [data, { createRenderer }] = await Promise.all([loadGeo(stage), import('./renderer.mjs')]);
     const course = createCourse(stage, data, colors[stage[0]]);
-    const config = Object.fromEntries(['bike', 'team', 'rider', 'tires', 'quality'].map(id => [id, val(id)]));
     clearControls();
     stopViewer();
     $('atlas').hidden = true;
@@ -431,6 +440,7 @@ async function launch() {
     console.info('BCL:', error.message);
   } finally {
     launching = false;
+    lockSetup(false);
     $('launch').disabled = false;
   }
 }

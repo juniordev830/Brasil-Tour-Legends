@@ -208,7 +208,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v21');
+    const previous = await caches.open('bcl-v22');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -246,7 +246,7 @@ try {
   await phone.locator('#stage-list button').nth(5).click();
   await phone.locator('#route-graphics').waitFor();
   await begin(phone);
-  const narrow = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 320, height: 700 } });
+  const narrow = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block', viewport: { width: 320, height: 700 } });
   const smallPhone = await narrow.newPage();
   await watch(smallPhone);
   await smallPhone.goto(origin + '/atlas.html?stage=rn-02');
@@ -268,7 +268,23 @@ try {
     assert.deepEqual(await smallPhone.locator('#camera option').evaluateAll(
       options => [options[0].textContent, options[1].textContent, options[4].textContent]), compactChoices[lang]);
   }
-  await begin(smallPhone);
+  let rendererRequested, releaseRenderer;
+  const requested = new Promise(resolve => { rendererRequested = resolve; });
+  const release = new Promise(resolve => { releaseRenderer = resolve; });
+  await smallPhone.route('**/src/renderer.mjs', async route => {
+    rendererRequested();
+    await release;
+    await route.continue();
+  }, { times: 1 });
+  await smallPhone.locator('#launch').tap();
+  await requested;
+  const setupLocked = await smallPhone.locator('#state-select, .setup-panel select, #stage-list button')
+    .evaluateAll(items => items.every(item => item.disabled));
+  releaseRenderer();
+  assert.ok(setupLocked, 'A preparação e as etapas ficam bloqueadas durante o carregamento da corrida');
+  await smallPhone.locator('#race-canvas[data-triangles]').waitFor();
+  assert.equal(await smallPhone.locator('#bike').isDisabled(), false);
+
   assert.ok(await smallPhone.locator('#drink').isDisabled(), 'Água indisponível com hidratação cheia');
   assert.ok(await smallPhone.locator('#eat').isDisabled(), 'Alimento indisponível com energia cheia');
   await smallPhone.locator('#camera').selectOption('helmet');
