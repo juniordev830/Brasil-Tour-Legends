@@ -125,7 +125,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v31'))
+        void worker.then(registration => registration && caches.open('bcl-v32'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -311,6 +311,7 @@ function updateHUD() {
     setTextIfChanged(element.previousElementSibling, text(id));
     setTextIfChanged(element, values[id]);
   }
+  $('viewport').toggleAttribute('data-race-finished', a.finish !== null);
   for (const button of touchButtons.values()) button.disabled = race.paused || a.finish !== null;
   $('drink').disabled = !canSupply(race, 'drink');
   $('eat').disabled = !canSupply(race, 'eat');
