@@ -124,7 +124,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v29'))
+        void worker.then(registration => registration && caches.open('bcl-v30'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -361,6 +361,8 @@ function animate(now) {
     if (replayTime >= race.frames.at(-1).t) {
       playingReplay = false;
       $('results').hidden = false;
+      // Restore keyboard navigation only if focus is still on the replay viewport.
+      if (document.activeElement === $('viewport')) $('replay').focus();
       updateHUD();
     }
   } else if (!race.paused && (controls.pedal || controls.boost || race.elapsed > 0)) {
