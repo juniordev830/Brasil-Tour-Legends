@@ -84,15 +84,51 @@ A interface do atlas está disponível em português, inglês e espanhol. Nomes 
 ## Arquitetura em um mapa
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryTextColor":"#17243b","lineColor":"#8a72aa","edgeLabelBackground":"#f4f0fa","tertiaryTextColor":"#17243b"},"flowchart":{"curve":"basis","nodeSpacing":18,"rankSpacing":30,"wrappingWidth":150}}}%%
 flowchart TD
-    Portal["index.html · menu"] --> Atlas["atlas.html + atlas.mjs · corrida 3D"]
-    Portal --> Tatica["copa.html + copa.js · modo tático"]
-    Geo["data/ · etapas e perfis"] --> Atlas
-    Atlas --> Sim["course.mjs + physics.mjs · simulação"]
-    Atlas --> Render["renderer.mjs · Three.js / WebGL 2"]
-    Sim -->|estado da corrida| Render
-    Atlas --> Save["localStorage · recordes e preferências"]
-    Atlas --> Worker["sw.js · arquivos e etapas offline"]
+    subgraph T["CAMPEONATO TÁTICO"]
+        Home("<b>Página do campeonato</b><br/>index.html")
+        Copa("<b>Interface tática</b><br/>copa.js")
+        MTB("<b>Regras e eventos MTB</b><br/>mtb.js")
+        Home -->|"carrega"| Copa
+        Copa -->|"executa as táticas"| MTB
+    end
+    subgraph A["ATLAS E PERCURSOS"]
+        Page("<b>Página do atlas 3D</b><br/>atlas.html")
+        Atlas("<b>Interface do atlas</b><br/>src/atlas.mjs")
+        Routes("<b>Catálogo e perfis</b><br/>data/")
+        Page -->|"carrega"| Atlas
+        Atlas -->|"lê etapas e perfis"| Routes
+    end
+    subgraph E["MOTOR DA CORRIDA 3D"]
+        Physics("<b>Simulação da corrida</b><br/>src/physics.mjs")
+        Course("<b>Geometria da pista</b><br/>src/course.mjs")
+        Render("<b>Renderização WebGL 2</b><br/>src/renderer.mjs")
+        Physics -->|"usa a pista"| Course
+        Render -->|"consulta geometria"| Course
+    end
+    subgraph B["PLATAFORMA DO NAVEGADOR"]
+        Store("<b>Progresso e preferências</b><br/>localStorage")
+        Worker("<b>Cache para uso offline</b><br/>sw.js")
+    end
+    Home -->|"abre atlas"| Page
+    Atlas -->|"avança corrida"| Physics
+    Atlas -->|"desenha corrida"| Render
+    Atlas -->|"salva recordes"| Store
+    Copa -->|"salva campeonato"| Store
+    Atlas -.->|"registra se disponível"| Worker
+    classDef blue fill:#f0f4ff,stroke:#5975a2,color:#17243b
+    classDef green fill:#effbf4,stroke:#537b66,color:#17243b
+    classDef peach fill:#fff6eb,stroke:#95664c,color:#17243b
+    classDef rose fill:#fff1f7,stroke:#975d80,color:#17243b
+    class Page,Atlas,Routes blue
+    class Home,Copa,MTB green
+    class Physics,Course,Render peach
+    class Store,Worker rose
+    style A fill:#dce7fa,stroke:#5975a2,color:#17243b,rx:12px,ry:12px
+    style T fill:#dceee5,stroke:#537b66,color:#17243b,rx:12px,ry:12px
+    style E fill:#f5e6d9,stroke:#95664c,color:#17243b,rx:12px,ry:12px
+    style B fill:#f4dfeb,stroke:#975d80,color:#17243b,rx:12px,ry:12px
 ```
 
 O [atlas](atlas.html) cria a pista a partir dos [dados das etapas](data/) e
@@ -100,6 +136,9 @@ atualiza o [renderizador](src/renderer.mjs) com o estado da
 [simulação](src/physics.mjs). O [modo tático](copa.html) é independente.
 Recordes ficam no navegador; o [service worker](sw.js) guarda arquivos e
 etapas já visitadas para uso offline.
+
+**Arquivos por área:** [Atlas e percursos](src/atlas.mjs) · [Campeonato tático](copa.js) ·
+[Motor 3D](src/course.mjs) · [Plataforma offline](sw.js).
 
 ## Para desenvolver
 
