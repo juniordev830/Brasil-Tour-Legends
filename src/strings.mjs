@@ -32,6 +32,7 @@ const rows = {
   career3d: ['Carreira 3D','3D career','Carrera 3D'], podiums: ['Pódios','Podiums','Podios'],
   standings: ['Classificação geral','Overall standings','Clasificación general'],
   results: ['Resultados e pódio','Results and podium','Resultados y podio'],
+  pausedNotice: ['Corrida pausada. Selecione Continuar.','Race paused. Select Resume.','Carrera en pausa. Selecciona Continuar.'],
   replay: ['Assistir ao replay','Watch replay','Ver repetición'], restart: ['Correr novamente','Race again','Correr de nuevo'],
   dataNotes: ['Dados e créditos','Data and credits','Datos y créditos'], independent: ['Projeto independente','Independent project','Proyecto independiente'],
   low: ['Baixo','Low','Bajo'], medium: ['Médio','Medium','Medio'], high: ['Alto','High','Alto'], ultra: ['Ultra','Ultra','Ultra'],

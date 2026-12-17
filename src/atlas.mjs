@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v26'))
+        void worker.then(registration => registration && caches.open('bcl-v27'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -313,7 +313,8 @@ function updateHUD() {
   $('drink').disabled = !canSupply(race, 'drink');
   $('eat').disabled = !canSupply(race, 'eat');
   setTextIfChanged($('race-notice'), playingReplay ? text('replaying') :
-    a.finish !== null ? text('finished') : race.elapsed === 0 ? text('start') : race.noticeTime > 0 ? text(race.notice) : '');
+    a.finish !== null ? text('finished') : race.paused ? text('pausedNotice') :
+      race.elapsed === 0 ? text('start') : race.noticeTime > 0 ? text(race.notice) : '');
 }
 
 function finalize() {
