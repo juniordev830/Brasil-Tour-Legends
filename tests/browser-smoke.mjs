@@ -109,7 +109,23 @@ try {
   await page.locator('#route-graphics').waitFor();
   await page.evaluate(() => scrollTo(0, 0));
   await screen(page, 'atlas-brasil.png', true);
+  // An unavailable renderer returns to the atlas and focuses the retry action.
+  await page.evaluate(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      if (this.id === 'race-canvas' && kind === 'webgl2') {
+        HTMLCanvasElement.prototype.getContext = getContext;
+        return null;
+      }
+      return getContext.call(this, kind, ...args);
+    };
+  });
+  await page.locator('#launch').click();
+  await page.locator('#load-status').getByText('Corrida 3D indisponível.', { exact: false }).waitFor();
+  assert.ok(await page.locator('#ride-screen').isHidden());
+  assert.ok(await page.locator('#launch').evaluate(button => document.activeElement === button));
   await begin(page);
+  assert.equal(await page.locator('#load-status').textContent(), '');
   const defaultStats = await measure(page);
   const videoFrames = [];
   let capture;
@@ -192,7 +208,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v16');
+    const previous = await caches.open('bcl-v17');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });

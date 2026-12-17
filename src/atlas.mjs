@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v17'))
+        void worker.then(registration => registration && caches.open('bcl-v18'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -425,6 +425,7 @@ async function launch() {
     $('viewport').focus({ preventScroll: true });
     $('load-status').textContent = '';
   } catch (error) {
+    $('launch').disabled = false; // Allow exit() to restore focus to Retry.
     exit();
     $('load-status').textContent = text('unavailable');
     console.info('BCL:', error.message);
