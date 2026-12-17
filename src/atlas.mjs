@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v25'))
+        void worker.then(registration => registration && caches.open('bcl-v26'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -522,7 +522,12 @@ document.querySelector('.masthead a[href="#atlas"]').addEventListener('click', (
   if (race) exit();
 });
 $('restart').onclick = launch;
-$('pause').onclick = () => { togglePause(); $('viewport').focus({ preventScroll: true }); };
+$('pause').onclick = event => {
+  togglePause();
+  // Keyboard activation should leave Continue focused until the rider resumes.
+  if (event.detail === 0 && race?.paused) return;
+  $('viewport').focus({ preventScroll: true });
+};
 $('drink').onclick = () => { if (race) supply(race, 'drink'); $('viewport').focus({ preventScroll: true }); };
 $('eat').onclick = () => { if (race) supply(race, 'eat'); $('viewport').focus({ preventScroll: true }); };
 $('replay').onclick = () => {
