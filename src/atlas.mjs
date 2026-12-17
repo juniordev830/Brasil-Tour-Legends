@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v23'))
+        void worker.then(registration => registration && caches.open('bcl-v24'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -183,6 +183,7 @@ function nationalMarker(stage) {
 }
 
 function setCurrent(stage, focusStage = null) {
+  if (current !== stage) $('load-status').textContent = '';
   current = stage;
   const version = ++viewVersion;
   const [id, uf, title, start, end, , , detail] = stage;
