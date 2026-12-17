@@ -208,7 +208,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v18');
+    const previous = await caches.open('bcl-v19');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -250,6 +250,10 @@ try {
   const smallPhone = await narrow.newPage();
   await watch(smallPhone);
   await smallPhone.goto(origin + '/atlas.html?stage=rn-02');
+  const stageTargets = await smallPhone.locator('#stage-list button').evaluateAll(buttons =>
+    buttons.map(button => button.getBoundingClientRect().height));
+  assert.ok(stageTargets.length > 1 && stageTargets.every(height => height >= 44),
+    'Etapas no atlas devem ter alvos de toque de pelo menos 44 px');
   const compactChoices = {
     'pt-BR': ['3ª pessoa', '1ª pessoa', 'Cinema'],
     en: ['Chase', 'First person', 'Cinema'],
