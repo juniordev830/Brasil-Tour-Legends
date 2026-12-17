@@ -148,7 +148,9 @@ export function tick(race, input, dt) {
 
   if (playerActive || race.frames.length && race.elapsed < race.playerFinish + 2) {
     race.frameClock += dt;
-    if (race.frameClock >= .10 && race.frames.length < 24000) {
+    // Always show the crossing, even if the last cyclist finishes between samples.
+    const justFinished = playerActive && race.playerFinish !== null;
+    if ((justFinished || race.frameClock >= .10) && race.frames.length < 24000) {
       race.frameClock %= .10;
       race.frames.push({ t: race.elapsed, rain: race.rain, athletes: athletes.map(({ distance, lateral, speed, sideSpeed, effort, braking, crankAngle }) =>
         ({ distance, lateral, speed, sideSpeed, effort, braking, crankAngle })) });
