@@ -123,7 +123,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v15'))
+        void worker.then(registration => registration && caches.open('bcl-v16'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -516,7 +516,7 @@ $('replay').onclick = () => {
 document.addEventListener('keydown', e => {
   if (!race || /SELECT|INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)) return;
   if (Object.hasOwn(keyMap, e.code)) {
-    if (!race.paused) setControl(keyMap[e.code], e.code, true);
+    if (!race.paused && !e.repeat) setControl(keyMap[e.code], e.code, true);
     e.preventDefault();
   } else if (!e.repeat) {
     if (e.code === 'Escape') togglePause();

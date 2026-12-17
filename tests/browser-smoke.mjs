@@ -149,6 +149,15 @@ try {
   const paused = await page.locator('#hud-time').innerText();
   await page.waitForTimeout(180);
   assert.equal(await page.locator('#hud-time').innerText(), paused);
+  const pedal = page.locator('[data-control="pedal"]');
+  await page.keyboard.down('ArrowUp'); // Press during the pause.
+  await page.locator('#pause').click();
+  await page.keyboard.down('ArrowUp'); // Repeat while the same key remains held.
+  assert.equal(await pedal.getAttribute('data-active'), null);
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.down('ArrowUp');
+  assert.equal(await pedal.getAttribute('data-active'), '');
+  await page.keyboard.up('ArrowUp');
   await page.locator('#exit').click();
 
   await page.locator('#state-select').selectOption('AM');
@@ -183,7 +192,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v14');
+    const previous = await caches.open('bcl-v15');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
