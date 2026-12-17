@@ -208,7 +208,7 @@ try {
   await phone.goto(origin + '/index.html');
   // A previously visited stage must survive the service-worker version change.
   await phone.evaluate(async () => {
-    const previous = await caches.open('bcl-v22');
+    const previous = await caches.open('bcl-v23');
     const file = new URL('./data/rn/rn-06.json', location.href);
     await previous.put(file, await fetch(file));
   });
@@ -254,6 +254,22 @@ try {
     items.map(item => item.getBoundingClientRect().height));
   assert.equal(setupTargets.length, 6);
   assert.ok(setupTargets.every(height => height >= 44), 'Seletores do atlas devem ter 44 px no toque');
+  await smallPhone.evaluate(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      if (this.id === 'race-canvas' && kind === 'webgl2') {
+        HTMLCanvasElement.prototype.getContext = getContext;
+        return null;
+      }
+      return getContext.call(this, kind, ...args);
+    };
+  });
+  await smallPhone.locator('#launch').tap();
+  await smallPhone.locator('#load-status').getByText('Corrida 3D indisponível.', { exact: false }).waitFor();
+  await smallPhone.locator('#stage-list [data-stage="rn-03"]').tap();
+  assert.equal(await smallPhone.locator('#load-status').textContent(), '',
+    'O erro da etapa anterior não acompanha a nova seleção');
+  await smallPhone.goto(origin + '/atlas.html?stage=rn-02');
   const stageTargets = await smallPhone.locator('#stage-list button').evaluateAll(buttons =>
     buttons.map(button => button.getBoundingClientRect().height));
   assert.ok(stageTargets.length > 1 && stageTargets.every(height => height >= 44),
