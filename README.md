@@ -158,3 +158,9 @@ O código usa a [licença MIT](LICENSE). Cartografia, elevação e fotografias t
 Para validar a recuperação do progresso tático em um navegador local, execute `node tests/copa-save-browser.mjs` com Playwright instalado (opcionalmente `BCL_PLAYWRIGHT` e `BCL_CHROMIUM` apontando para instalações locais). O cenário usa dados fictícios isolados e não exige WebGL.
 
 No modo tático, **Abandonar partida** permite recomeçar o mesmo evento após confirmação, sem apagar os melhores resultados do campeonato. Cancelar mantém a corrida atual. Em caso de falha ao ler ou gravar o armazenamento, o campeonato exibe um aviso; a partida continua na sessão atual, mas o progresso pode não sobreviver a fechar ou recarregar a página.
+
+## Aplicativo Android (compilação de teste)
+
+O diretório [`android/`](android) empacota os mesmos arquivos do jogo em um APK local, sem depender de hospedagem ou de conexão. O ponto de entrada é o atlas 3D; o modo tático continua disponível pelo próprio jogo. Esta implementação usa WebViewAssetLoader e uma origem HTTPS reservada para assets locais; não usa `file://`, não declara permissões de rede/localização e não abre destinos externos no aplicativo. O navegador/PWA mantém a instalação e o cache próprios. Veja [compilação, segurança e validação Android](docs/android.md).
+
+**Não publicado na Play Store.** O build de depuração não é uma versão comercial; compatibilidade com dispositivos físicos, desempenho real, assinatura de distribuição, direitos de imagens e requisitos atuais de publicação ainda precisam ser avaliados.
