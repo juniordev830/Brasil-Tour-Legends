@@ -43,18 +43,26 @@ test('os ícones instaláveis são PNGs das dimensões declaradas', () => {
   assert.ok(roles.has('512x512 maskable'));
 });
 
-test('a instalação do service worker inclui atlas, manifesto e ícones offline', async () => {
+test('a instalação usa o cache do atlas e inclui manifesto e ícones offline', async () => {
   const events = new Map();
   const entries = new Set();
+  const cacheNames = new Set();
   runInNewContext(read('sw.js').toString(), {
     URL,
     self: { registration: { scope: base.href }, addEventListener: (name, handler) => events.set(name, handler) },
-    caches: { open: async () => ({ addAll: async paths => paths.forEach(path => entries.add(path)) }) },
+    caches: { open: async name => {
+      cacheNames.add(name);
+      return { addAll: async paths => paths.forEach(path => entries.add(path)) };
+    } },
   });
   let installed;
   events.get('install')({ waitUntil: promise => { installed = promise; } });
   assert.ok(installed);
   await installed;
+  assert.equal(cacheNames.size, 1);
+  const initialStageCache = read('src/atlas.mjs').toString().match(/caches\.open\('(bcl-v\d+)'\)/)?.[1];
+  assert.ok(initialStageCache, 'O atlas deve ter uma chave explícita para a primeira etapa offline');
+  assert.ok(cacheNames.has(initialStageCache), 'O atlas deve armazenar a primeira etapa no mesmo cache instalado pelo worker');
   for (const required of [relative(start), manifestPath, ...manifest.icons.map(icon => relative(new URL(icon.src, manifestUrl)))]) {
     assert.ok(entries.has(required), required);
   }

@@ -43,3 +43,13 @@ Comparação com o PR #10 integrado em `10a94f9`. Chromium 158 com SwiftShader, 
 As chamadas de desenho caíram cerca de 80% na média da amostra. A malha animada combina ciclista e bicicleta em um material. O renderizador descarta trechos distantes de água e abriga o relevo mais complexo em poucos vértices. A mediana de envio e sincronização de quadros em software permaneceu na faixa de 0,8 a 1,1 ms após a mudança. Essa medição curta usa um buffer pequeno e não representa FPS sustentados no Android.
 
 Os 12 testes Node e o teste de Chromium passaram. O teste Android verifica toque, orçamento do modo Baixo e reabertura offline tanto da etapa recém-visitada quanto da etapa preservada ao atualizar o cache.
+
+## Validação de 24/12/2026
+
+- Node.js 24.24.0: 19 testes aprovados, incluindo a verificação de que o atlas e o service worker usam a mesma versão do cache. A troca de versão sem atualizar o atlas foi reproduzida no teste e impedia reabrir uma etapa offline.
+- Chromium 158 com WebGL 2 por SwiftShader: `BCL_REPLAY=1 node tests/browser-smoke.mjs` aprovado. Inclui desktop, perfil Pixel 7 emulado, Genipabu a 320 px, pausa em segundo plano, toque, modo paisagem, reabertura offline de duas etapas, corrida completa, pódio, replay e reinício sem alterar os resultados gravados. Nenhum erro de página, console ou requisição foi registrado.
+- Na amostra móvel com qualidade Baixo (Rota dos Ventos), 43 chamadas de desenho, 20.878 triângulos e buffer de 322 × 470. Em Genipabu a 320 px, 39 chamadas, 18.866 triângulos e buffer de 248 × 392. São contagens de um quadro emulado, não medições de FPS em dispositivo físico.
+- `node tests/copa-save-browser.mjs` aprovado em 390 × 844: partida inválida não bloqueia o início, recordes válidos são preservados, recarregar mantém a partida válida; cancelar abandono mantém o tempo, confirmar permite reinício; falha de gravação exibe aviso que desaparece após uma gravação bem-sucedida.
+- Os dois arquivos Three.js do repositório foram comparados byte a byte com os builds de `three@0.183.2` do registro npm. Uma auditoria npm em lockfile temporário com essa versão registrou zero vulnerabilidades conhecidas na data da consulta. Nenhuma dependência foi instalada no jogo.
+
+A versão continua sendo uma PWA para navegador. Ainda não existe pacote Android nativo nem origem de distribuição confirmada; medição térmica, bateria, GPU e controles em aparelho físico, validação do pacote e requisitos da loja permanecem pendentes.
