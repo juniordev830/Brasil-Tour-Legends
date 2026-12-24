@@ -41,3 +41,26 @@ test('origem Android não registra service worker, PWA conserva o registro', asy
   assert.match(activity, /webBack\.setEnabled\(webView\.canGoBack\(\)\)/);
   assert.doesNotMatch(activity, /void onBackPressed\s*\(/);
 });
+
+test('app exclui explicitamente dados de backup e transferência em todas as áreas Android', async () => {
+  const root = './android/app/src/main/';
+  const manifest = await readFile(new URL(root + 'AndroidManifest.xml', import.meta.url), 'utf8');
+  assert.match(manifest, /android:allowBackup="false"/);
+  assert.match(manifest, /android:fullBackupContent="@xml\/backup_rules"/);
+  assert.match(manifest, /android:dataExtractionRules="@xml\/data_extraction_rules"/);
+  const domains = ['root', 'file', 'database', 'sharedpref', 'external',
+    'device_root', 'device_file', 'device_database', 'device_sharedpref'].sort();
+  const legacy = await readFile(new URL(root + 'res/xml/backup_rules.xml', import.meta.url), 'utf8');
+  const current = await readFile(new URL(root + 'res/xml/data_extraction_rules.xml', import.meta.url), 'utf8');
+  function checkExclusions(xml) {
+    assert.doesNotMatch(xml, /<include\b/);
+    const excluded = [...xml.matchAll(/<exclude domain="([^"]+)" path="\."\s*\/>/g)].map(m => m[1]).sort();
+    assert.deepEqual(excluded, domains);
+  }
+  checkExclusions(legacy.match(/<full-backup-content>([\s\S]*?)<\/full-backup-content>/)[1]);
+  for (const section of ['cloud-backup', 'device-transfer']) {
+    const block = current.match(new RegExp('<' + section + '>([\\s\\S]*?)</' + section + '>'));
+    assert.ok(block, section);
+    checkExclusions(block[1]);
+  }
+});
