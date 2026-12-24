@@ -34,4 +34,10 @@ test('origem Android não registra service worker, PWA conserva o registro', asy
   const manifest = await readFile(new URL('./android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
   assert.doesNotMatch(manifest, /<uses-permission/);
   assert.match(manifest, /android:usesCleartextTraffic="false"/);
+  assert.doesNotMatch(manifest, /android:enableOnBackInvokedCallback="false"/);
+  const activity = await readFile(new URL('./android/app/src/main/java/br/com/juniordev830/cycling/MainActivity.java', import.meta.url), 'utf8');
+  assert.match(activity, /extends ComponentActivity/);
+  assert.match(activity, /getOnBackPressedDispatcher\(\)\.addCallback\(this, webBack\)/);
+  assert.match(activity, /webBack\.setEnabled\(webView\.canGoBack\(\)\)/);
+  assert.doesNotMatch(activity, /void onBackPressed\s*\(/);
 });

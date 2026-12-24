@@ -1,6 +1,5 @@
 package br.com.juniordev830.cycling;
 
-import android.app.Activity;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -12,15 +11,22 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.webkit.WebViewAssetLoader;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
-public final class MainActivity extends Activity {
+public final class MainActivity extends ComponentActivity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String ENTRY = "https://" + HOST + "/assets/atlas.html";
     private WebView webView;
+    private OnBackPressedCallback webBack;
+
+    private void refreshBackNavigation() {
+        if (webBack != null) webBack.setEnabled(webView.canGoBack());
+    }
 
     private static boolean local(Uri uri) {
         String path = uri.getEncodedPath();
@@ -81,7 +87,29 @@ public final class MainActivity extends Activity {
                 }
                 return result;
             }).build();
+        // The lifecycle-aware callback intercepts back only for WebView history.
+        // With no history Android handles the native back gesture normally.
+        webBack = new OnBackPressedCallback(false) {
+            @Override public void handleOnBackPressed() {
+                if (webView.canGoBack()) {
+                    webView.goBack();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, webBack);
         webView.setWebViewClient(new WebViewClient() {
+            @Override public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                super.doUpdateVisitedHistory(view, url, isReload);
+                refreshBackNavigation();
+            }
+
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                refreshBackNavigation();
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !local(request.getUrl());
             }
@@ -94,6 +122,7 @@ public final class MainActivity extends Activity {
             }
         });
         if (state == null || webView.restoreState(state) == null) webView.loadUrl(ENTRY);
+        refreshBackNavigation();
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
@@ -101,9 +130,14 @@ public final class MainActivity extends Activity {
         super.onSaveInstanceState(state);
     }
     @Override protected void onPause() { webView.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); webView.onResume(); }
-    @Override public void onBackPressed() {
-        if (webView.canGoBack()) webView.goBack(); else super.onBackPressed();
+    @Override protected void onResume() {
+        super.onResume();
+        webView.onResume();
+        refreshBackNavigation();
     }
-    @Override protected void onDestroy() { webView.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() {
+        webBack.remove();
+        webView.destroy();
+        super.onDestroy();
+    }
 }

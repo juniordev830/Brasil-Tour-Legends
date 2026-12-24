@@ -15,7 +15,7 @@ O empacotamento aproveita o código do jogo e todos os dados de percursos já pr
 
 ## Compilar
 
-Requisitos: JDK 17 ou superior compatível, Node.js 24, Android SDK Platform 36 e Build Tools 35.0.0, Gradle 8.13. O plugin Android Gradle é fixado em 8.13.2 e AndroidX WebKit em 1.14.0. O CI baixa Gradle com SHA-256 conhecido e instala as ferramentas oficiais de linha de comando Android (arquivo Linux 15859902, SHA-256 publicado em [Android Studio Downloads](https://developer.android.com/studio)) quando o runner não tem sdkmanager. O SDK é restrito ao ambiente descartável do CI. Configure o SDK por `ANDROID_HOME` ou um `android/local.properties` local (não versionado).
+Requisitos: JDK 17 ou superior compatível, Node.js 24, Android SDK Platform 36 e Build Tools 35.0.0, Gradle 8.13. O plugin Android Gradle é fixado em 8.13.2 e AndroidX WebKit em 1.14.0 e AndroidX Activity em 1.11.0. O CI baixa Gradle com SHA-256 conhecido e instala as ferramentas oficiais de linha de comando Android (arquivo Linux 15859902, SHA-256 publicado em [Android Studio Downloads](https://developer.android.com/studio)) quando o runner não tem sdkmanager. O SDK é restrito ao ambiente descartável do CI. Configure o SDK por `ANDROID_HOME` ou um `android/local.properties` local (não versionado).
 
 ```sh
 node --test
@@ -26,13 +26,14 @@ APK: `android/app/build/outputs/apk/debug/app-debug.apk`. A assinatura padrão d
 
 ## Verificar em Android real (pendente)
 
-Em telefone de teste, instalar o APK debug localmente e ativar modo avião. Verificar abertura inicial do atlas, seleção de estados RN e AM, início e fim de etapa, controles de toque e pausa, mudança de orientação, retorno de segundo plano, modo tático e persistência após fechar/reabrir. Verificar links externos bloqueados e posicionamento das barras em API 35/36; medir FPS e memória em hardware real. Testar atualização do APK mantendo dados de usuário. Nenhuma alegação de aprovação da loja, instalação em aparelho físico, AAB assinado para distribuição ou performance nativa decorre do build.
+Em telefone de teste, instalar o APK debug localmente e ativar modo avião. Verificar abertura inicial do atlas, seleção de estados RN e AM, início e fim de etapa, controles de toque e pausa, mudança de orientação, retorno de segundo plano, modo tático e persistência após fechar/reabrir. Verificar o gesto de voltar: deve percorrer o histórico entre atlas e modo tático e retornar ao sistema quando não houver histórico. Verificar links externos bloqueados e posicionamento das barras em API 35/36; medir FPS e memória em hardware real. Testar atualização do APK mantendo dados de usuário. Nenhuma alegação de aprovação da loja, instalação em aparelho físico, AAB assinado para distribuição ou performance nativa decorre do build.
 
 ## Referências oficiais
 
 - [WebViewAssetLoader](https://developer.android.com/reference/androidx/webkit/WebViewAssetLoader)
 - [Riscos de acesso a arquivos em WebView](https://developer.android.com/privacy-and-security/risks/webview-unsafe-file-inclusion)
 - [Android Gradle Plugin](https://developer.android.com/build/releases/about-agp)
+- [Navegação de retorno AndroidX](https://developer.android.com/guide/navigation/navigation-custom-back)
 - [AndroidX WebKit](https://developer.android.com/jetpack/androidx/releases/webkit)
 - [Política de API alvo Google Play](https://support.google.com/googleplay/android-developer/answer/16561298)
 
