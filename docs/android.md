@@ -13,6 +13,10 @@ flowchart LR
 
 O empacotamento aproveita o código do jogo e todos os dados de percursos já presentes no repositório. A origem Android é `https://appassets.androidplatform.net/assets/`; não é um servidor remoto. A aplicação não usa bridge JavaScript nativa, acesso a arquivos/conteúdo Android, HTTP claro, geolocalização ou permissão INTERNET. Apenas GET para assets locais e navegação na origem reservada são aceitos; links de referência externos ficam bloqueados na aplicação, continuam acessíveis na versão web. Não há service worker no APK; seus arquivos vêm da instalação, inclusive após atualização. LocalStorage mantém configurações/recordes no sandbox do aplicativo (não sincroniza com navegador e não garante recuperação após desinstalação). O sistema mantém barras e recortes fora dos controles utilizando insets a partir da API 30. Android mínimo 8.0 (API 26), mas uma WebView atualizada com WebGL2 é necessária para o jogo 3D.
 
+### Política de backup e transferência
+
+Os recordes e as configurações são dados locais do jogo. Além de `allowBackup=false`, o manifesto associa regras que excluem todos os domínios de armazenamento suportados do backup legado (Android 8–11) e do backup em nuvem e transferência entre aparelhos (Android 12+). Alguns fabricantes tratam a transferência entre aparelhos independentemente de `allowBackup`, por isso a exclusão explícita é necessária. As regras expressam intenção de prevenção de cópia automática pelo sistema, não uma garantia absoluta para todos os fabricantes, serviços ou métodos de extração. Desinstalar o jogo ou trocar de aparelho pode perder o progresso; não há restauração pelo jogo. A conformidade do manifesto é testada por `node --test android-assets.test.mjs`; o comportamento efetivo requer testes em aparelhos reais com os mecanismos de backup disponíveis.
+
 ## Compilar
 
 Requisitos: JDK 17 ou superior compatível, Node.js 24, Android SDK Platform 36 e Build Tools 35.0.0, Gradle 8.13. O plugin Android Gradle é fixado em 8.13.2 e AndroidX WebKit em 1.14.0 e AndroidX Activity em 1.11.0. O CI baixa Gradle com SHA-256 conhecido e instala as ferramentas oficiais de linha de comando Android (arquivo Linux 15859902, SHA-256 publicado em [Android Studio Downloads](https://developer.android.com/studio)) quando o runner não tem sdkmanager. O SDK é restrito ao ambiente descartável do CI. Configure o SDK por `ANDROID_HOME` ou um `android/local.properties` local (não versionado).
@@ -30,6 +34,8 @@ Em telefone de teste, instalar o APK debug localmente e ativar modo avião. Veri
 
 ## Referências oficiais
 
+- [Backup automático Android](https://developer.android.com/identity/data/autobackup)
+- [Mudanças de backup e restauração no Android 12](https://developer.android.com/about/versions/12/behavior-changes-12)
 - [WebViewAssetLoader](https://developer.android.com/reference/androidx/webkit/WebViewAssetLoader)
 - [Riscos de acesso a arquivos em WebView](https://developer.android.com/privacy-and-security/risks/webview-unsafe-file-inclusion)
 - [Android Gradle Plugin](https://developer.android.com/build/releases/about-agp)
