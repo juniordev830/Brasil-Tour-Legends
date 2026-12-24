@@ -50,7 +50,9 @@ function save(key, value) {
 }
 
 const settings = read(settingsKey);
-const worker = 'serviceWorker' in navigator && isSecureContext ?
+// APK ships every route locally. A service worker could retain stale assets after an upgrade.
+const packaged = location.origin === 'https://appassets.androidplatform.net';
+const worker = !packaged && 'serviceWorker' in navigator && isSecureContext ?
   navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).then(() => navigator.serviceWorker.ready).catch(() => null) :
   Promise.resolve(null);
 const records = read(recordsKey);
@@ -125,7 +127,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v33'))
+        void worker.then(registration => registration && caches.open('bcl-v34'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
