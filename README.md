@@ -11,7 +11,7 @@ Jogo independente de ciclismo para navegador, com **189 etapas nas 27 unidades f
 | Modo | Como funciona | Arquivo de entrada |
 | --- | --- | --- |
 | **Corrida 3D** | Provas individuais de MTB, Gravel ou Estrada. Escolha equipe, ciclista e pneus e dispute a etapa com cinco adversários controlados pelo jogo. A chegada libera classificação, pódio e replay da corrida. | [Atlas 3D](atlas.html) |
-| **Campeonato tático** | Ultramaratona de MTB com categorias Solo e Dupla. Cada evento reúne sete etapas, com quatro setores por etapa. Em cada setor, escolha **Poupar**, **Ritmo** ou **Atacar** e acompanhe a classificação acumulada. A carreira nacional pontua a melhor colocação por UF em cada categoria. | [Campeonato tático](index.html) |
+| **Campeonato tático** | Ultramaratona de MTB com categorias Solo e Dupla. Cada evento reúne sete etapas, com quatro setores por etapa. Em cada setor, escolha **Poupar**, **Ritmo** ou **Atacar** e acompanhe a classificação acumulada. A carreira nacional pontua a melhor colocação por UF em cada categoria. Se a partida salva estiver inválida, reinicie a corrida; os recordes válidos de outras partidas são preservados. | [Campeonato tático](index.html) |
 
 A corrida 3D registra o melhor tempo por etapa e modalidade e mantém um histórico de colocações. Preferências, resultados e progresso ficam no navegador e no endereço em que você joga. O replay fica disponível durante a sessão da corrida.
 
@@ -154,3 +154,7 @@ node --test
 - [Validação](docs/validacao.md) · Cenários testados e medições publicadas.
 
 O código usa a [licença MIT](LICENSE). Cartografia, elevação e fotografias têm [créditos e licenças próprios](docs/geografia.md#fontes-e-licenças).
+
+Para validar a recuperação do progresso tático em um navegador local, execute `node tests/copa-save-browser.mjs` com Playwright instalado (opcionalmente `BCL_PLAYWRIGHT` e `BCL_CHROMIUM` apontando para instalações locais). O cenário usa dados fictícios isolados e não exige WebGL.
+
+No modo tático, **Abandonar partida** permite recomeçar o mesmo evento após confirmação, sem apagar os melhores resultados do campeonato. Cancelar mantém a corrida atual. Em caso de falha ao ler ou gravar o armazenamento, o campeonato exibe um aviso; a partida continua na sessão atual, mas o progresso pode não sobreviver a fechar ou recarregar a página.

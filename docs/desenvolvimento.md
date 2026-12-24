@@ -1,5 +1,7 @@
 # Desenvolvimento
 
+A biblioteca gráfica vendorizada em `vendor/` corresponde aos arquivos de build do npm `three@0.183.2` (revisão 183), sob a [licença MIT](../vendor/Three-LICENSE.txt). O jogo não depende de instalação npm para rodar.
+
 O projeto tem duas entradas principais. [atlas.html](../atlas.html) abre o atlas e a corrida 3D. [index.html](../index.html) abre o campeonato tático. Use o [passo a passo do README](../README.md#rodar-no-computador) para iniciar o servidor local.
 
 ## Rodar no GitHub Codespaces
@@ -56,6 +58,8 @@ npx playwright install chromium
 node tests/browser-smoke.mjs
 ```
 
+No mesmo ambiente, execute `node tests/copa-save-browser.mjs` para verificar a recuperação de partidas antigas, o cancelamento e confirmação de abandono, a preservação de recordes válidos e o aviso de falha de gravação. Para completar uma corrida 3D em Genipabu e conferir o replay e os recordes, use `BCL_REPLAY=1 node tests/browser-smoke.mjs` (pode levar alguns minutos com renderização por software).
+
 O teste percorre o atlas, inicia provas em qualidades diferentes, verifica comandos de toque em um perfil Android emulado, confirma que soltar um dedo não interrompe a pedalada enquanto outro mantém o botão pressionado e reabre uma etapa offline. O teste também confere os nomes acessíveis dos comandos em português, inglês e espanhol. Em Genipabu, verifica se os comandos de toque ficam separados e cabem numa tela de 320 px. O script aceita as opções abaixo para reproduzir um ambiente ou salvar evidências. [Medições e cenários de validação](validacao.md).
 
 | Variável | Uso |
@@ -63,6 +67,7 @@ O teste percorre o atlas, inicia provas em qualidades diferentes, verifica coman
 | `BCL_CHROMIUM` | Caminho para um executável Chromium já instalado |
 | `BCL_PLAYWRIGHT` | Especificador de importação para uma instalação alternativa do Playwright |
 | `BCL_EVIDENCE` | Pasta de destino das capturas e do arquivo de medições |
+| `BCL_REPLAY` | Completa a prova em Genipabu para testar classificação, recordes e replay |
 | `BCL_VIDEO` | Ativa a captura de quadros do teste quando `BCL_EVIDENCE` está configurada |
 
 ## Protótipo Ruby
