@@ -15,7 +15,7 @@ O empacotamento aproveita o código do jogo e todos os dados de percursos já pr
 
 ## Compilar
 
-Requisitos: JDK 17 ou superior compatível, Node.js 24, Android SDK Platform 36 e Build Tools 35.0.0, Gradle 8.13. O plugin Android Gradle é fixado em 8.13.2 e AndroidX WebKit em 1.14.0. O CI baixa Gradle com SHA-256 conhecido. Configure o SDK por `ANDROID_HOME` ou um `android/local.properties` local (não versionado).
+Requisitos: JDK 17 ou superior compatível, Node.js 24, Android SDK Platform 36 e Build Tools 35.0.0, Gradle 8.13. O plugin Android Gradle é fixado em 8.13.2 e AndroidX WebKit em 1.14.0. O CI baixa Gradle com SHA-256 conhecido e instala as ferramentas oficiais de linha de comando Android (arquivo Linux 15859902, SHA-256 publicado em [Android Studio Downloads](https://developer.android.com/studio)) quando o runner não tem sdkmanager. O SDK é restrito ao ambiente descartável do CI. Configure o SDK por `ANDROID_HOME` ou um `android/local.properties` local (não versionado).
 
 ```sh
 node --test
