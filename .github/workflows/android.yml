@@ -57,20 +57,15 @@ jobs:
           echo "$RUNNER_TEMP/gradle-8.13/bin" >> "$GITHUB_PATH"
       - name: Build local debug APK
         run: gradle -p android --no-daemon :app:assembleDebug :app:lintDebug
-      - name: Verify APK has all local game assets
+      - name: Test APK payload verification
+        run: python3 -m unittest discover -s tests -p test_verify_android.py
+      - name: Verify APK has exactly the staged local game assets
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile
-          build = Path('android/app/build')
-          apk = build / 'outputs/apk/debug/app-debug.apk'
-          stage = build / 'generated/gameAssets'
-          with ZipFile(apk) as package:
-              paths = {str(p.relative_to(stage)) for p in stage.rglob('*') if p.is_file()}
-              assert paths and paths <= {n.removeprefix('assets/') for n in package.namelist() if n.startswith('assets/')}
-              for path in paths:
-                  assert package.read('assets/' + path) == (stage / path).read_bytes(), path
-              assert 'assets/sw.js' not in package.namelist()
-              assert 'assets/.git/config' not in package.namelist()
-              print(f'APK debug: {apk.stat().st_size} bytes, {len(paths)} assets byte-identical')
-          PY
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          # Reject permissions beyond AndroidX's package-private receiver permission.
+          "$aapt" dump permissions "$apk" > "$RUNNER_TEMP/apk-permissions.txt"
+          cat "$RUNNER_TEMP/apk-permissions.txt"
+          python3 tools/verify_android.py "$apk" android/app/build/generated/gameAssets --permission-report "$RUNNER_TEMP/apk-permissions.txt"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          sha256sum "$apk"

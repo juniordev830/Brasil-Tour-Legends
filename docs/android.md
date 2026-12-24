@@ -26,7 +26,27 @@ node --test
 gradle -p android --no-daemon :app:assembleDebug :app:lintDebug
 ```
 
-APK: `android/app/build/outputs/apk/debug/app-debug.apk`. A assinatura padrão de depuração é exclusiva para teste. O CI confere a cópia byte a byte dos arquivos locais inseridos no APK. Não há upload de artefato público ou release automático.
+APK: `android/app/build/outputs/apk/debug/app-debug.apk`. A assinatura padrão de depuração é exclusiva para teste. O CI compara byte a byte a lista completa de assets do APK com o staging,
+recusando entradas duplicadas, ausentes, divergentes e arquivos extras. As
+únicas exceções são os dois caminhos exatos de perfis de otimização de build
+Android (`assets/dexopt/baseline.prof` e `baseline.profm`, quando presentes).
+O manifesto final mesclado também é verificado com AAPT2: nenhuma permissão
+de acesso a recursos do sistema é aceita; somente a permissão privada de
+receiver com nome exato do pacote pode vir do AndroidX Core. O CI verifica
+a assinatura **debug** já gerada pelo build com apksigner e registra SHA-256
+do APK, sem prometer builds idênticos entre máquinas ou chaves de depuração.
+A checagem pode ser reproduzida localmente:
+
+```sh
+python3 -m unittest discover -s tests -p test_verify_android.py
+"$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions android/app/build/outputs/apk/debug/app-debug.apk > /tmp/bcl-permissions.txt
+python3 tools/verify_android.py android/app/build/outputs/apk/debug/app-debug.apk android/app/build/generated/gameAssets --permission-report /tmp/bcl-permissions.txt
+```
+
+[AAPT2](https://developer.android.com/tools/aapt2) inspeciona o manifesto binário
+e [AndroidX Core](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-main/core/core/src/main/AndroidManifest.xml)
+define a permissão interna de receiver. A verificação não substitui teste em
+hardware, nem auditoria integral de bibliotecas e direitos de imagens/dados. Não há upload de artefato público ou release automático.
 
 ## Verificar em Android real (pendente)
 

@@ -71,7 +71,7 @@ O painel da prova mostra velocidade, posição, inclinação, clima, energia e h
 2. Use os controles na tela. O jogo começa com a qualidade **Baixo** em celulares e oferece também **Médio**, **Alto** e **Ultra**.
 3. Para instalar como app web, use a opção de instalação no menu do Chrome. Primeiro acesse com internet e carregue as etapas que pretende revisitar offline. [Guia do Chrome para Android](https://support.google.com/chrome/answer/9658361?hl=pt-BR&co=GENIE.Platform%3DAndroid).
 
-Esta versão é um app web instalável (PWA). O repositório não oferece pacote Android nem versão na Google Play. O teste móvel foi emulado, não em aparelho físico.
+Esta versão é um app web instalável (PWA). O repositório também contém uma receita de APK debug local para testes (veja abaixo), mas não oferece versão na Google Play. O teste móvel foi emulado, não em aparelho físico.
 
 A configuração de qualidade altera resolução, distância de desenho, densidade dos cenários e sombras. A validação em perfil de Android emulado está registrada no [relatório de desempenho](docs/validacao.md).
 
@@ -163,4 +163,4 @@ No modo tático, **Abandonar partida** permite recomeçar o mesmo evento após c
 
 O diretório [`android/`](android) empacota os mesmos arquivos do jogo em um APK local, sem depender de hospedagem ou de conexão. O ponto de entrada é o atlas 3D; o modo tático continua disponível pelo próprio jogo. Esta implementação usa WebViewAssetLoader e uma origem HTTPS reservada para assets locais; não usa `file://`, não declara permissões de rede/localização e não abre destinos externos no aplicativo. O armazenamento de progresso Android é local e as regras do manifesto excluem backup automático e transferência entre aparelhos; a efetividade em fabricantes distintos ainda requer testes físicos. O navegador/PWA mantém a instalação e o cache próprios. Veja [compilação, segurança e validação Android](docs/android.md).
 
-**Não publicado na Play Store.** O build de depuração não é uma versão comercial; compatibilidade com dispositivos físicos, desempenho real, assinatura de distribuição, direitos de imagens e requisitos atuais de publicação ainda precisam ser avaliados.
+**Não publicado na Play Store.** O CI verifica a assinatura debug gerada pelo build; não assina para distribuição. O build de depuração não é uma versão comercial; compatibilidade com dispositivos físicos, desempenho real, assinatura de distribuição, direitos de imagens e requisitos atuais de publicação ainda precisam ser avaliados.

@@ -102,22 +102,17 @@ Ao adicionar módulos essenciais para rodar offline, revise a lista de arquivos 
 
 ## Próximo passo para Android
 
-Uma opção para levar a PWA existente ao Android sem reescrever o jogo é uma
-*Trusted Web Activity*, gerada pelo Bubblewrap. Antes de testar esse caminho,
-é preciso ter uma origem HTTPS sob controle do projeto, inclusive
-`/.well-known/assetlinks.json` na **raiz da origem**, mesmo que o jogo esteja
-numa subpasta. A associação deve corresponder ao pacote Android e ao
-certificado que assina a versão instalada. Sem ela, o navegador pode abrir
-o jogo numa aba com barra de endereço.
-[Guia do Chrome para Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity/quick-start/)
-e [associação de origens](https://developer.chrome.com/docs/android/trusted-web-activity/multi-origin).
+O aplicativo de teste Android utiliza WebViewAssetLoader, sem exigir hospedagem.
+Compile a partir do diretório `android/` conforme o [guia Android](android.md).
+A PWA no navegador permanece uma opção independente. Uma Trusted Web Activity
+seria outra arquitetura, mas não é a implementada nesta versão.
 
 Antes de enviar à loja, revalide o
 [nível de API exigido pelo Google Play](https://developer.android.com/google/play/requirements/target-sdk)
 e as [regras de teste da conta](https://support.google.com/googleplay/android-developer/answer/9845334?hl=pt-BR).
 Teste a instalação em aparelho físico, uma corrida com toque, a suspensão e
 retomada e o acesso offline depois do primeiro carregamento.
-Este repositório ainda não fornece pacote Android nem uma origem de
+O APK debug é compilável para testes, sem distribuição comercial ou origem de
 distribuição confirmada. Os testes de navegador não substituem um
 [teste do pacote Android](https://developer.android.com/guide/app-bundle/test).
 
