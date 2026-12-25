@@ -61,7 +61,7 @@ Os pórticos de largada, apoio e chegada seguem o idioma escolhido ao iniciar a 
 
 Em Genipabu, a areia compactada da pista tem bordas mais escuras que as dunas ao redor, também no modo Leve.
 
-Ao trocar de aba ou colocar o jogo em segundo plano, a corrida 3D em andamento pausa e solta os comandos pressionados. Ao voltar, toque em **Continuar** para retomar do mesmo ponto; o tempo em segundo plano não entra na corrida.
+Ao perder o foco da janela, trocar de aba ou colocar o jogo em segundo plano, a corrida 3D em andamento pausa e solta os comandos pressionados. Ao voltar, toque em **Continuar** para retomar do mesmo ponto; o tempo em segundo plano não entra na corrida.
 
 O painel da prova mostra velocidade, posição, inclinação, clima, energia e hidratação. Subidas, chuva, vácuo e desgaste afetam a pilotagem ou o esforço. Há sete câmeras, incluindo primeira pessoa, terceira pessoa e drone.
 
@@ -121,7 +121,7 @@ flowchart TD
         Worker("<b>Cache para uso offline</b><br/>sw.js")
     end
     Home -->|"abre atlas"| Page
-    Atlas -->|"avança corrida"| Physics
+    Atlas -->|"avança ou pausa corrida"| Physics
     Atlas -->|"desenha corrida"| Render
     Atlas -->|"valida e salva recordes<br/>src/atlas-progress.mjs"| Store
     Copa -->|"salva campeonato"| Store
@@ -168,6 +168,8 @@ node --test
 - [Validação](docs/validacao.md) · Cenários testados e medições publicadas.
 
 O código usa a [licença MIT](LICENSE). Cartografia, elevação e fotografias têm [créditos e licenças próprios](docs/geografia.md#fontes-e-licenças).
+
+O teste `node tests/atlas-focus-browser.mjs` verifica a pausa por perda de foco e a liberação de um toque em andamento no perfil Pixel 7 emulado, substituindo apenas o renderizador para executar sem WebGL; a retomada exige **Continuar**.
 
 Para verificar a recuperação de recordes 3D com entradas locais sintéticas, execute `node tests/atlas-progress-browser.mjs` com Playwright instalado. O teste usa Chromium com perfil Pixel 7 emulado, sem WebGL ou dispositivo Android físico.
 
