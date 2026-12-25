@@ -40,6 +40,7 @@ const riders = [{name:"Você", birth:2003}, ...opponents.map((r,i)=>({...r,birth
 const teams = [{name:"Francis",ids:[0,2,4]},{name:"Peloton",ids:[1,3,5]}];
 const zero = () => riders.map(()=>0);
 const $ = (selector) => document.querySelector(selector);
+let invalidSave = false;
 let state = loadGame();
 
 function freshGame() {
@@ -60,29 +61,68 @@ function freshGame() {
   };
 }
 
+// Older valid saves may omit classification counters or action effort, but
+// inconsistent checkpoints cannot be reconstructed without inventing progress.
+function isPlayableSave(saved) {
+  const score = value => Number.isSafeInteger(value) && value >= 0;
+  const vector = (value, length, valid) =>
+    Array.isArray(value) && value.length === length && value.every(valid);
+  const riderVector = (value, valid = score) => vector(value, riders.length, valid);
+  const boundedPercent = value => Number.isFinite(value) && value >= 0 && value <= 100;
+  const rank = value => Number.isInteger(value) && value >= 1 && value <= riders.length;
+  const riderIndex = value => Number.isInteger(value) && value >= 0 && value < riders.length;
+  return typeof saved.started === "boolean" && typeof saved.stageDone === "boolean" &&
+    Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage < stages.length &&
+    Number.isInteger(saved.sector) && saved.sector >= 0 && saved.sector <= sectors.length &&
+    saved.stageDone === (saved.sector === sectors.length) &&
+    (saved.started || (saved.stage === 0 && saved.sector === 0)) &&
+    boundedPercent(saved.energy) && boundedPercent(saved.fatigue) &&
+    riderVector(saved.gc) &&
+    score(saved.stageWins) && [saved.wins, saved.sprintWins, saved.places, saved.lastPlace].every(value => riderVector(value)) &&
+    riderVector(saved.ttFraction, Number.isFinite) &&
+    riderVector(saved.climbWins, value => vector(value, 5, score)) &&
+    riderVector(saved.out, value => typeof value === "boolean") &&
+    (!saved.out[0] || saved.stageDone) && saved.out.some(value => !value) &&
+    vector(saved.teamTotals, teams.length, value => value === null || score(value)) &&
+    (saved.provisional === null || (riderIndex(saved.provisional?.green) && riderIndex(saved.provisional?.kom))) &&
+    vector(saved.actions, saved.sector, action =>
+      action && Number.isFinite(action.score) && typeof action.message === "string" &&
+      (action.effort === undefined || Object.hasOwn(effort, action.effort))) &&
+    (saved.stageDone
+      ? rank(saved.result?.rank) && typeof saved.result.copy === "string"
+      : saved.result === null);
+}
+
 function loadGame() {
   try {
-    const saved = JSON.parse(localStorage.getItem(saveKey));
-    if (saved && Array.isArray(saved.gc) && saved.gc.length === opponents.length + 1 &&
-        Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage < stages.length &&
-        Number.isInteger(saved.sector) && saved.sector >= 0 && saved.sector <= sectors.length &&
-        Number.isFinite(saved.energy) && Number.isFinite(saved.fatigue)) {
-      const validScores = scores => Array.isArray(scores) && scores.length === riders.length &&
-        scores.every(value => Number.isSafeInteger(value) && value >= 0);
-      const hasPoints = validScores(saved.points);
-      const hasKom = validScores(saved.kom);
-      const hasProgress = saved.stage > 0 || saved.sector > 0 || saved.stageDone === true;
-      return {
-        ...freshGame(), ...saved,
-        points: hasPoints ? saved.points : zero(),
-        kom: hasKom ? saved.kom : zero(),
-        partialJerseys: saved.partialJerseys === true || (hasProgress && (!hasPoints || !hasKom))
-      };
+    const raw = localStorage.getItem(saveKey);
+    if (raw === null) return freshGame();
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== "object" || Array.isArray(saved) ||
+        !["gc", "stage", "sector", "energy", "fatigue", "started", "stageDone", "actions", "result"]
+          .every(key => Object.hasOwn(saved, key))) {
+      throw new Error("Formato de partida inválido");
     }
-  } catch (error) {
-    console.warn("Não foi possível carregar o jogo salvo.", error);
+    const candidate = {...freshGame(), ...saved};
+    if (!isPlayableSave(candidate)) throw new Error("Progresso de partida inconsistente");
+    const validScores = scores => Array.isArray(scores) && scores.length === riders.length &&
+      scores.every(value => Number.isSafeInteger(value) && value >= 0);
+    const hasPoints = validScores(saved.points);
+    const hasKom = validScores(saved.kom);
+    const hasProgress = saved.stage > 0 || saved.sector > 0 || saved.stageDone === true;
+    return {
+      ...candidate,
+      points: hasPoints ? saved.points : zero(),
+      kom: hasKom ? saved.kom : zero(),
+      partialJerseys: saved.partialJerseys === true || (hasProgress && (!hasPoints || !hasKom))
+    };
+  } catch {
+    // Loading a damaged save must never overwrite it automatically. The
+    // start button remains available as an explicit replacement decision.
+    invalidSave = true;
+    console.warn("Não foi possível carregar o jogo salvo.");
+    return freshGame();
   }
-  return freshGame();
 }
 
 function saveGame() {
@@ -270,6 +310,7 @@ function renderClassification() {
 }
 
 function renderRace() {
+  $("#save-warning").hidden = !invalidSave;
   const stage = currentStage();
   const isFinal = state.stageDone && (state.stage === stages.length - 1 || state.out[0]);
   $("#welcome-panel").classList.toggle("hidden", state.started);
@@ -336,6 +377,7 @@ function renderResult(isFinal) {
 }
 
 function startTour() {
+  invalidSave = false;
   state.started = true;
   saveGame();
   renderRace();
