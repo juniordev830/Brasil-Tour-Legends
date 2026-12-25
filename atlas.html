@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <meta name="theme-color" content="#101815">
+  <title>Brazil Cycling Legends — Atlas 3D</title>
+  <link rel="stylesheet" href="atlas.css">
+  <script type="module" src="src/atlas.mjs"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="atlas.html"><b>BC<span>L</span></b> BRAZIL CYCLING LEGENDS</a>
+  <nav><a href="#atlas" data-msg="explore">Explorar etapas</a><a href="index.html" data-msg="career">Campeonato tático</a></nav>
+  <select id="language" aria-label="Idioma / Language"><option value="pt-BR">PT-BR</option><option value="en">EN</option><option value="es">ES</option></select>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-content">
+      <p class="eyebrow" data-msg="tour">Circuito nacional de ciclismo</p>
+      <h1>BRAZIL<br>CYCLING <em>LEGENDS</em></h1>
+      <p data-msg="lead">Do litoral potiguar às serras do Brasil.</p>
+      <a class="button" href="#atlas" data-msg="explore">Explorar etapas</a>
+    </div>
+    <span class="art-label" data-msg="concept">Arte conceitual · litoral potiguar</span>
+  </section>
+  <noscript>Ative o JavaScript para jogar.</noscript>
+  <p class="file-note" id="file-note" hidden>Para abrir o atlas 3D, sirva esta pasta via HTTP. O <a href="index.html">campeonato tático</a> também funciona ao abrir o arquivo local.</p>
+  <script>document.getElementById('file-note').hidden = location.protocol !== 'file:';</script>
+  <section id="atlas" class="atlas" aria-labelledby="catalog-title">
+    <div class="section-intro">
+      <div><p class="eyebrow" data-msg="national">Circuito brasileiro</p><h2 id="catalog-title" data-msg="calendar">Calendário de etapas</h2></div>
+      <p data-msg="coverage">27 unidades federativas · 189 etapas</p>
+    </div>
+    <div class="atlas-grid">
+      <section class="panel map-panel">
+        <div class="panel-head"><h3 data-msg="map">Mapa do Brasil</h3><span class="tag" data-msg="satellite">Satélite</span></div>
+        <svg id="national-map" viewBox="0 0 451 471.5" role="group" aria-label="Mapa interativo do Brasil">
+          <title>Brasil</title>
+          <image href="assets/brasil-satelite.webp" width="451" height="471.5" preserveAspectRatio="none"></image>
+          <g id="state-shapes"></g><g id="map-focus" pointer-events="none"></g>
+        </svg>
+        <label class="field"><span data-msg="chooseState">Estado ou Distrito Federal</span><select id="state-select"></select></label>
+        <p class="credits"><a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html">IBGE</a> · <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/">NASA Earth Observatory</a></p>
+      </section>
+      <section class="panel route-panel">
+        <div class="panel-head"><h3 id="state-name"></h3><span id="state-tag" class="tag"></span></div>
+        <div id="stage-list" class="stage-list" aria-label="Etapas"></div>
+        <div class="route-info">
+          <h4 id="route-title"></h4>
+          <p id="route-detail"></p>
+          <p id="route-provenance" class="credits" role="status"></p>
+          <div class="route-graphics" id="route-graphics" hidden>
+            <figure><figcaption id="route-map-title">Traçado de referência</figcaption><svg id="route-line" viewBox="0 0 320 104" role="img"></svg></figure>
+            <figure><figcaption data-msg="profile">Perfil de elevação</figcaption><svg id="elevation-line" viewBox="0 0 320 104" role="img"></svg><p id="elevation-summary"></p></figure>
+          </div>
+          <figure id="reference-photo" class="reference-photo" hidden><img id="reference-image" loading="lazy" decoding="async"><figcaption id="reference-credit"></figcaption></figure>
+          <div class="route-links"><a id="google-link" target="_blank" rel="noopener" href="https://www.google.com/maps">Google Maps ↗</a><a id="openstreetmap-link" href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap ↗</a><a id="source-link" href="https://www.mapa.turismo.gov.br/mapa/init.html" target="_blank" rel="noopener" data-msg="sources">Fontes geográficas ↗</a></div>
+        </div>
+      </section>
+      <section class="panel setup-panel">
+        <div class="panel-head"><h3 data-msg="setup">Garagem</h3><span class="tag">3D</span></div>
+        <div class="fields">
+          <label class="field"><span data-msg="discipline">Modalidade</span><select id="bike"></select></label>
+          <label class="field"><span data-msg="team">Equipe</span><select id="team"></select></label>
+          <label class="field"><span data-msg="rider">Ciclista</span><select id="rider"></select></label>
+          <label class="field"><span data-msg="tires">Pneus</span><select id="tires"></select></label>
+          <label class="field"><span data-msg="quality">Qualidade gráfica</span><select id="quality"></select></label>
+        </div>
+        <p id="best" class="best"></p>
+        <details class="atlas-career"><summary data-msg="career3d">Carreira 3D</summary><p id="career3d-summary"></p><ol id="career3d-list"></ol></details>
+        <button id="launch" class="button" data-msg="launch">Largar em 3D</button>
+        <p id="load-status" class="credits" role="status"></p>
+      </section>
+    </div>
+  </section>
+  <section id="ride-screen" class="ride-screen" hidden aria-labelledby="race-title">
+    <div class="race-bar"><div><p class="eyebrow" id="race-stage"></p><h2 id="race-title"></h2></div><button class="minor" id="exit" data-msg="exit">Voltar ao atlas</button></div>
+    <div id="viewport" tabindex="0" aria-label="Corrida 3D">
+      <canvas id="race-canvas" aria-label="Cenário tridimensional"></canvas>
+      <div class="hud" id="hud"></div>
+      <div class="race-actions">
+        <label class="field"><span data-msg="camera">Câmera</span><select id="camera"></select></label>
+        <button class="minor" id="pause" data-msg="pause">Pausar</button>
+      </div>
+      <div class="race-notice" id="race-notice" role="status"></div>
+      <div id="touch" class="touch-controls">
+        <div><button data-control="left" data-aria-msg="steerLeft" aria-label="Virar à esquerda">←</button><button data-control="right" data-aria-msg="steerRight" aria-label="Virar à direita">→</button></div>
+        <div><button data-control="brake" data-aria-msg="touchBrake" aria-label="Frear">↓</button><button data-control="pedal" data-aria-msg="touchPedal" aria-label="Pedalar">↑</button><button data-control="boost" data-aria-msg="touchSprint" aria-label="Sprint">⚡</button></div>
+      </div>
+    </div>
+    <div class="ride-footer"><p class="keyboard-help" data-msg="controls">W/↑ pedalar · S/↓ frear · A/D virar · Shift sprint · F água · G alimento · C câmera · Esc pausa</p><p class="touch-help" data-msg="touchHelp">Segure ↑ para pedalar. Use ← e → para virar, ↓ para frear e ⚡ para sprint.</p><div><button id="drink" class="minor" data-msg="drink">Água</button> <button id="eat" class="minor" data-msg="eat">Alimento</button></div></div>
+    <div class="panel results" id="results" hidden>
+      <h3 data-msg="results">Resultados e pódio</h3>
+      <p id="result-summary"></p><ol id="podium3d"></ol>
+      <details class="race-standings"><summary data-msg="standings">Classificação geral</summary><ol id="standings3d"></ol></details>
+      <button id="replay" class="minor" data-msg="replay">Assistir ao replay</button>
+      <button id="restart" class="button" data-msg="restart">Correr novamente</button>
+    </div>
+    <p id="race-credits" class="credits"></p>
+  </section>
+</main>
+<footer class="footer"><span>Brazil Cycling Legends</span><a href="docs/geografia.md" data-msg="dataNotes">Dados e créditos</a><span data-msg="independent">Projeto independente</span></footer>
+</body>
+</html>
