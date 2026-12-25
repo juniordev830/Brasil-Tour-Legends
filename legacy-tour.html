@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101820">
+    <meta name="description" content="Um jogo de estratégia de ciclismo por etapas inspirado no Tour de France 2026.">
+    <link rel="icon" href="data:,">
+    <title>Francis — Tour Legends</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="rules.js" defer></script>
+    <script src="scene.js" defer></script>
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Francis Tour Legends início">
+        <span class="brand-mark">F</span>
+        <span>FRANCIS <strong>TOUR LEGENDS</strong></span>
+      </a>
+      <a class="brand" href="index.html">Brazil Cycling Legends ↗</a>
+      <span class="edition">EDIÇÃO 2026 <span class="live-dot"></span></span>
+    </header>
+
+    <main class="layout">
+      <section class="game-column">
+        <div class="eyebrow"><span id="race-label">GRANDE VOLTA · 21 ETAPAS</span><span class="eyebrow-line"></span></div>
+        <section id="welcome-panel" class="welcome-panel">
+          <div class="welcome-copy">
+            <p class="kicker">A ESTRADA É SUA</p>
+            <h1>Uma volta.<br><em>21 decisões.</em></h1>
+            <p class="intro">Pedale pelos Pireneus, Alpes e Champs-Élysées. Controle sua energia, escolha quando atacar e chegue a Paris de amarelo.</p>
+            <button id="start-button" class="primary-button">Começar o Tour <span aria-hidden="true">→</span></button>
+            <p class="fine-print">Jogo independente de estratégia · percurso inspirado na edição de 2026</p>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="sun"></div>
+            <div class="mountain mountain-back"></div>
+            <div class="mountain mountain-front"></div>
+            <div class="road"></div>
+            <div class="cyclist">🚴</div>
+            <span class="art-caption">BARCELONA — PARIS</span>
+          </div>
+        </section>
+
+        <section id="race-panel" class="race-panel hidden" aria-live="polite">
+          <div class="stage-heading">
+            <div>
+              <p id="stage-kicker" class="kicker"></p>
+              <h1 id="stage-route"></h1>
+              <p id="stage-meta" class="stage-meta"></p>
+            </div>
+            <span id="stage-badge" class="stage-badge"></span>
+          </div>
+
+          <div class="scene-panel">
+            <canvas id="race-scene" role="img" aria-label="Cena 3D da corrida"></canvas>
+            <div class="scene-hud">
+              <span id="scene-label">CENÁRIO 3D · CORRIDA</span>
+              <span id="scene-view-label">VISÃO DO PELOTÃO</span>
+            </div>
+            <div class="scene-tools">
+              <button id="rear-view-button" class="scene-tool-button" type="button" aria-pressed="false">
+                <span aria-hidden="true">↶</span> Olhar para trás
+              </button>
+              <p id="nearby-riders" class="nearby-riders" role="status">Confira quem vem atrás do pelotão.</p>
+            </div>
+            <button id="route-minimap" class="route-minimap" type="button" aria-expanded="false"
+              aria-label="Ampliar o mapa esquemático da etapa">
+              <span class="minimap-heading"><span>MAPA DA ETAPA</span><span aria-hidden="true">⌕</span></span>
+              <svg id="minimap-route" viewBox="0 0 160 82" role="img" aria-label="Percurso da etapa com posição atual"></svg>
+              <span id="minimap-status" class="minimap-status"></span>
+            </button>
+            <p id="scene-error" class="scene-error hidden" role="alert"></p>
+          </div>
+
+          <div class="route-card">
+            <div class="route-topline"><span>PERFIL DA ETAPA</span><span id="route-distance"></span></div>
+            <svg id="route-profile" class="route-profile" viewBox="0 0 640 150" role="img" aria-label="Perfil esquemático da etapa"></svg>
+            <div class="route-labels"><span id="route-start"></span><span id="route-finish"></span></div>
+          </div>
+
+          <div class="race-status">
+            <div class="status-card">
+              <span class="status-label">ENERGIA</span>
+              <div class="energy-track"><span id="energy-fill"></span></div>
+              <strong id="energy-value"></strong>
+            </div>
+            <div class="status-card">
+              <span class="status-label">DESGASTE</span>
+              <div class="fatigue-track"><span id="fatigue-fill"></span></div>
+              <strong id="fatigue-value"></strong>
+            </div>
+            <div class="status-card position-card">
+              <span class="status-label">SETOR</span>
+              <strong id="sector-value"></strong>
+              <span id="sector-name" class="muted"></span>
+            </div>
+          </div>
+
+          <div id="action-area" class="action-area">
+            <div class="action-heading">
+              <div><p class="kicker">SUA TÁTICA</p><h2>Como vai pedalar?</h2></div>
+              <span id="tactic-hint" class="muted"></span>
+            </div>
+            <div class="tactic-options">
+              <button class="tactic-button" data-effort="save">
+                <span class="tactic-icon">↘</span><strong>Poupar</strong><small>Recupere energia</small>
+              </button>
+              <button class="tactic-button" data-effort="steady">
+                <span class="tactic-icon">→</span><strong>Manter ritmo</strong><small>Equilíbrio e controle</small>
+              </button>
+              <button class="tactic-button attack-button" data-effort="attack">
+                <span class="tactic-icon">↗</span><strong>Atacar</strong><small>Ganhe tempo, gaste mais</small>
+              </button>
+            </div>
+            <p id="race-message" class="race-message" role="status">Escolha sua tática para este setor.</p>
+          </div>
+
+          <section id="stage-result" class="stage-result hidden" aria-live="polite">
+            <div class="result-icon">🏁</div>
+            <div><p id="result-kicker" class="kicker"></p><h2 id="result-title"></h2><p id="result-copy"></p></div>
+            <button id="next-stage-button" class="primary-button"></button>
+          </section>
+        </section>
+      </section>
+
+      <aside class="sidebar">
+        <section class="classification">
+          <div class="sidebar-heading"><div><p class="kicker">CLASSIFICAÇÃO</p><h2>Geral</h2></div><span class="yellow-jersey">★</span></div>
+          <ol id="gc-list" class="gc-list"></ol>
+          <div class="gc-footer"><span>Sua diferença</span><strong id="gc-gap">—</strong></div>
+        </section>
+        <section class="classification">
+          <div class="sidebar-heading"><div><p class="kicker">REGULAMENTO 2026</p><h2>Camisas e equipes</h2></div></div>
+          <p id="jersey-warning" class="muted" role="status" hidden>Classificações parciais de pontos e montanha. A partida salva não contém o histórico completo.</p>
+          <ul id="jersey-list" class="gc-list" aria-live="polite"></ul>
+          <details><summary>Regras da simulação</summary><p class="muted">Bonificações de 10, 6 e 4 s nas etapas em linha; pontos de chegada e sprint; corte por coeficiente e velocidade; juventude e equipes. Subidas, pelotão e contrarrelógio por equipes são simplificados.</p><a href="https://storage-aso.lequipe.fr/ASO/cycling_tdf/tdf26-reglement.pdf" target="_blank" rel="noopener noreferrer">Regulamento oficial 2026</a></details>
+        </section>
+        <section class="stages">
+          <div class="sidebar-heading"><div><p class="kicker">O PERCURSO</p><h2>Etapas</h2></div><span id="stage-count" class="stage-count">0 / 21</span></div>
+          <div id="stage-list" class="stage-list"></div>
+        </section>
+        <p class="disclaimer">Simulação independente para entretenimento. Não afiliada à organização oficial do Tour de France.</p>
+      </aside>
+    </main>
+    <footer><span>FRANCIS TOUR LEGENDS</span><span>FEITO PARA QUEM AMA A ESTRADA</span></footer>
+  </body>
+</html>

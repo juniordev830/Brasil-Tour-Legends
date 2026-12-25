@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'br.com.juniordev830.cycling'
+    compileSdk 36
+    buildToolsVersion "35.0.0"
+    defaultConfig {
+        applicationId 'br.com.juniordev830.cycling'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/gameAssets'))
+}
+
+def webAssets = layout.buildDirectory.dir('generated/gameAssets')
+def gameRoot = rootProject.projectDir.parentFile
+tasks.register('stageGameAssets', Exec) {
+    workingDir gameRoot
+    commandLine 'node', 'tools/stage-android.mjs', webAssets.get().asFile.absolutePath
+    // Staging is inexpensive and must not retain removed or outdated game files.
+    outputs.upToDateWhen { false }
+    doFirst {
+        project.delete(webAssets.get().asFile)
+        webAssets.get().asFile.parentFile.mkdirs()
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'stageGameAssets' }
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.activity:activity:1.11.0'
+}
+
+def gameResources = layout.buildDirectory.dir('generated/gameResources')
+android.sourceSets.main.res.srcDir(gameResources)
+tasks.register('stageGameIcon', Copy) {
+    from(new File(gameRoot, 'assets/icon-512.png'))
+    into(gameResources.map { it.dir('drawable') })
+    rename { 'game_icon.png' }
+}
+tasks.named('preBuild').configure { dependsOn 'stageGameIcon' }

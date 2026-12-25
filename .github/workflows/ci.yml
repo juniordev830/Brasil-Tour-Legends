@@ -1,0 +1,32 @@
+name: Testes do jogo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.24.0'
+      - run: node --test
+      - name: Test road view controls in mobile layout
+        run: |
+          python3 -m http.server 8190 --bind 127.0.0.1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8190/legacy-tour.html >/dev/null
+          google-chrome --headless --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader \
+            --virtual-time-budget=4000 --dump-dom http://127.0.0.1:8190/tests/legacy-view.html > "$RUNNER_TEMP/legacy.html"
+          grep 'data-result="passed"' "$RUNNER_TEMP/legacy.html"

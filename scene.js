@@ -5,6 +5,7 @@
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
 
   function showError(message) {
+    document.querySelector(".scene-tools").hidden = true;
     sceneError.textContent = message;
     sceneError.classList.remove("hidden");
   }

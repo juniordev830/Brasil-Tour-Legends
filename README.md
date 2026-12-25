@@ -1,33 +1,168 @@
-# Francis Tour Legends
+# Brazil Cycling Legends
 
-Francis Tour Legends is a small, independent browser game about racing a 21-stage Grand Tour. The 2026 edition's stage start and finish towns provide the route framework; distances and terrain profiles are simplified for gameplay. The game is not affiliated with the official Tour de France organization.
+Jogo independente de ciclismo para navegador, com **189 etapas nas 27 unidades federativas do Brasil**. Escolha um percurso no atlas e corra em 3D, ou dispute o campeonato tático de MTB por etapas.
 
-## Play
+[Primeiros passos](#rodar-no-computador) · [Controles](#controles) · [Android](#jogar-no-android) · [Desenvolvimento](docs/desenvolvimento.md)
 
-Open `index.html` in a modern browser with WebGL 2 support to see the animated 3D race scene. No installation, build step, or external library is required. If WebGL 2 is unavailable, the strategy game remains playable without the 3D view. Progress is saved in the browser's local storage.
+![Arte conceitual de um pelotão no litoral potiguar](assets/capa-potiguar.webp)
 
-At each of the four sectors in a stage, choose to **save energy**, **hold a steady pace**, or **attack**. Tactical bonuses and energy recovery respond to the local terrain, and the route profile marks your current position. Intermediate sprints and climbs award points toward the green and polka-dot jerseys; stage finishes also affect the points classification. Your decisions affect stage time, energy, and fatigue. Energy carries between stages, with additional recovery after the two rest days. Finish all 21 stages to see your final general classification.
+## Modos de jogo
 
-## Stages
+| Modo | Como funciona | Arquivo de entrada |
+| --- | --- | --- |
+| **Corrida 3D** | Provas individuais de MTB, Gravel ou Estrada. Escolha equipe, ciclista e pneus e dispute a etapa com cinco adversários controlados pelo jogo. A chegada libera classificação, pódio e replay da corrida. | [Atlas 3D](atlas.html) |
+| **Campeonato tático** | Ultramaratona de MTB com categorias Solo e Dupla. Cada evento reúne sete etapas, com quatro setores por etapa. Em cada setor, escolha **Poupar**, **Ritmo** ou **Atacar** e acompanhe a classificação acumulada. A carreira nacional pontua a melhor colocação por UF em cada categoria. Se a partida salva estiver inválida, reinicie a corrida; os recordes válidos de outras partidas são preservados. | [Campeonato tático](index.html) |
 
-The route follows the 2026 edition's start and finish towns, from Barcelona to Paris. The stage distances and profiles shown in the game are simplified gameplay values and are not an official route guide.
+A corrida 3D registra o melhor tempo por etapa e modalidade e mantém um histórico de colocações. Preferências, resultados e progresso ficam no navegador e no endereço em que você joga. O replay fica disponível durante a sessão da corrida.
 
-The peloton includes names of well-known professional cyclists as fictional game characters. Their in-game roles, attributes, and results are simulated and do not represent official performance or endorsement.
+## Rodar no computador
 
-## Project status
+Para a corrida 3D, use um navegador atual com **WebGL 2**. Para servir os arquivos localmente, basta ter Python 3. O jogo já inclui a biblioteca gráfica e os dados das etapas.
 
-This repository contains the first playable browser prototype. It is built with plain HTML, CSS, and JavaScript.
+1. Baixe o projeto e entre na pasta.
 
-## Source layout
+   ```sh
+   git clone https://github.com/juniordev830/Brasil-Tour-Legends.git
+   cd Brasil-Tour-Legends
+   ```
 
-- `data/stages.js` contains the 21-stage route and terrain profiles.
-- `data/riders.js` contains the simulated rider roster and attributes.
-- `game.js` handles race decisions, scoring, saves, and classifications.
-- `scene.js` renders the procedural WebGL 2 race scene, expanding the road and landscape ahead as the rider advances. During a stage, use the rear-view control to check nearby riders; the compact interactive map tracks progress along the stage profile.
-- `tests/data.test.js` checks the route and rider data contracts.
+2. Deixe o servidor rodando em um terminal.
 
-Run the data checks with `node --test tests/data.test.js`.
+   ```sh
+   python3 -m http.server 8080 --bind 127.0.0.1
+   ```
 
-## License
+   No Windows, use `py -3 -m http.server 8080 --bind 127.0.0.1` ou `python -m http.server 8080 --bind 127.0.0.1`, conforme o comando disponível.
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+3. Abra o [Atlas 3D](http://localhost:8080/atlas.html). Selecione o estado e a etapa, ajuste a bicicleta na garagem e clique em **Largar em 3D**. Para começar no RN, abra [Dunas de Genipabu](http://localhost:8080/atlas.html?stage=rn-02).
+4. Para jogar o modo por turnos, abra o [Campeonato tático](http://localhost:8080/index.html). Ele também pode ser aberto diretamente pelo arquivo `index.html`.
+
+O [guia de desenvolvimento](docs/desenvolvimento.md#rodar-no-github-codespaces) explica como abrir o jogo pelo GitHub Codespaces.
+
+## Controles
+
+| Ação | Teclado | Toque |
+| --- | --- | --- |
+| Pedalar | Segure `W` ou `↑` | Segure **↑** |
+| Frear | `S` ou `↓` | **↓** |
+| Virar | `A` e `D` ou `←` e `→` | **←** e **→** |
+| Sprint | `Shift` | **⚡** |
+| Beber e se alimentar | `F` e `G` | **Água** e **Alimento** |
+| Trocar a câmera | `C` ou menu de câmeras | Menu **Câmera** |
+| Pausar e retomar | `Esc` ou botão de pausa | **Pausar** e **Continuar** |
+
+Na tela de toque, o botão fica claro e ganha um contorno interno enquanto o comando está ativo, sem mudar de posição.
+
+No celular deitado com pouca altura, o painel mostra velocidade, posição, distância, tempo, energia e hidratação para deixar mais pista visível.
+
+Em telas estreitas, o seletor de câmera fica ao lado dos indicadores, sem cobrir o painel de corrida. Em telas de até 420 px, a lista usa nomes curtos, como **3ª pessoa** e **Cinema**, e mantém a câmera escolhida ao redimensionar.
+
+Os pórticos de largada, apoio e chegada seguem o idioma escolhido ao iniciar a corrida.
+
+Em Genipabu, a areia compactada da pista tem bordas mais escuras que as dunas ao redor, também no modo Leve.
+
+Ao trocar de aba ou colocar o jogo em segundo plano, a corrida 3D em andamento pausa e solta os comandos pressionados. Ao voltar, toque em **Continuar** para retomar do mesmo ponto; o tempo em segundo plano não entra na corrida.
+
+O painel da prova mostra velocidade, posição, inclinação, clima, energia e hidratação. Subidas, chuva, vácuo e desgaste afetam a pilotagem ou o esforço. Há sete câmeras, incluindo primeira pessoa, terceira pessoa e drone.
+
+## Jogar no Android
+
+1. Abra o `atlas.html` de uma cópia hospedada por **HTTPS** no Chrome do celular.
+2. Use os controles na tela. O jogo começa com a qualidade **Baixo** em celulares e oferece também **Médio**, **Alto** e **Ultra**.
+3. Para instalar como app web, use a opção de instalação no menu do Chrome. Primeiro acesse com internet e carregue as etapas que pretende revisitar offline. [Guia do Chrome para Android](https://support.google.com/chrome/answer/9658361?hl=pt-BR&co=GENIE.Platform%3DAndroid).
+
+Esta versão é um app web instalável (PWA). O repositório também contém uma receita de APK debug local para testes (veja abaixo), mas não oferece versão na Google Play. O teste móvel foi emulado, não em aparelho físico.
+
+A configuração de qualidade altera resolução, distância de desenho, densidade dos cenários e sombras. A validação em perfil de Android emulado está registrada no [relatório de desempenho](docs/validacao.md).
+
+## Atlas e percursos
+
+O mapa cobre os **26 estados e o Distrito Federal**, com **sete etapas por UF**. O atlas mostra limites estaduais, imagem de satélite e perfis de elevação. As sete etapas do Rio Grande do Norte incluem traçados de referência, entre eles Atlântico e Falésias, Dunas de Genipabu e Sol do Seridó. As corridas usam pistas adaptadas e mais curtas que os corredores de referência. [Origem dos dados, método e licenças](docs/geografia.md).
+
+A interface do atlas está disponível em português, inglês e espanhol. Nomes de etapas e descrições culturais permanecem em português.
+
+## Arquitetura em um mapa
+
+Mapa de componentes no estilo GitDiagram, renderizado nativamente pelo GitHub.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryTextColor":"#17243b","lineColor":"#8a72aa","edgeLabelBackground":"#f4f0fa","tertiaryTextColor":"#17243b"},"flowchart":{"curve":"basis","nodeSpacing":18,"rankSpacing":30,"wrappingWidth":150}}}%%
+flowchart TD
+    subgraph T["CAMPEONATO TÁTICO"]
+        Home("<b>Página do campeonato</b><br/>index.html")
+        Copa("<b>Interface tática</b><br/>copa.js")
+        MTB("<b>Regras e eventos MTB</b><br/>mtb.js")
+        Home -->|"carrega"| Copa
+        Copa -->|"executa as táticas"| MTB
+    end
+    subgraph A["ATLAS E PERCURSOS"]
+        Page("<b>Página do atlas 3D</b><br/>atlas.html")
+        Atlas("<b>Interface do atlas</b><br/>src/atlas.mjs")
+        Routes("<b>Catálogo e perfis</b><br/>data/")
+        Page -->|"carrega"| Atlas
+        Atlas -->|"lê etapas e perfis"| Routes
+    end
+    subgraph E["MOTOR DA CORRIDA 3D"]
+        Physics("<b>Simulação da corrida</b><br/>src/physics.mjs")
+        Course("<b>Geometria da pista</b><br/>src/course.mjs")
+        Render("<b>Renderização WebGL 2</b><br/>src/renderer.mjs")
+        Physics -->|"usa a pista"| Course
+        Render -->|"consulta geometria"| Course
+    end
+    subgraph B["PLATAFORMA DO NAVEGADOR"]
+        Store("<b>Progresso e preferências</b><br/>localStorage")
+        Worker("<b>Cache para uso offline</b><br/>sw.js")
+    end
+    Home -->|"abre atlas"| Page
+    Atlas -->|"avança corrida"| Physics
+    Atlas -->|"desenha corrida"| Render
+    Atlas -->|"salva recordes"| Store
+    Copa -->|"salva campeonato"| Store
+    Atlas -.->|"registra se disponível"| Worker
+    classDef blue fill:#f0f4ff,stroke:#5975a2,color:#17243b
+    classDef green fill:#effbf4,stroke:#537b66,color:#17243b
+    classDef peach fill:#fff6eb,stroke:#95664c,color:#17243b
+    classDef rose fill:#fff1f7,stroke:#975d80,color:#17243b
+    class Page,Atlas,Routes blue
+    class Home,Copa,MTB green
+    class Physics,Course,Render peach
+    class Store,Worker rose
+    style A fill:#dce7fa,stroke:#5975a2,color:#17243b,rx:12px,ry:12px
+    style T fill:#dceee5,stroke:#537b66,color:#17243b,rx:12px,ry:12px
+    style E fill:#f5e6d9,stroke:#95664c,color:#17243b,rx:12px,ry:12px
+    style B fill:#f4dfeb,stroke:#975d80,color:#17243b,rx:12px,ry:12px
+```
+
+O [atlas](atlas.html) cria a pista a partir dos [dados das etapas](data/) e
+atualiza o [renderizador](src/renderer.mjs) com o estado da
+[simulação](src/physics.mjs). O [modo tático](copa.html) é independente.
+Recordes ficam no navegador; o [service worker](sw.js) guarda arquivos e
+etapas já visitadas para uso offline.
+
+**Arquivos por área:** [Atlas e percursos](src/atlas.mjs) · [Campeonato tático](copa.js) ·
+[Motor 3D](src/course.mjs) · [Plataforma offline](sw.js).
+
+## Para desenvolver
+
+O projeto usa HTML, CSS e JavaScript, com Three.js e WebGL 2 na corrida 3D. O modo tático roda em JavaScript separado. A aplicação pode ser servida por hospedagem estática.
+
+```sh
+node --test
+```
+
+- [Desenvolvimento](docs/desenvolvimento.md) · Mapa dos arquivos, testes de navegador, PWA e contribuição.
+- [Protótipo Ruby](docs/desenvolvimento.md#protótipo-ruby) · Simulador experimental, separado das corridas no navegador.
+- [Arquitetura](docs/arquitetura.md) · Motor gráfico, execução e limites da versão.
+- [Validação](docs/validacao.md) · Cenários testados e medições publicadas.
+
+O código usa a [licença MIT](LICENSE). Cartografia, elevação e fotografias têm [créditos e licenças próprios](docs/geografia.md#fontes-e-licenças).
+
+Para validar a recuperação do progresso tático em um navegador local, execute `node tests/copa-save-browser.mjs` com Playwright instalado (opcionalmente `BCL_PLAYWRIGHT` e `BCL_CHROMIUM` apontando para instalações locais). O cenário usa dados fictícios isolados e não exige WebGL.
+
+No modo tático, **Abandonar partida** permite recomeçar o mesmo evento após confirmação, sem apagar os melhores resultados do campeonato. Cancelar mantém a corrida atual. Em caso de falha ao ler ou gravar o armazenamento, o campeonato exibe um aviso; a partida continua na sessão atual, mas o progresso pode não sobreviver a fechar ou recarregar a página.
+
+## Aplicativo Android (compilação de teste)
+
+O diretório [`android/`](android) empacota os mesmos arquivos do jogo em um APK local, sem depender de hospedagem ou de conexão. O ponto de entrada é o atlas 3D; o modo tático continua disponível pelo próprio jogo. Esta implementação usa WebViewAssetLoader e uma origem HTTPS reservada para assets locais; não usa `file://`, não declara permissões de rede/localização e não abre destinos externos no aplicativo. O armazenamento de progresso Android é local e as regras do manifesto excluem backup automático e transferência entre aparelhos; a efetividade em fabricantes distintos ainda requer testes físicos. O navegador/PWA mantém a instalação e o cache próprios. Veja [compilação, segurança e validação Android](docs/android.md).
+
+**Não publicado na Play Store.** O CI verifica a assinatura debug gerada pelo build; não assina para distribuição. O build de depuração não é uma versão comercial; compatibilidade com dispositivos físicos, desempenho real, assinatura de distribuição, direitos de imagens e requisitos atuais de publicação ainda precisam ser avaliados.

@@ -1,11 +1,44 @@
-const { stages, riders: opponents } = window.FrancisTourData;
+const stages = [
+  { from: "Barcelona", to: "Barcelona", km: 19.6, type: "CRE", terrain: "tt", profile: [18, 19, 17, 18, 16, 18, 17, 19] },
+  { from: "Tarragona", to: "Barcelona", km: 178, type: "Plano", terrain: "flat", profile: [15, 17, 16, 20, 17, 18, 16, 15] },
+  { from: "Granollers", to: "Les Angles", km: 196, type: "Montanha", terrain: "mountain", profile: [15, 19, 28, 38, 53, 65, 77, 82] },
+  { from: "Carcassonne", to: "Foix", km: 170, type: "Montanha", terrain: "mountain", profile: [17, 20, 23, 31, 39, 57, 48, 65] },
+  { from: "Lannemezan", to: "Pau", km: 166, type: "Plano", terrain: "flat", profile: [17, 16, 20, 18, 16, 19, 17, 16] },
+  { from: "Pau", to: "Gavarnie-Gèdre", km: 186, type: "Montanha", terrain: "mountain", profile: [15, 19, 24, 35, 40, 62, 57, 84] },
+  { from: "Hagetmau", to: "Bordeaux", km: 175, type: "Plano", terrain: "flat", profile: [16, 19, 17, 16, 18, 17, 16, 19] },
+  { from: "Périgueux", to: "Bergerac", km: 183, type: "Plano", terrain: "flat", profile: [16, 18, 20, 18, 16, 17, 19, 16] },
+  { from: "Malemort", to: "Ussel", km: 202, type: "Ondulado", terrain: "hilly", profile: [17, 24, 33, 25, 45, 37, 57, 48] },
+  { from: "Aurillac", to: "Le Lioran", km: 167, type: "Montanha", terrain: "mountain", profile: [18, 25, 32, 45, 40, 67, 55, 80] },
+  { from: "Vichy", to: "Nevers", km: 174, type: "Plano", terrain: "flat", profile: [15, 17, 18, 16, 19, 17, 16, 15] },
+  { from: "Nevers Magny-Cours", to: "Chalon-sur-Saône", km: 201, type: "Ondulado", terrain: "hilly", profile: [16, 23, 27, 21, 33, 25, 39, 31] },
+  { from: "Dole", to: "Belfort", km: 175, type: "Ondulado", terrain: "hilly", profile: [16, 21, 27, 22, 38, 28, 43, 35] },
+  { from: "Mulhouse", to: "Le Markstein Fellering", km: 155, type: "Montanha", terrain: "mountain", profile: [16, 24, 37, 32, 52, 48, 71, 84] },
+  { from: "Champagnole", to: "Plateau de Solaison", km: 197, type: "Montanha", terrain: "mountain", profile: [14, 25, 34, 30, 50, 56, 68, 87] },
+  { from: "Évian-les-Bains", to: "Thonon-les-Bains", km: 26, type: "CRI", terrain: "tt", profile: [16, 18, 17, 18, 17, 18, 17, 18] },
+  { from: "Chambéry", to: "Voiron", km: 173, type: "Ondulado", terrain: "hilly", profile: [17, 25, 22, 38, 31, 47, 42, 30] },
+  { from: "Voiron", to: "Orcières-Merlette", km: 186, type: "Montanha", terrain: "mountain", profile: [15, 22, 35, 40, 52, 45, 63, 83] },
+  { from: "Gap", to: "Alpe d'Huez", km: 165, type: "Montanha", terrain: "mountain", profile: [17, 23, 34, 43, 40, 62, 71, 92] },
+  { from: "Le Bourg d'Oisans", to: "Alpe d'Huez", km: 109, type: "Montanha", terrain: "mountain", profile: [16, 22, 34, 49, 40, 58, 76, 94] },
+  { from: "Thoiry", to: "Paris Champs-Élysées", km: 130, type: "Plano", terrain: "flat", profile: [17, 18, 16, 19, 18, 16, 19, 17] }
+];
+
 const sectors = ["Saída", "Meio da etapa", "Trecho decisivo", "Final"];
+const opponents = [
+  { name: "Léo Martin", mountain: 1.3, flat: 0.9 },
+  { name: "Enzo Costa", mountain: 0.8, flat: 1.4 },
+  { name: "Mateo Silva", mountain: 1.1, flat: 1.1 },
+  { name: "Hugo Laurent", mountain: 1.5, flat: 0.7 },
+  { name: "Nico Rossi", mountain: 0.7, flat: 1.2 }
+];
 const effort = {
   save: { score: 13, cost: -4, label: "Você guardou energia para a próxima subida." },
   steady: { score: 19, cost: 5, label: "Ritmo constante: sem perder contato com o pelotão." },
   attack: { score: 27, cost: 13, label: "Ataque lançado! O pelotão precisa responder." }
 };
-const saveKey = "francis-tour-legends-2026";
+const saveKey = "francis-tour-legends-2026-rules-v2";
+const riders = [{name:"Você", birth:2003}, ...opponents.map((r,i)=>({...r,birth:[2000,2003,2002,1998,1999][i]}))];
+const teams = [{name:"Francis",ids:[0,2,4]},{name:"Peloton",ids:[1,3,5]}];
+const zero = () => riders.map(()=>0);
 const $ = (selector) => document.querySelector(selector);
 let state = loadGame();
 
@@ -17,9 +50,10 @@ function freshGame() {
     energy: 100,
     fatigue: 0,
     gc: [0, ...opponents.map(() => 0)],
-    sprintPoints: Array(opponents.length + 1).fill(0),
-    mountainPoints: Array(opponents.length + 1).fill(0),
     stageWins: 0,
+    partialJerseys: false,
+    points: zero(), kom: zero(), wins: zero(), sprintWins: zero(), places: zero(), lastPlace: zero(), ttFraction: zero(),
+    climbWins: riders.map(()=>[0,0,0,0,0]), out: riders.map(()=>false), teamTotals: [0,0], provisional: null,
     stageDone: false,
     actions: [],
     result: null
@@ -29,19 +63,20 @@ function freshGame() {
 function loadGame() {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey));
-    const validScores = (scores) => Array.isArray(scores) &&
-      scores.length === opponents.length + 1 && scores.every(Number.isFinite);
     if (saved && Array.isArray(saved.gc) && saved.gc.length === opponents.length + 1 &&
-        saved.gc.every(Number.isFinite) &&
         Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage < stages.length &&
         Number.isInteger(saved.sector) && saved.sector >= 0 && saved.sector <= sectors.length &&
         Number.isFinite(saved.energy) && Number.isFinite(saved.fatigue)) {
-      const initial = freshGame();
+      const validScores = scores => Array.isArray(scores) && scores.length === riders.length &&
+        scores.every(value => Number.isSafeInteger(value) && value >= 0);
+      const hasPoints = validScores(saved.points);
+      const hasKom = validScores(saved.kom);
+      const hasProgress = saved.stage > 0 || saved.sector > 0 || saved.stageDone === true;
       return {
-        ...initial,
-        ...saved,
-        sprintPoints: validScores(saved.sprintPoints) ? saved.sprintPoints : initial.sprintPoints,
-        mountainPoints: validScores(saved.mountainPoints) ? saved.mountainPoints : initial.mountainPoints
+        ...freshGame(), ...saved,
+        points: hasPoints ? saved.points : zero(),
+        kom: hasKom ? saved.kom : zero(),
+        partialJerseys: saved.partialJerseys === true || (hasProgress && (!hasPoints || !hasKom))
       };
     }
   } catch (error) {
@@ -78,42 +113,6 @@ function seeded(stage, rider) {
 
 function currentStage() {
   return stages[state.stage];
-}
-
-function renderPointsLeader(scores, leaderSelector, pointsSelector) {
-  const leader = getPointsLeader(scores);
-  $(leaderSelector).textContent = leader.name;
-  $(pointsSelector).textContent = `${leader.points} pts`;
-}
-
-function getPointsLeader(scores) {
-  const leaderIndex = scores.indexOf(Math.max(...scores));
-  const points = scores[leaderIndex];
-  const name = leaderIndex === 0 ? "Você" : opponents[leaderIndex - 1].name;
-  return { name: points > 0 ? name : "Disputa aberta", points };
-}
-
-function awardClassificationEvent(context, effortKey, sector) {
-  if (!context.classificationEvent) return { sprint: 0, mountain: 0 };
-  const isSprint = context.classificationEvent === "sprint";
-  const points = isSprint ? state.sprintPoints : state.mountainPoints;
-  const before = points[0];
-  const effortScore = effort[effortKey].score + (context.bonuses[effortKey] || 0) + state.energy * 0.03;
-  const scores = [
-    effortScore,
-    ...opponents.map((rider, index) => {
-      const skill = isSprint ? rider.flat : rider.mountain;
-      return skill * 20 + seeded(state.stage, 100 + sector * 10 + index) * 12;
-    })
-  ];
-  const order = scores.map((score, index) => ({ score, index }))
-    .sort((a, b) => b.score - a.score || a.index - b.index);
-  order.forEach((rider, rank) => {
-    points[rider.index] += context.pointTable[rank] || 0;
-  });
-  return isSprint
-    ? { sprint: points[0] - before, mountain: 0 }
-    : { sprint: 0, mountain: points[0] - before };
 }
 
 function renderProfile(stage, progress = state.sector) {
@@ -167,7 +166,7 @@ function getSectorContext(stage, sector) {
   if (stage.terrain === "tt") {
     return {
       label: "Contrarrelógio",
-      hint: "No CRI, atacar ou manter ritmo rende bônus.",
+      hint: "No contrarrelógio, atacar ou manter ritmo rende bônus.",
       bonuses: { steady: 3, attack: 4 }
     };
   }
@@ -176,8 +175,6 @@ function getSectorContext(stage, sector) {
       label: "Sprint intermediário",
       hint: "Dispute os pontos verdes: atacar rende o maior bônus.",
       bonuses: { steady: 4, attack: 8 },
-      classificationEvent: "sprint",
-      pointTable: [20, 15, 12, 10, 8, 6]
     };
   }
   if (sector === sectors.length - 1 && stage.terrain === "flat") {
@@ -196,8 +193,6 @@ function getSectorContext(stage, sector) {
       label: "Subida",
       hint: "A subida favorece ataques; poupar também recupera energia.",
       bonuses: { steady: 2, attack: 7 },
-      classificationEvent: "mountain",
-      pointTable: [5, 3, 2, 1, 0, 0]
     };
   }
   if (rise >= 6) {
@@ -205,8 +200,6 @@ function getSectorContext(stage, sector) {
       label: "Rampa",
       hint: "Na rampa, ataque para ganhar tempo ou mantenha o ritmo.",
       bonuses: { steady: 2, attack: 5 },
-      classificationEvent: "mountain",
-      pointTable: [3, 2, 1, 0, 0, 0]
     };
   }
   if (rise <= -12) {
@@ -242,29 +235,43 @@ function renderStages() {
 }
 
 function getStandings() {
-  return [
-    { name: "Você", role: "Seu ciclista", time: state.gc[0], player: true },
-    ...opponents.map((rider, index) => ({ name: rider.name, role: rider.role, time: state.gc[index + 1], player: false }))
-  ].sort((a, b) => a.time - b.time);
+  return riders.map((r,i)=>({name:r.name,time:state.gc[i],player:i===0,i}))
+    .filter(r=>!state.out[r.i]).sort((a,b)=>a.time-b.time || state.ttFraction[a.i]-state.ttFraction[b.i] || state.places[a.i]-state.places[b.i] || state.lastPlace[a.i]-state.lastPlace[b.i] || a.i-b.i);
 }
 
 function renderClassification() {
   const standings = getStandings();
-  const leader = standings[0].time;
+  const leader = standings[0]?.time ?? 0;
   $("#gc-list").innerHTML = standings.map((rider, index) => {
     const gap = rider.time - leader;
     const timeLabel = index === 0 ? formatTime(rider.time) : `+${formatTime(gap)}`;
-    return `<li class="gc-row ${rider.player ? "player" : ""}"><span class="gc-rank">${String(index + 1).padStart(2, "0")}</span><span class="gc-profile"><span class="gc-name">${rider.name}</span><small class="gc-role">${rider.role}</small></span><span class="gc-time">${timeLabel}</span></li>`;
+    return `<li class="gc-row ${rider.player ? "player" : ""}"><span class="gc-rank">${String(index + 1).padStart(2, "0")}</span><span class="gc-name">${rider.name}</span><span class="gc-time">${timeLabel}</span></li>`;
   }).join("");
   const playerGap = state.gc[0] - leader;
-  $("#gc-gap").textContent = playerGap === 0 ? "Líder" : `+${formatTime(playerGap)}`;
-  renderPointsLeader(state.sprintPoints, "#sprint-leader", "#sprint-points");
-  renderPointsLeader(state.mountainPoints, "#mountain-leader", "#mountain-points");
+  $("#gc-gap").textContent = state.out[0] ? "Fora do tempo limite" : playerGap === 0 ? "Líder" : `+${formatTime(playerGap)}`;
+  const ids = standings.map(r=>r.i);
+  const gcOrder = (a,b)=>ids.indexOf(a)-ids.indexOf(b);
+  const green = [...ids].sort((a,b)=>state.points[b]-state.points[a] || state.wins[b]-state.wins[a] || state.sprintWins[b]-state.sprintWins[a] || gcOrder(a,b));
+  const polka = [...ids].sort((a,b)=>state.kom[b]-state.kom[a] || state.climbWins[b].reduce((d,v,k)=>d||v-state.climbWins[a][k],0) || gcOrder(a,b));
+  const white = ids.filter(i=>TourRules.young(riders[i].birth));
+  const name = i=>riders[i]?.name || "—";
+  const provisional = (state.stage===0 && state.stageDone) || (state.stage===1 && !state.stageDone) ? state.provisional : null;
+  const team = teams.map((t,i)=>({name:t.name,time:state.teamTotals[i]})).filter(t=>t.time!==null).sort((a,b)=>a.time-b.time)[0];
+  const rows = [
+    ["🟨 Amarela",name(ids[0])],
+    ["🟩 Verde",provisional ? name(provisional.green)+" · provisória" : name(green[0])+" · "+(state.points[green[0]]||0)+" pts"],
+    ["⚪🔴 Bolinhas",provisional ? name(provisional.kom)+" · provisória" : name(polka[0])+" · "+(state.kom[polka[0]]||0)+" pts"],
+    ["⬜ Branca",name(white[0])],
+    ["Equipes",team ? team.name+" · "+formatTime(team.time) : "—"]
+  ];
+  $("#jersey-warning").hidden = !state.partialJerseys;
+  $("#jersey-list").textContent = "";
+  rows.forEach(([label,value])=>{const li=document.createElement("li");li.className="gc-row";li.style.gridTemplateColumns="1fr 1fr";li.textContent=label+" — "+value;$("#jersey-list").append(li);});
 }
 
 function renderRace() {
   const stage = currentStage();
-  const isFinal = state.stage === stages.length - 1 && state.stageDone;
+  const isFinal = state.stageDone && (state.stage === stages.length - 1 || state.out[0]);
   $("#welcome-panel").classList.toggle("hidden", state.started);
   $("#race-panel").classList.toggle("hidden", !state.started);
   $("#race-label").textContent = state.started ? "TOUR DE FRANCE · 2026" : "GRANDE VOLTA · 21 ETAPAS";
@@ -276,34 +283,24 @@ function renderRace() {
 
   $("#stage-kicker").textContent = `ETAPA ${String(state.stage + 1).padStart(2, "0")} / 21`;
   $("#stage-route").textContent = `${stage.from} → ${stage.to}`;
-  $("#stage-meta").textContent = `${stage.km} km de jogo · ${stage.type === "CRI" ? "contrarrelógio individual" : stage.type.toLowerCase()}`;
+  $("#stage-meta").textContent = `${stage.km} km de jogo · ${stage.type === "CRE" ? "contrarrelógio por equipes (simulado)" : stage.type === "CRI" ? "contrarrelógio individual" : stage.type.toLowerCase()}`;
   $("#stage-badge").textContent = stage.type;
   $("#route-distance").textContent = `${stage.km} KM`;
   $("#route-start").textContent = stage.from;
   $("#route-finish").textContent = stage.to;
-  if (window.raceScene) {
-    const lastAction = state.actions[state.actions.length - 1];
-    window.raceScene.update({
-      terrain: stage.terrain,
-      stage: state.stage,
-      sector: state.stageDone ? sectors.length : state.sector,
-      effort: lastAction ? lastAction.effort : "steady",
-      riders: opponents
-    });
-  }
-  renderProfile(stage, state.stageDone ? sectors.length : state.sector);
-  renderMinimap(stage, state.stageDone ? sectors.length : state.sector);
+  const progress = state.stageDone ? sectors.length : state.sector;
+  globalThis.raceScene?.update({terrain: stage.terrain, stage: state.stage, sector: progress,
+    effort: state.actions.at(-1)?.effort ?? "steady", riders: opponents});
+  renderProfile(stage, progress);
+  renderMinimap(stage, progress);
+  $("#tactic-hint").textContent = state.stageDone ? "" : getSectorContext(stage, state.sector).hint;
 
   $("#energy-fill").style.width = `${state.energy}%`;
   $("#energy-value").textContent = `${Math.round(state.energy)}%`;
   $("#fatigue-fill").style.width = `${state.fatigue}%`;
   $("#fatigue-value").textContent = `${Math.round(state.fatigue)}%`;
   $("#sector-value").textContent = state.stageDone ? "🏁" : `${state.sector + 1} / ${sectors.length}`;
-  const context = state.stageDone ? null : getSectorContext(stage, state.sector);
-  $("#sector-name").textContent = state.stageDone
-    ? "Etapa concluída"
-    : `${sectors[state.sector]} · ${context.label}`;
-  $("#tactic-hint").textContent = context ? context.hint : "Etapa finalizada.";
+  $("#sector-name").textContent = state.stageDone ? "Etapa concluída" : sectors[state.sector];
   $(".action-area").classList.toggle("hidden", state.stageDone);
   $("#stage-result").classList.toggle("hidden", !state.stageDone);
   document.querySelectorAll(".tactic-button").forEach((button) => {
@@ -321,18 +318,19 @@ function renderRace() {
 
 function renderResult(isFinal) {
   const playerRank = getStandings().findIndex((rider) => rider.player) + 1;
+  if (state.out[0]) {
+    $("#result-kicker").textContent = "FORA DO TEMPO LIMITE";
+    $("#result-title").textContent = "Eliminado da competição";
+    $("#result-copy").textContent = state.result.copy;
+    $("#next-stage-button").textContent = "Recomeçar o Tour";
+    return;
+  }
   const stageRank = state.result.rank;
-  const pointsSummary = isFinal
-    ? `Verde: ${getPointsLeader(state.sprintPoints).name} (${getPointsLeader(state.sprintPoints).points} pts) · Montanha: ${getPointsLeader(state.mountainPoints).name} (${getPointsLeader(state.mountainPoints).points} pts)`
-    : [
-      state.result.sprintPoints ? `Verde +${state.result.sprintPoints} pts` : "",
-      state.result.mountainPoints ? `Montanha +${state.result.mountainPoints} pts` : ""
-    ].filter(Boolean).join(" · ");
   $("#result-kicker").textContent = isFinal ? "CHEGADA EM PARIS" : `ETAPA ${state.stage + 1} CONCLUÍDA`;
   $("#result-title").textContent = isFinal ? (playerRank === 1 ? "Você é o campeão!" : `Você terminou em ${playerRank}º na geral`) : `${stageRank}º na etapa`;
   $("#result-copy").textContent = isFinal
-    ? `Tempo total: ${formatTime(state.gc[0])}. ${state.stageWins} vitória(s) de etapa.${pointsSummary ? ` ${pointsSummary}.` : ""}`
-    : `${state.result.copy} Energia para a próxima etapa: ${Math.round(state.energy)}%.${pointsSummary ? ` ${pointsSummary}.` : ""}`;
+    ? `Tempo total: ${formatTime(state.gc[0])}. ${state.stageWins} vitória(s) de etapa.`
+    : `${state.result.copy} Energia para a próxima etapa: ${Math.round(state.energy)}%.`;
   const button = $("#next-stage-button");
   button.textContent = isFinal ? "Recomeçar o Tour" : "Próxima etapa →";
 }
@@ -355,21 +353,15 @@ function ride(effortKey) {
   const energyPenalty = state.energy < 25 ? (25 - state.energy) * 0.22 : 0;
   const score = choice.score + terrainBonus - fatiguePenalty - energyPenalty + (seeded(state.stage, state.sector) * 2);
   state.energy = clamp(state.energy - energyCost, 0, 100);
-  state.fatigue = clamp(state.fatigue + Math.max(0, energyCost) * 0.8 - (energyCost < 0 ? 2 : 0), 0, 100);
-  const eventPoints = awardClassificationEvent(context, effortKey, state.sector);
+  state.fatigue = clamp(state.fatigue + Math.max(0, choice.cost) * 0.8 - (choice.cost < 0 ? 2 : 0), 0, 100);
   const message = effortKey === "save"
-    ? `${choice.label} Energia +${Math.abs(energyCost)}% em ${context.label.toLowerCase()}.`
-    : `${choice.label}${terrainBonus ? ` Bônus de ${context.label.toLowerCase()}: +${terrainBonus}.` : ""}`;
-  const eventMessage = eventPoints.sprint
-    ? ` Sprint intermediário: +${eventPoints.sprint} pts verdes.`
-    : eventPoints.mountain
-      ? ` Subida: +${eventPoints.mountain} pts da montanha.`
-      : "";
-  state.actions.push({ score, message: `${message}${eventMessage}`, effort: effortKey, ...eventPoints });
+    ? `${choice.label} Energia +${Math.abs(energyCost)}%.`
+    : `${choice.label}${terrainBonus ? ` Vantagem tática no perfil: +${terrainBonus}.` : ""}`;
+  state.actions.push({ score, message, effort: effortKey });
   state.sector += 1;
 
   if (state.sector >= sectors.length) finishStage();
-  else $("#race-message").textContent = `${message}${eventMessage}`;
+  else $("#race-message").textContent = message;
   saveGame();
   renderRace();
 }
@@ -382,35 +374,46 @@ function finishStage() {
     const effortBase = stage.terrain === "tt" ? 72 : 68;
     return effortBase + terrainSkill * 5 + seeded(state.stage, index + 10) * 13 - state.fatigue * 0.025;
   })];
-  const bestScore = Math.max(...scores);
-  const times = scores.map((score) => Math.round(stage.km * (stage.terrain === "tt" ? 112 : 108) + (bestScore - score) * 9));
-  const finishOrder = times.map((time, index) => ({ time, index }))
-    .sort((a, b) => a.time - b.time || a.index - b.index);
-  const stageRank = finishOrder.findIndex((rider) => rider.index === 0) + 1;
-  const playerTime = times[0];
-  const finishPoints = stage.terrain === "flat" ? [50, 30, 20, 15, 10, 8] : [25, 18, 14, 10, 8, 6];
-  finishOrder.forEach((rider, rank) => {
-    state.sprintPoints[rider.index] += finishPoints[rank] || 0;
+  const active = scores.map((_,i)=>i).filter(i=>!state.out[i]);
+  const bestScore = Math.max(...active.map(i=>scores[i]));
+  const rawTimes = scores.map(score=>stage.km*(stage.terrain==="tt"?112:108)+(bestScore-score)*9);
+  const times = rawTimes.map(t=>Math.round(t));
+  const order = TourRules.rank(rawTimes,state.out);
+  const winner = times[order[0]];
+  const limit = TourRules.timeLimit(state.stage,stage.km,winner);
+  const stageRank = order.indexOf(0)+1;
+  // Checkpoints are abstractions of the four playable sectors, not real GPS positions.
+  const checkpoint = sector => TourRules.rank([ -state.actions[sector].score, ...opponents.map((r,i)=>-(scores[i+1]/4 + (seeded(state.stage+sector,i+30)-0.5)*8)) ],state.out);
+  const sprintOrder = checkpoint(1);
+  const climbOrder = checkpoint(2);
+  if (state.stage===0) state.provisional={green:sprintOrder[0],kom:checkpoint(3)[0]};
+  if (TourRules.road(state.stage)) {
+    sprintOrder.forEach((i,p)=>{state.points[i]+=TourRules.sprint(p);if(p===0)state.sprintWins[i]++;});
+    // One representative categorized climb per hilly/mountain stage in this prototype.
+    const category = stage.terrain==="mountain" ? (TourRules.coefficients[state.stage]===5?"HC":"1") : stage.terrain==="hilly"?"3":null;
+    if(category) climbOrder.forEach((i,p)=>{state.kom[i]+=TourRules.climb(category,p);if(p===0)state.climbWins[i][["HC","1","2","3","4"].indexOf(category)]++;});
+  }
+  order.forEach((i,p)=>{
+    state.gc[i]+=times[i]-TourRules.bonus(state.stage,p);
+    state.points[i]+=TourRules.finishPoints(state.stage,p);
+    state.places[i]+=p+1; state.lastPlace[i]=p+1;
+    if(state.stage===15)state.ttFraction[i]=rawTimes[i]-times[i];
+    if(p===0)state.wins[i]++;
+    if(times[i]>limit)state.out[i]=true;
   });
-  state.gc = state.gc.map((time, index) => time + times[index]);
-  state.stageWins += stageRank === 1 ? 1 : 0;
-  const gap = Math.max(0, ...times) - playerTime;
-  const copy = stageRank === 1
-    ? "Vitória! Você ganhou tempo e a torcida vibra."
-    : `Você chegou ${formatTime(Math.max(0, playerTime - Math.min(...times)))} atrás do vencedor.`;
-  state.stageDone = true;
-  state.result = {
-    rank: stageRank,
-    copy,
-    time: playerTime,
-    gap,
-    sprintPoints: state.actions.reduce((total, action) => total + (action.sprint || 0), 0) + (finishPoints[stageRank - 1] || 0),
-    mountainPoints: state.actions.reduce((total, action) => total + (action.mountain || 0), 0)
-  };
+  teams.forEach((t,i)=>{const time=TourRules.teamTime(times,t.ids,state.out);state.teamTotals[i]=time===null||state.teamTotals[i]===null?null:state.teamTotals[i]+time;});
+  const playerTime = times[0];
+  state.stageWins += stageRank===1?1:0;
+  const bonus = TourRules.bonus(state.stage,stageRank-1);
+  const copy = (state.out[0] ? "Fora do tempo limite." : stageRank===1?"Vitória de etapa!":`Diferença para o vencedor: ${formatTime(playerTime-winner)}.`)
+    + ` Tempo: ${formatTime(playerTime)} · Limite: ${formatTime(limit)} · Bonificação: ${bonus}s · Verde: ${state.points[0]} pts · Montanha: ${state.kom[0]} pts.`;
+  state.stageDone=true;
+  state.result={rank:stageRank,copy,time:playerTime,gap:playerTime-winner,limit,bonus};
 }
 
 function nextStage() {
-  if (state.stage === stages.length - 1) {
+  if (!state.stageDone) return;
+  if (state.stage === stages.length - 1 || state.out[0]) {
     state = freshGame();
   } else {
     const finishedStage = state.stage;
@@ -445,22 +448,14 @@ function showStage(index) {
   $("#route-distance").textContent = `${stage.km} KM`;
   $("#route-start").textContent = stage.from;
   $("#route-finish").textContent = stage.to;
-  if (window.raceScene) {
-    window.raceScene.update({
-      terrain: stage.terrain,
-      stage: index,
-      sector: sectors.length,
-      effort: "steady",
-      riders: opponents
-    });
-  }
+  globalThis.raceScene?.update({terrain: stage.terrain, stage: index, sector: sectors.length,
+    effort: "steady", riders: opponents});
   renderProfile(stage, sectors.length);
   renderMinimap(stage, sectors.length, index);
   $("#action-area").classList.add("hidden");
   $("#stage-result").classList.add("hidden");
   $("#sector-value").textContent = "✓";
   $("#sector-name").textContent = "Etapa concluída";
-  $("#tactic-hint").textContent = "Etapa finalizada.";
   $("#energy-fill").style.width = `${state.energy}%`;
   $("#energy-value").textContent = `${Math.round(state.energy)}%`;
   $("#fatigue-fill").style.width = `${state.fatigue}%`;

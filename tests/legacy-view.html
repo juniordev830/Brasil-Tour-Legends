@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8">
+<title>Legacy road view smoke test</title>
+<iframe title="Cycling" width="390" height="844"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+frame.onload = () => {
+  const get = selector => frame.contentDocument.querySelector(selector);
+  const ensure = (ok, message) => { if (!ok) throw new Error(message); };
+  get('#start-button').click();
+  ensure(frame.contentWindow.raceScene, 'WebGL 2 scene unavailable');
+  const map = get('#route-minimap');
+  map.click();
+  ensure(map.getAttribute('aria-expanded') === 'true', 'map did not expand');
+  map.click();
+  get('#rear-view-button').click();
+  ensure(get('#rear-view-button').getAttribute('aria-pressed') === 'true', 'rear view failed');
+  ensure(get('#nearby-riders').textContent.includes('Mateo'), 'nearby riders missing');
+  get('[data-effort="steady"]').click();
+  ensure(get('#minimap-status').textContent.includes('2/4'), 'no sector progress');
+  ensure(get('#scene-error').classList.contains('hidden'), 'scene error');
+  document.body.dataset.result = 'passed';
+};
+frame.src = '../legacy-tour.html';
+</script>
