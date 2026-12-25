@@ -127,7 +127,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v36'))
+        void worker.then(registration => registration && caches.open('bcl-v37'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -582,14 +582,17 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => {
   if (Object.hasOwn(keyMap, e.code)) setControl(keyMap[e.code], e.code, false);
 });
-window.addEventListener('blur', clearControls);
+function pauseForInterruption() {
+  clearControls();
+  if (race && !race.paused && race.playerFinish === null) setPaused(true);
+}
+window.addEventListener('blur', pauseForInterruption);
 document.addEventListener('visibilitychange', () => {
   if (!race || !viewer) return;
   cancelAnimationFrame(loop);
   last = 0; // Do not advance the clock or replay for elapsed time in the background.
   if (document.hidden) {
-    clearControls();
-    if (!race.paused && race.playerFinish === null) setPaused(true);
+    pauseForInterruption();
   } else {
     loop = requestAnimationFrame(animate);
   }

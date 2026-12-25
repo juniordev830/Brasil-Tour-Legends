@@ -384,6 +384,17 @@ try {
   assert.equal(await smallPhone.locator('#pause').innerText(), 'Pausar');
   assert.equal(await smallPhone.evaluate(() => document.activeElement.id), 'viewport');
   await touch(smallPhone, '[data-control="pedal"]');
+  // A native overlay or another window can steal focus without hiding the page.
+  await smallPhone.evaluate(() => window.dispatchEvent(new Event('blur')));
+  assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
+  const unfocusedClock = await smallPhone.locator('#hud-time').innerText();
+  await smallPhone.waitForTimeout(350);
+  assert.equal(await smallPhone.locator('#hud-time').innerText(), unfocusedClock);
+  await smallPhone.evaluate(() => window.dispatchEvent(new Event('focus')));
+  assert.equal(await smallPhone.locator('#pause').innerText(), 'Continuar');
+  assert.equal(await smallPhone.locator('#touch button:disabled').count(), 5);
+  await smallPhone.locator('#pause').tap();
+  assert.equal(await smallPhone.locator('#pause').innerText(), 'Pausar');
   // Simulate an Android app switch while Chromium keeps firing animation frames.
   await smallPhone.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
