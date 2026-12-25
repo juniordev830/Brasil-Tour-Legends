@@ -14,6 +14,7 @@ test('APK recebe todos os dados e módulos offline sem incluir arquivos de desen
     assert.equal(paths.filter(path => /^data\/national\//.test(path)).length, 26);
     assert.equal(paths.filter(path => /^data\/rn\/rn-/.test(path)).length, 7);
     assert.ok(paths.includes('atlas.html'));
+    assert.ok(paths.includes('src/atlas-progress.mjs'));
     assert.ok(paths.includes('index.html'));
     assert.ok(paths.includes('vendor/Three-LICENSE.txt'));
     assert.ok(!paths.some(path => /(^|\/)(?:\.git|android|tools|tests)(?:\/|$)|\.test\.|^sw\.js$/.test(path)));

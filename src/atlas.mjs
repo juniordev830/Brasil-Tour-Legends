@@ -4,6 +4,7 @@ import { bikes, canSupply, createRace, ranking, riders, rivals, supply, teams, t
 import { photos } from '../data/photos.mjs';
 import { colors } from '../data/colors.mjs';
 import { languages, translate } from './strings.mjs';
+import { cleanAtlasProgress } from './atlas-progress.mjs';
 
 const $ = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -55,8 +56,7 @@ const packaged = location.origin === 'https://appassets.androidplatform.net';
 const worker = !packaged && 'serviceWorker' in navigator && isSecureContext ?
   navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).then(() => navigator.serviceWorker.ready).catch(() => null) :
   Promise.resolve(null);
-const records = read(recordsKey);
-const career = read(statsKey);
+const {records, career} = cleanAtlasProgress(read(recordsKey), read(statsKey), stages, Object.keys(bikes));
 if (!settings.quality) settings.quality = isMobile ? 'low' : 'medium';
 const params = new URLSearchParams(location.search);
 let language = languages.includes(settings.language) ? settings.language : 'pt-BR';
@@ -127,7 +127,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v35'))
+        void worker.then(registration => registration && caches.open('bcl-v36'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();

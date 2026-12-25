@@ -63,7 +63,7 @@ test('a instalação usa o cache do atlas e inclui manifesto e ícones offline',
   const initialStageCache = read('src/atlas.mjs').toString().match(/caches\.open\('(bcl-v\d+)'\)/)?.[1];
   assert.ok(initialStageCache, 'O atlas deve ter uma chave explícita para a primeira etapa offline');
   assert.ok(cacheNames.has(initialStageCache), 'O atlas deve armazenar a primeira etapa no mesmo cache instalado pelo worker');
-  for (const required of [relative(start), manifestPath, ...manifest.icons.map(icon => relative(new URL(icon.src, manifestUrl)))]) {
+  for (const required of [relative(start), manifestPath, 'src/atlas-progress.mjs', ...manifest.icons.map(icon => relative(new URL(icon.src, manifestUrl)))]) {
     assert.ok(entries.has(required), required);
   }
   for (const entry of entries) {

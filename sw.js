@@ -1,6 +1,6 @@
 'use strict';
 
-const version = 'bcl-v35';
+const version = 'bcl-v36';
 const geographyPath = /^data\/(rn\/rn-0[1-7]|national\/[a-z]{2})\.json$/;
 const root = new URL(self.registration.scope);
 const shell = [
@@ -9,7 +9,7 @@ const shell = [
   'assets/ref-rn-01.webp', 'assets/ref-rn-02.webp', 'assets/ref-rn-03.webp',
   'assets/ref-rn-04.webp', 'assets/ref-rn-06.webp', 'assets/ref-rn-07.webp',
   'assets/brasil-satelite.webp', 'assets/capa-potiguar.webp', 'data/atlas-data.mjs', 'data/photos.mjs',
-  'data/colors.mjs', 'data/rn/rn-01.json', 'src/atlas.mjs', 'src/course.mjs', 'src/physics.mjs', 'src/strings.mjs',
+  'data/colors.mjs', 'data/rn/rn-01.json', 'src/atlas.mjs', 'src/atlas-progress.mjs', 'src/course.mjs', 'src/physics.mjs', 'src/strings.mjs',
   'src/renderer.mjs', 'src/models.mjs', 'src/scenery.mjs', 'src/rn-landscape.mjs', 'src/rider-pose.mjs', 'src/math.mjs', 'vendor/three.module.min.js', 'vendor/three.core.min.js'
 ];
 self.addEventListener('install', event => {
