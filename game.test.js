@@ -2,11 +2,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 function integration(rules,game){
  const nodes=new Map(),storage=new Map();
- const document={querySelector(s){if(!nodes.has(s))nodes.set(s,{textContent:"",innerHTML:"",style:{},classList:{add(){},toggle(){}},addEventListener(){},append(){}});return nodes.get(s)},querySelectorAll(){return []},createElement(){return {style:{}}}};
+ const document={querySelector(s){if(!nodes.has(s))nodes.set(s,{textContent:"",innerHTML:"",style:{},setAttribute(k,v){this[k]=v},classList:{add(){},toggle(){}},addEventListener(){},append(){}});return nodes.get(s)},querySelectorAll(){return []},createElement(){return {style:{}}}};
  const localStorage={getItem(k){return storage.get(k)||null},setItem(k,v){storage.set(k,v)}};
  const run=(body)=>new Function("document","localStorage",rules+"\n"+game+"\n"+body)(document,localStorage);
  const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+ const slope=run('return getSectorContext({terrain:"mountain",profile:[80,63,40]},0);');
+ check(slope.saveRecovery===3, "Downhill recovery");
+ const uphill=run('return getSectorContext({terrain:"mountain",profile:[20,36,55]},0);');
+ check(uphill.bonuses.attack>uphill.bonuses.steady, "Climbing favors attack");
  const first=run(`startTour(); for(let i=0;i<4;i++)ride("steady"); return {stage:state.stage,bonus:state.result.bonus,provisional:state.provisional,points:state.points};`);
+ check(nodes.get("#minimap-status").textContent.includes("4/4"), "Final sector on minimap");
  check(first.stage===0&&first.bonus===0&&first.provisional&&first.points.every(p=>p===0),"Opening TTT");
  const full=run(`nextStage(); for(let s=1;s<21;s++){for(let i=0;i<4;i++)ride(i===3?"attack":"steady");if(state.out[0]||s===20)break;nextStage();} return {stage:state.stage+1,done:state.stageDone,out:state.out[0],points:state.points[0],kom:state.kom[0]};`);
  check(full.stage===21&&full.done&&!full.out&&full.points>0&&full.kom>0,"Complete race after saved stage");

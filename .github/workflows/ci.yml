@@ -21,3 +21,12 @@ jobs:
         with:
           node-version: '24.24.0'
       - run: node --test
+      - name: Test road view controls in mobile layout
+        run: |
+          python3 -m http.server 8190 --bind 127.0.0.1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8190/legacy-tour.html >/dev/null
+          google-chrome --headless --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader \
+            --virtual-time-budget=4000 --dump-dom http://127.0.0.1:8190/tests/legacy-view.html > "$RUNNER_TEMP/legacy.html"
+          grep 'data-result="passed"' "$RUNNER_TEMP/legacy.html"

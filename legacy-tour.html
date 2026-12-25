@@ -9,6 +9,7 @@
     <title>Francis — Tour Legends</title>
     <link rel="stylesheet" href="styles.css">
     <script src="rules.js" defer></script>
+    <script src="scene.js" defer></script>
     <script src="game.js" defer></script>
   </head>
   <body>
@@ -50,6 +51,27 @@
               <p id="stage-meta" class="stage-meta"></p>
             </div>
             <span id="stage-badge" class="stage-badge"></span>
+          </div>
+
+          <div class="scene-panel">
+            <canvas id="race-scene" role="img" aria-label="Cena 3D da corrida"></canvas>
+            <div class="scene-hud">
+              <span id="scene-label">CENÁRIO 3D · CORRIDA</span>
+              <span id="scene-view-label">VISÃO DO PELOTÃO</span>
+            </div>
+            <div class="scene-tools">
+              <button id="rear-view-button" class="scene-tool-button" type="button" aria-pressed="false">
+                <span aria-hidden="true">↶</span> Olhar para trás
+              </button>
+              <p id="nearby-riders" class="nearby-riders" role="status">Confira quem vem atrás do pelotão.</p>
+            </div>
+            <button id="route-minimap" class="route-minimap" type="button" aria-expanded="false"
+              aria-label="Ampliar o mapa esquemático da etapa">
+              <span class="minimap-heading"><span>MAPA DA ETAPA</span><span aria-hidden="true">⌕</span></span>
+              <svg id="minimap-route" viewBox="0 0 160 82" role="img" aria-label="Percurso da etapa com posição atual"></svg>
+              <span id="minimap-status" class="minimap-status"></span>
+            </button>
+            <p id="scene-error" class="scene-error hidden" role="alert"></p>
           </div>
 
           <div class="route-card">

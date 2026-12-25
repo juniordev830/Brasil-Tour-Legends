@@ -115,14 +115,113 @@ function currentStage() {
   return stages[state.stage];
 }
 
-function renderProfile(stage) {
+function renderProfile(stage, progress = state.sector) {
   const svg = $("#route-profile");
+  const clampedProgress = clamp(progress, 0, sectors.length);
   const points = stage.profile.map((height, index) => {
     const x = (index / (stage.profile.length - 1)) * 640;
     const y = 130 - height;
     return `${x},${y}`;
   }).join(" ");
-  svg.innerHTML = `<defs><linearGradient id="profileFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#f4ca36" stop-opacity=".35"/><stop offset="100%" stop-color="#f4ca36" stop-opacity="0"/></linearGradient></defs><polygon points="0,140 ${points} 640,140" fill="url(#profileFill)"/><polyline points="${points}" fill="none" stroke="#f4ca36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><line x1="0" y1="140" x2="640" y2="140" stroke="#40515a" stroke-width="1"/>`;
+  const profilePosition = (clampedProgress / sectors.length) * (stage.profile.length - 1);
+  const pointIndex = Math.floor(profilePosition);
+  const nextIndex = Math.min(pointIndex + 1, stage.profile.length - 1);
+  const height = stage.profile[pointIndex] +
+    (stage.profile[nextIndex] - stage.profile[pointIndex]) * (profilePosition - pointIndex);
+  const markerX = clampedProgress * (640 / sectors.length);
+  const markerY = 130 - height;
+  svg.setAttribute("aria-label", `Perfil esquemático da etapa, setor ${Math.min(clampedProgress + 1, sectors.length)} de ${sectors.length}`);
+  svg.innerHTML = `<defs><linearGradient id="profileFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#f4ca36" stop-opacity=".35"/><stop offset="100%" stop-color="#f4ca36" stop-opacity="0"/></linearGradient></defs><polygon points="0,140 ${points} 640,140" fill="url(#profileFill)"/><polyline points="${points}" fill="none" stroke="#f4ca36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><line x1="0" y1="140" x2="640" y2="140" stroke="#40515a" stroke-width="1"/><line x1="${markerX}" y1="8" x2="${markerX}" y2="140" stroke="#f4ca36" stroke-width="1" stroke-dasharray="4 5" opacity=".8"/><circle cx="${markerX}" cy="${markerY}" r="5" fill="#f3f5f2" stroke="#f4ca36" stroke-width="3"/>`;
+}
+
+function renderMinimap(stage, progress, stageIndex = state.stage) {
+  const svg = $("#minimap-route");
+  const values = stage.profile;
+  const min = Math.min(...values);
+  const range = Math.max(1, Math.max(...values) - min);
+  const points = values.map((height, index) => {
+    const x = 8 + (index / (values.length - 1)) * 144;
+    const y = 68 - ((height - min) / range) * 52;
+    return [x, y];
+  });
+  const route = points.map(([x, y]) => `${x},${y}`).join(" ");
+  const position = clamp(progress, 0, sectors.length) / sectors.length * (points.length - 1);
+  const pointIndex = Math.floor(position);
+  const nextIndex = Math.min(pointIndex + 1, points.length - 1);
+  const ratio = position - pointIndex;
+  const markerX = points[pointIndex][0] + (points[nextIndex][0] - points[pointIndex][0]) * ratio;
+  const markerY = points[pointIndex][1] + (points[nextIndex][1] - points[pointIndex][1]) * ratio;
+  const fill = `8,76 ${route} 152,76`;
+  const checkpoints = [1, 2, 3].map((sector) => {
+    const checkpoint = points[Math.round((sector / sectors.length) * (points.length - 1))];
+    return `<circle class="minimap-checkpoint" cx="${checkpoint[0]}" cy="${checkpoint[1]}" r="2.5"/>`;
+  }).join("");
+
+  svg.innerHTML = `<polygon class="minimap-area" points="${fill}"/><polyline class="minimap-line" points="${route}"/>${checkpoints}<circle class="minimap-player" cx="${markerX}" cy="${markerY}" r="4"/>`;
+  svg.setAttribute("aria-label", `Perfil da etapa ${stageIndex + 1}: setor ${Math.min(progress + 1, sectors.length)} de ${sectors.length}`);
+  $("#minimap-status").textContent = `ETAPA ${String(stageIndex + 1).padStart(2, "0")} · SETOR ${Math.min(progress + 1, sectors.length)}/${sectors.length}`;
+}
+
+function getSectorContext(stage, sector) {
+  if (stage.terrain === "tt") {
+    return {
+      label: "Contrarrelógio",
+      hint: "No contrarrelógio, atacar ou manter ritmo rende bônus.",
+      bonuses: { steady: 3, attack: 4 }
+    };
+  }
+  if (stage.terrain === "flat" && sector === 1) {
+    return {
+      label: "Sprint intermediário",
+      hint: "Dispute os pontos verdes: atacar rende o maior bônus.",
+      bonuses: { steady: 4, attack: 8 },
+    };
+  }
+  if (sector === sectors.length - 1 && stage.terrain === "flat") {
+    return {
+      label: "Sprint final",
+      hint: "No sprint final, atacar rende o maior bônus.",
+      bonuses: { steady: 4, attack: 8 }
+    };
+  }
+
+  const start = sector * 2;
+  const end = Math.min(start + 2, stage.profile.length - 1);
+  const rise = stage.profile[end] - stage.profile[start];
+  if (rise >= 12) {
+    return {
+      label: "Subida",
+      hint: "A subida favorece ataques; poupar também recupera energia.",
+      bonuses: { steady: 2, attack: 7 },
+    };
+  }
+  if (rise >= 6) {
+    return {
+      label: "Rampa",
+      hint: "Na rampa, ataque para ganhar tempo ou mantenha o ritmo.",
+      bonuses: { steady: 2, attack: 5 },
+    };
+  }
+  if (rise <= -12) {
+    return {
+      label: "Descida",
+      hint: "Na descida, poupar recupera energia extra.",
+      bonuses: { save: 3, steady: 1 },
+      saveRecovery: 3
+    };
+  }
+  if (stage.terrain === "hilly") {
+    return {
+      label: "Terreno ondulado",
+      hint: "Ritmo constante ajuda a atravessar o terreno ondulado.",
+      bonuses: { steady: 2, attack: 1 }
+    };
+  }
+  return {
+    label: stage.terrain === "flat" ? "Plano" : "Transição",
+    hint: "Poupe energia ou mantenha um ritmo regular neste setor.",
+    bonuses: { steady: stage.terrain === "flat" ? 3 : 2 }
+  };
 }
 
 function renderStages() {
@@ -189,7 +288,12 @@ function renderRace() {
   $("#route-distance").textContent = `${stage.km} KM`;
   $("#route-start").textContent = stage.from;
   $("#route-finish").textContent = stage.to;
-  renderProfile(stage);
+  const progress = state.stageDone ? sectors.length : state.sector;
+  globalThis.raceScene?.update({terrain: stage.terrain, stage: state.stage, sector: progress,
+    effort: state.actions.at(-1)?.effort ?? "steady", riders: opponents});
+  renderProfile(stage, progress);
+  renderMinimap(stage, progress);
+  $("#tactic-hint").textContent = state.stageDone ? "" : getSectorContext(stage, state.sector).hint;
 
   $("#energy-fill").style.width = `${state.energy}%`;
   $("#energy-value").textContent = `${Math.round(state.energy)}%`;
@@ -242,18 +346,18 @@ function ride(effortKey) {
   const choice = effort[effortKey];
   if (!choice) return;
   const stage = currentStage();
-  const terrainBonus = stage.terrain === "mountain" && effortKey === "attack" ? 6
-    : stage.terrain === "flat" && effortKey === "steady" ? 3
-      : stage.terrain === "tt" && effortKey !== "save" ? 4 : 0;
+  const context = getSectorContext(stage, state.sector);
+  const terrainBonus = context.bonuses[effortKey] || 0;
+  const energyCost = choice.cost - (effortKey === "save" ? context.saveRecovery || 0 : 0);
   const fatiguePenalty = state.fatigue * 0.08;
   const energyPenalty = state.energy < 25 ? (25 - state.energy) * 0.22 : 0;
   const score = choice.score + terrainBonus - fatiguePenalty - energyPenalty + (seeded(state.stage, state.sector) * 2);
-  state.energy = clamp(state.energy - choice.cost, 0, 100);
+  state.energy = clamp(state.energy - energyCost, 0, 100);
   state.fatigue = clamp(state.fatigue + Math.max(0, choice.cost) * 0.8 - (choice.cost < 0 ? 2 : 0), 0, 100);
   const message = effortKey === "save"
-    ? `${choice.label} Energia +${Math.abs(choice.cost)}%.`
+    ? `${choice.label} Energia +${Math.abs(energyCost)}%.`
     : `${choice.label}${terrainBonus ? ` Vantagem tática no perfil: +${terrainBonus}.` : ""}`;
-  state.actions.push({ score, message });
+  state.actions.push({ score, message, effort: effortKey });
   state.sector += 1;
 
   if (state.sector >= sectors.length) finishStage();
@@ -344,7 +448,10 @@ function showStage(index) {
   $("#route-distance").textContent = `${stage.km} KM`;
   $("#route-start").textContent = stage.from;
   $("#route-finish").textContent = stage.to;
-  renderProfile(stage);
+  globalThis.raceScene?.update({terrain: stage.terrain, stage: index, sector: sectors.length,
+    effort: "steady", riders: opponents});
+  renderProfile(stage, sectors.length);
+  renderMinimap(stage, sectors.length, index);
   $("#action-area").classList.add("hidden");
   $("#stage-result").classList.add("hidden");
   $("#sector-value").textContent = "✓";
@@ -361,6 +468,14 @@ document.querySelectorAll(".tactic-button").forEach((button) => {
 });
 $("#start-button").addEventListener("click", startTour);
 $("#next-stage-button").addEventListener("click", nextStage);
+$("#route-minimap").addEventListener("click", (event) => {
+  const button = event.currentTarget;
+  const expanded = button.getAttribute("aria-expanded") !== "true";
+  button.setAttribute("aria-expanded", String(expanded));
+  button.setAttribute("aria-label", expanded
+    ? "Recolher o mapa esquemático da etapa"
+    : "Ampliar o mapa esquemático da etapa");
+});
 $("#stage-list").addEventListener("click", (event) => {
   const button = event.target.closest("[data-stage]");
   if (button) showStage(Number(button.dataset.stage));

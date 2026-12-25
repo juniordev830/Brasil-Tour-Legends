@@ -208,3 +208,39 @@ footer { display: flex; justify-content: space-between; padding: 19px 5vw; borde
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.scene-panel { position: relative; height: clamp(230px, 29vw, 340px); margin-bottom: 14px; overflow: hidden; border: 1px solid #344850; background: #8db9c2; }
+.scene-panel::after { position: absolute; inset: 0; background: linear-gradient(180deg, #10182088 0%, transparent 28%, transparent 72%, #10182088 100%); content: ""; pointer-events: none; }
+#race-scene { display: block; width: 100%; height: 100%; }
+.scene-hud { position: absolute; z-index: 1; right: 13px; bottom: 11px; left: 13px; display: flex; justify-content: space-between; gap: 12px; color: #fff; font: 9px Consolas, "Courier New", monospace; letter-spacing: .1em; text-shadow: 0 1px 5px #101820; pointer-events: none; }
+.scene-tools { position: absolute; z-index: 2; top: 12px; left: 12px; display: grid; gap: 7px; max-width: min(230px, 44%); }
+.scene-tool-button { display: inline-flex; align-items: center; justify-self: start; gap: 6px; min-height: 34px; padding: 0 10px; border: 1px solid #ffffff72; background: #101820cc; color: #fff; cursor: pointer; font-size: 10px; }
+.scene-tool-button:hover, .scene-tool-button[aria-pressed="true"] { border-color: var(--yellow); background: #101820ed; }
+.scene-tool-button span { color: var(--yellow); font-size: 17px; }
+.scene-tool-button:focus-visible, .route-minimap:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.nearby-riders { margin: 0; padding: 6px 8px; background: #101820bf; color: #fff; font-size: 9px; line-height: 1.4; text-shadow: 0 1px 4px #101820; }
+.route-minimap { position: absolute; z-index: 2; top: 12px; right: 12px; display: grid; gap: 3px; width: 158px; padding: 8px; border: 1px solid #ffffff72; background: #101820dc; color: #fff; text-align: left; cursor: pointer; transition: width .2s, background .2s; }
+.route-minimap:hover, .route-minimap[aria-expanded="true"] { border-color: var(--yellow); background: #101820f2; }
+.route-minimap[aria-expanded="true"] { width: 220px; }
+.minimap-heading { display: flex; justify-content: space-between; color: #fff; font: 8px Consolas, "Courier New", monospace; letter-spacing: .1em; }
+.minimap-heading span:last-child { color: var(--yellow); font-size: 13px; line-height: 8px; }
+#minimap-route { display: block; width: 100%; height: 68px; overflow: visible; }
+.route-minimap[aria-expanded="true"] #minimap-route { height: 118px; }
+.minimap-line { fill: none; stroke: #f4ca36; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.minimap-area { fill: #f4ca36; fill-opacity: .15; }
+.minimap-checkpoint { fill: #edf2e8; stroke: #101820; stroke-width: 1.5; }
+.minimap-player { fill: #ef785c; stroke: #fff; stroke-width: 2; }
+.minimap-status { color: #dce5e3; font: 8px Consolas, "Courier New", monospace; }
+.scene-error:not(.hidden) { position: absolute; z-index: 2; inset: 50% 12px auto; margin: 0; color: #fff; font-size: 12px; text-align: center; transform: translateY(-50%); }
+
+@media (max-width: 700px) {
+  .scene-panel { height: 240px; }
+  .scene-tools { top: 8px; left: 8px; max-width: 42%; }
+  .scene-tool-button { min-height: 32px; padding: 0 7px; font-size: 9px; }
+  .nearby-riders { font-size: 8px; }
+  .route-minimap { top: 8px; right: 8px; width: 128px; padding: 6px; }
+  .route-minimap[aria-expanded="true"] { width: 174px; }
+  #minimap-route { height: 55px; }
+  .route-minimap[aria-expanded="true"] #minimap-route { height: 90px; }
+}
+.scene-tools[hidden] { display: none; }

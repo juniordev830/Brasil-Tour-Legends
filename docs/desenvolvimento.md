@@ -122,3 +122,11 @@ distribuição confirmada. Os testes de navegador não substituem um
 2. Reproduza o problema ou confira a etapa antes de editar. Para mudanças de catálogo e relevo, registre as fontes junto aos dados.
 3. Rode os testes Node.js e, se houver mudança de interface, controles ou cache, rode o teste de Chromium.
 4. Abra um pull request com o que mudou e como foi testado. Para mudanças visuais, inclua uma captura do jogo e indique a etapa, a câmera e a qualidade gráfica.
+
+### Protótipo de estrada
+
+Em `legacy-tour.html`, o perfil acompanha o setor atual e o mapa pode ser ampliado.
+A câmera traseira de `scene.js` mostra quem segue o jogador em uma cena WebGL 2.
+Os nomes são fictícios e as posições visuais são ilustrativas. O jogo continua
+pelo painel tático quando o navegador não oferece WebGL 2. O cálculo das camisas
+permanece em `rules.js`. O atlas e o campeonato nacional são independentes.
