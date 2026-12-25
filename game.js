@@ -51,6 +51,7 @@ function freshGame() {
     fatigue: 0,
     gc: [0, ...opponents.map(() => 0)],
     stageWins: 0,
+    partialJerseys: false,
     points: zero(), kom: zero(), wins: zero(), sprintWins: zero(), places: zero(), lastPlace: zero(), ttFraction: zero(),
     climbWins: riders.map(()=>[0,0,0,0,0]), out: riders.map(()=>false), teamTotals: [0,0], provisional: null,
     stageDone: false,
@@ -66,7 +67,17 @@ function loadGame() {
         Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage < stages.length &&
         Number.isInteger(saved.sector) && saved.sector >= 0 && saved.sector <= sectors.length &&
         Number.isFinite(saved.energy) && Number.isFinite(saved.fatigue)) {
-      return { ...freshGame(), ...saved };
+      const validScores = scores => Array.isArray(scores) && scores.length === riders.length &&
+        scores.every(value => Number.isSafeInteger(value) && value >= 0);
+      const hasPoints = validScores(saved.points);
+      const hasKom = validScores(saved.kom);
+      const hasProgress = saved.stage > 0 || saved.sector > 0 || saved.stageDone === true;
+      return {
+        ...freshGame(), ...saved,
+        points: hasPoints ? saved.points : zero(),
+        kom: hasKom ? saved.kom : zero(),
+        partialJerseys: saved.partialJerseys === true || (hasProgress && (!hasPoints || !hasKom))
+      };
     }
   } catch (error) {
     console.warn("Não foi possível carregar o jogo salvo.", error);
@@ -154,6 +165,7 @@ function renderClassification() {
     ["⬜ Branca",name(white[0])],
     ["Equipes",team ? team.name+" · "+formatTime(team.time) : "—"]
   ];
+  $("#jersey-warning").hidden = !state.partialJerseys;
   $("#jersey-list").textContent = "";
   rows.forEach(([label,value])=>{const li=document.createElement("li");li.className="gc-row";li.style.gridTemplateColumns="1fr 1fr";li.textContent=label+" — "+value;$("#jersey-list").append(li);});
 }
