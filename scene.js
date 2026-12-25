@@ -3,8 +3,15 @@
   const sceneLabel = document.querySelector("#scene-label");
   const sceneError = document.querySelector("#scene-error");
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+  let rendererActive = true;
+  let frameId = null;
 
   function showError(message) {
+    // The tactical game does not depend on this renderer. Never keep using
+    // unavailable GL resources or burning frames while showing the fallback.
+    rendererActive = false;
+    if (frameId !== null) window.cancelAnimationFrame(frameId);
+    frameId = null;
     document.querySelector(".scene-tools").hidden = true;
     sceneError.textContent = message;
     sceneError.classList.remove("hidden");
@@ -420,6 +427,7 @@
   }
 
   function resizeCanvas() {
+    if (!rendererActive) return false;
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return false;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -443,11 +451,14 @@
   }
 
   function render(time) {
+    frameId = null;
+    if (!rendererActive) return;
     const visible = resizeCanvas();
     if (visible && scene.dirty) {
       uploadStaticScene();
       scene.dirty = false;
     }
+    if (!rendererActive) return;
     if (visible && canvas.width && canvas.height && scene.staticBuffer) {
       const progress = Math.min(scene.sector, 4);
       const playerZ = playerPosition();
@@ -496,14 +507,14 @@
       gl.lineWidth(2);
       drawBuffer(riderLinesBuffer, gl.LINES, lineData.length / 6);
     }
-    window.requestAnimationFrame(render);
+    frameId = window.requestAnimationFrame(render);
   }
 
-  canvas.addEventListener("webglcontextlost", (event) => {
-    event.preventDefault();
+  canvas.addEventListener("webglcontextlost", () => {
     showError("O contexto 3D foi interrompido. Recarregue a página para restaurar a cena.");
   });
   rearViewButton.addEventListener("click", () => {
+    if (!rendererActive) return;
     scene.rearView = !scene.rearView;
     scene.dirty = true;
     rearViewButton.setAttribute("aria-pressed", String(scene.rearView));
@@ -546,6 +557,7 @@
 
   window.raceScene = {
     update({ terrain, stage, sector, effort, riders }) {
+      if (!rendererActive) return;
       if (!terrainNames[terrain]) {
         showError("Tipo de etapa não reconhecido pelo cenário 3D.");
         return;
@@ -577,5 +589,5 @@
     }
   };
 
-  requestAnimationFrame(render);
+  frameId = window.requestAnimationFrame(render);
 })();

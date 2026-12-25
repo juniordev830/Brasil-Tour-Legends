@@ -109,6 +109,13 @@ flowchart TD
         Physics -->|"usa a pista"| Course
         Render -->|"consulta geometria"| Course
     end
+    subgraph L["PROTÓTIPO HISTÓRICO (WEB ONLINE)"]
+        Legacy("Estrada por turnos<br/>legacy-tour.html")
+        LegacyGame("Tática e regras<br/>game.js / rules.js")
+        LegacyScene("Motor WebGL 2 opcional<br/>scene.js")
+        Legacy -->|"abre"| LegacyGame
+        LegacyGame -->|"atualiza cenário"| LegacyScene
+    end
     subgraph B["PLATAFORMA DO NAVEGADOR"]
         Store("<b>Progresso e preferências</b><br/>localStorage")
         Worker("<b>Cache para uso offline</b><br/>sw.js")
@@ -118,6 +125,7 @@ flowchart TD
     Atlas -->|"desenha corrida"| Render
     Atlas -->|"salva recordes"| Store
     Copa -->|"salva campeonato"| Store
+    LegacyGame -->|"salva partida histórica"| Store
     Atlas -.->|"registra se disponível"| Worker
     classDef blue fill:#f0f4ff,stroke:#5975a2,color:#17243b
     classDef green fill:#effbf4,stroke:#537b66,color:#17243b
@@ -127,9 +135,11 @@ flowchart TD
     class Home,Copa,MTB green
     class Physics,Course,Render peach
     class Store,Worker rose
+    class Legacy,LegacyGame,LegacyScene peach
     style A fill:#dce7fa,stroke:#5975a2,color:#17243b,rx:12px,ry:12px
     style T fill:#dceee5,stroke:#537b66,color:#17243b,rx:12px,ry:12px
     style E fill:#f5e6d9,stroke:#95664c,color:#17243b,rx:12px,ry:12px
+    style L fill:#fff6eb,stroke:#95664c,color:#17243b,rx:12px,ry:12px
     style B fill:#f4dfeb,stroke:#975d80,color:#17243b,rx:12px,ry:12px
 ```
 
@@ -137,7 +147,9 @@ O [atlas](atlas.html) cria a pista a partir dos [dados das etapas](data/) e
 atualiza o [renderizador](src/renderer.mjs) com o estado da
 [simulação](src/physics.mjs). O [modo tático](copa.html) é independente.
 Recordes ficam no navegador; o [service worker](sw.js) guarda arquivos e
-etapas já visitadas para uso offline.
+etapas já visitadas para uso offline. O cache v35 substitui os arquivos estáticos da v34 sem descartar etapas válidas já guardadas.
+
+O [protótipo histórico de estrada](legacy-tour.html) é uma experiência separada, disponível pelo navegador com os arquivos do repositório servidos online; não integra o APK nem o cache offline da PWA. A cena opcional WebGL 2 libera a interface tática se o renderizador falhar. A retomada de uma partida histórica verifica a consistência do arquivo salvo e preserva o valor anterior até o jogador escolher iniciar uma nova partida.
 
 **Arquivos por área:** [Atlas e percursos](src/atlas.mjs) · [Campeonato tático](copa.js) ·
 [Motor 3D](src/course.mjs) · [Plataforma offline](sw.js).

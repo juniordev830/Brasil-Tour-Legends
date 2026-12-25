@@ -18,6 +18,13 @@ frame.onload = () => {
   get('[data-effort="steady"]').click();
   ensure(get('#minimap-status').textContent.includes('2/4'), 'no sector progress');
   ensure(get('#scene-error').classList.contains('hidden'), 'scene error');
+  // Simulate loss notification to verify fallback; context loss scheduling is
+  // independently checked by scene.test.js.
+  get('#race-scene').dispatchEvent(new frame.contentWindow.Event('webglcontextlost'));
+  ensure(get('.scene-tools').hidden, 'unavailable camera controls are still visible');
+  ensure(!get('#scene-error').classList.contains('hidden'), 'loss warning missing');
+  get('[data-effort="steady"]').click();
+  ensure(get('#minimap-status').textContent.includes('3/4'), 'tactics blocked after context loss');
   document.body.dataset.result = 'passed';
 };
 frame.src = '../legacy-tour.html';

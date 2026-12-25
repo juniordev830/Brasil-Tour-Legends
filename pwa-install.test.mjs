@@ -70,3 +70,54 @@ test('a instalação usa o cache do atlas e inclui manifesto e ícones offline',
     assert.ok(statSync(new URL(relative(new URL(entry, base)), import.meta.url)).isFile(), entry);
   }
 });
+
+test('atualiza arquivos estáticos sem perder etapas já guardadas no cache anterior', async () => {
+  const oldName = 'bcl-v34'; // versão que precede a revisão de estilos
+  const events = new Map();
+  const stores = new Map();
+  const deleted = [];
+  const url = path => new URL(path, base).href;
+  stores.set(oldName, new Map([
+    [url('styles.css'), 'old-css'],
+    [url('data/rn/rn-01.json'), 'old-first-stage'],
+    [url('data/national/sp.json'), 'visited-stage'],
+    [url('legacy-tour.html'), 'online-legacy'],
+    ['https://other.example/data/national/rj.json', 'outside-scope'],
+  ]));
+  const key = request => typeof request === 'string' ? url(request) : request.url;
+  runInNewContext(read('sw.js').toString(), {
+    URL,
+    self: {
+      registration: {scope: base.href},
+      addEventListener(name, handler) { events.set(name, handler); },
+      clients: {claim: async () => {}},
+    },
+    caches: {
+      open: async name => {
+        if (!stores.has(name)) stores.set(name, new Map());
+        const store = stores.get(name);
+        return {
+          addAll: async paths => paths.forEach(path => store.set(url(path), 'new:' + path)),
+          keys: async () => [...store.keys()].map(url => ({url})),
+          match: async request => store.get(key(request)),
+          put: async (request, response) => store.set(key(request), response),
+        };
+      },
+      keys: async () => [...stores.keys()],
+      delete: async name => { deleted.push(name); return stores.delete(name); },
+    },
+  });
+  for (const event of ['install', 'activate']) {
+    let work;
+    events.get(event)({waitUntil: promise => { work = promise; }});
+    await work;
+  }
+  assert.deepEqual(deleted, [oldName]);
+  const [[currentName, current]] = stores;
+  assert.notEqual(currentName, oldName);
+  assert.equal(current.get(url('styles.css')), 'new:styles.css');
+  assert.equal(current.get(url('data/rn/rn-01.json')), 'new:data/rn/rn-01.json');
+  assert.equal(current.get(url('data/national/sp.json')), 'visited-stage');
+  assert.equal(current.has(url('legacy-tour.html')), false);
+  assert.equal(current.has('https://other.example/data/national/rj.json'), false);
+});

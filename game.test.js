@@ -30,6 +30,31 @@ function integration(rules,game){
  check(run("startTour(); return !state.partialJerseys;") && nodes.get("#jersey-warning").hidden,
        "A new race clears the partial jersey warning");
  storage.clear();
+ const key = run("return saveKey;");
+ const inProgress = run("return {...freshGame(),started:true,sector:1,actions:[{score:19,message:'Ritmo antigo'}]};");
+ storage.set(key, JSON.stringify(inProgress));
+ check(run("return state.started && state.sector === 1 && state.actions[0].score === 19;"),
+       "Legacy action without effort remains playable");
+ for (const [label, change] of [
+   ["null actions", {actions:null}],
+   ["missing sector action", {actions:[]}],
+   ["invalid action score", {actions:[{score:"19",message:"x"}]}],
+   ["finished without result", {sector:4,stageDone:true,result:null}],
+   ["active at final checkpoint", {sector:4,stageDone:false}],
+   ["invalid standing", {gc:[null,0,0,0,0,0]}],
+   ["invalid climb history", {climbWins:null}],
+   ["invalid eliminations", {out:null}],
+ ]) {
+   const raw = JSON.stringify({...inProgress,...change});
+   storage.set(key, raw);
+   check(run("return !state.started && state.stage === 0 && state.sector === 0;"),
+         "Malformed save must recover to welcome without crashing: " + label);
+   check(storage.get(key) === raw && nodes.get("#save-warning").hidden === false,
+         "Malformed save remains intact until starting a new race: " + label);
+ }
+ check(run("startTour();return state.started;") && nodes.get("#save-warning").hidden === true,
+       "Explicit restart clears the invalid save warning");
+ storage.clear();
  const eliminated=run(`startTour();state.actions=[{score:-1000},{score:-1000},{score:-1000},{score:-1000}];state.sector=4;finishStage();const eliminated=state.out[0]&&state.result.time>state.result.limit&&!getStandings().some(r=>r.player);nextStage();return {eliminated,reset:!state.started&&state.stage===0};`);
  check(eliminated.eliminated&&eliminated.reset,"Time cut and restart");
  return {first,full,eliminated};

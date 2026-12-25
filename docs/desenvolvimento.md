@@ -129,4 +129,20 @@ Em `legacy-tour.html`, o perfil acompanha o setor atual e o mapa pode ser amplia
 A câmera traseira de `scene.js` mostra quem segue o jogador em uma cena WebGL 2.
 Os nomes são fictícios e as posições visuais são ilustrativas. O jogo continua
 pelo painel tático quando o navegador não oferece WebGL 2. O cálculo das camisas
-permanece em `rules.js`. O atlas e o campeonato nacional são independentes.
+permanece em `rules.js`. A perda de contexto 3D interrompe os frames e oculta
+a câmera indisponível, sem bloquear as decisões táticas. Para restaurar o
+cenário, recarregue a página. Partidas com checkpoints inconsistentes exibem um
+aviso e conservam o armazenamento original até o jogador iniciar explicitamente
+um novo Tour; partidas antigas válidas sem a escolha de esforço continuam
+carregando. O atlas e o campeonato nacional são independentes: o protótipo
+histórico não integra o APK nem o cache da PWA.
+
+O cache da PWA v35 atualiza os arquivos estáticos e migra as etapas válidas já
+carregadas de caches anteriores; dados de geografia da primeira etapa
+pré-carregada continuam usando os arquivos da nova versão.
+O teste opcional `node tests/legacy-offline-browser.mjs` usa o mesmo ambiente
+Playwright/Chromium dos outros testes locais: toca os comandos em 375 e 390 px
+com WebGL 2 indisponível, recupera uma partida fictícia inválida sem descartar
+o valor salvo e reabre o atlas offline após ativar o novo worker.
+`node --test` verifica também o ciclo de frames após a perda de contexto; o
+smoke do navegador no CI exige WebGL 2 e simula a notificação de perda.
