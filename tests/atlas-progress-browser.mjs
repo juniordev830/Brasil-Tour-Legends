@@ -19,12 +19,16 @@ await new Promise(done => server.listen(0, '127.0.0.1', done));
 let browser;
 try {
   browser = await chromium.launch({executablePath:process.env.BCL_CHROMIUM || undefined,args:['--no-proxy-server']});
-  const context = await browser.newContext({...devices['Pixel 7']});
+  const context = await browser.newContext({...devices['Pixel 7'], serviceWorkers:'block'});
   const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
   const origin = 'http://127.0.0.1:' + server.address().port;
   await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  // A renderer substitute keeps this test independent of WebGL availability.
+  await page.route('**/src/renderer.mjs', route => route.fulfill({contentType:'text/javascript', body:'export function createRenderer() { return {draw() { return {triangles: 2000}; }, dispose() {}}; }'}));
   await page.addInitScript(() => {
-    localStorage.setItem('bcl-atlas-records-v1', JSON.stringify({'rn-01:mtb':-1,'rn-02:mtb':120}));
+    localStorage.setItem('bcl-atlas-records-v1', JSON.stringify({'rn-01:mtb':-1,'rn-02:mtb':120,'rn-04:mtb':110}));
     localStorage.setItem('bcl-atlas-career-v1', JSON.stringify({'rn-01':{position:0,time:-3},'rn-02':{position:3,time:120,title:'FAKE-TITLE',uf:'FAKE-UF'},'rn-03':{position:2.5,time:92}}));
   });
   await page.goto(origin + '/atlas.html?stage=rn-01');
@@ -34,8 +38,60 @@ try {
   assert.doesNotMatch(await page.locator('#career3d-list').textContent(), /FAKE/);
   await page.locator('#stage-list button').nth(1).click();
   assert.match(await page.locator('#best').innerText(), /02:00\.0/);
+  // The state list should identify completed stages without opening career.
+  const stateProgress = page.locator('#state-progress');
+  const completed = page.locator('#stage-list [data-stage="rn-02"]');
+  assert.equal(await stateProgress.innerText({timeout:5000}), 'Etapas concluídas: 1/7');
+  assert.match(await completed.innerText(), /Etapa concluída/);
+  assert.equal(await page.locator('#stage-list [data-stage="rn-01"] .stage-completion').isVisible(), false);
+  assert.equal(await page.locator('#stage-list [data-stage="rn-03"] .stage-completion').isVisible(), false);
+  assert.equal(await page.locator('#stage-list [data-stage="rn-04"] .stage-completion').isVisible(), false); // record alone is not career completion
+  assert.equal(await completed.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#stage-list .stage-completion:visible').count(), 1);
+  await page.locator('#language').selectOption('en');
+  assert.equal(await stateProgress.innerText(), 'Stages finished: 1/7');
+  assert.match(await completed.innerText(), /Stage finished/);
+  await page.locator('#language').selectOption('es');
+  assert.equal(await stateProgress.innerText(), 'Etapas completadas: 1/7');
+  assert.match(await completed.innerText(), /Etapa completada/);
+  await page.locator('#state-select').selectOption('AC');
+  assert.equal(await stateProgress.innerText(), 'Etapas completadas: 0/7');
+  assert.equal(await page.locator('#stage-list .stage-completion:visible').count(), 0);
+  await page.locator('#state-select').selectOption('RN');
+  assert.equal(await stateProgress.innerText(), 'Etapas completadas: 1/7');
+  assert.equal(await page.locator('#stage-list .stage-completion:visible').count(), 1);
+  // Stage names can wrap on a narrow device while retaining full status text.
+  await page.setViewportSize({width:320,height:720});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  console.log('Mobile atlas synthetic progress: valid record retained, corrupt entries ignored, canonical stage title and UF preserved.');
+  assert.equal(await completed.evaluate(button => button.scrollWidth <= button.clientWidth), true);
+  assert.equal(await page.getByRole('button', {name:/Etapa completada/}).count(),1);
+  if (process.env.BCL_PROGRESS_SCREENSHOT) {
+    await completed.scrollIntoViewIfNeeded();
+    await page.screenshot({path:process.env.BCL_PROGRESS_SCREENSHOT});
+  }
+  // Finish a previously uncompleted fictional race. Advance the game clock in
+  // 50 ms frames using short timers; the course, inputs and physics are real.
+  await page.evaluate(() => {
+    let frameTime = performance.now();
+    window.requestAnimationFrame = callback => setTimeout(() => callback(frameTime += 50), 0);
+    window.cancelAnimationFrame = id => clearTimeout(id);
+  });
+  await page.locator('#stage-list [data-stage="rn-01"]').tap();
+  await page.locator('#launch').tap();
+  await page.locator('#race-canvas[data-triangles]').waitFor();
+  await page.keyboard.down('w');
+  try {
+    await page.locator('#results').waitFor({state:'visible',timeout:60000});
+  } finally {
+    await page.keyboard.up('w');
+  }
+  await page.locator('#exit').tap();
+  assert.equal(await stateProgress.innerText(), 'Etapas completadas: 2/7');
+  assert.equal(await page.locator('#stage-list .stage-completion:visible').count(), 2);
+  assert.match(await page.locator('#stage-list [data-stage="rn-01"]').innerText(), /Etapa completada/);
+  assert.match(await page.locator('#career3d-summary').textContent(), /^2\/189/);
+  assert.deepEqual(errors, []);
+  console.log('PASS: Chromium mobile (renderer substitute and accelerated synthetic clock), validated career progress visible by state, PT/EN/ES, narrow layout, newly completed race updates count without reload.');
 } finally {
   await browser?.close();
   await new Promise(done => server.close(done));

@@ -140,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v39'))
+        void worker.then(registration => registration && caches.open('bcl-v40'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -235,11 +235,17 @@ function setCurrent(stage, focusStage = null) {
     button.type = 'button';
     button.disabled = launching;
     button.dataset.stage = v[0];
-    button.append(node('strong', String(index + 1).padStart(2, '0')), node('span', v[2]));
+    const label = node('span', v[2]);
+    label.className = 'stage-label';
+    const completion = node('small', '');
+    completion.className = 'stage-completion';
+    label.append(completion);
+    button.append(node('strong', String(index + 1).padStart(2, '0')), label);
     button.setAttribute('aria-pressed', String(v === stage));
     button.onclick = () => setCurrent(v, v[0]);
     return button;
   }));
+  showStageProgress();
   if (focusStage) $('stage-list').querySelector(`[data-stage="${focusStage}"]`)?.focus({ preventScroll: true });
   for (const path of $('state-shapes').children) path.setAttribute('aria-pressed', String(path.dataset.uf === uf));
   nationalMarker(stage);
@@ -264,6 +270,20 @@ function showBest() {
   const best = records[`${current[0]}:${val('bike')}`];
   $('best').textContent = Number.isFinite(best) && best > 0 ? `${text('best')} · ${clock(best)}` : text('unset');
 }
+// Validated career results are stage-wide. A personal best for one bike alone
+// need not have a matching completed career entry.
+function showStageProgress() {
+  const routes = byState(current[1]);
+  const completed = routes.filter(([id]) => Object.hasOwn(career, id)).length;
+  setTextIfChanged($('state-progress'), `${text('stagesFinished')}: ${number(completed)}/${number(routes.length)}`);
+  for (const button of $('stage-list').children) {
+    const badge = button.querySelector('.stage-completion');
+    const finished = Object.hasOwn(career, button.dataset.stage);
+    badge.hidden = !finished;
+    setTextIfChanged(badge, finished ? text('finished') : '');
+  }
+}
+
 function showCareer() {
   const ridden = stages.flatMap(([id, uf, title]) => {
     const best = career[id];
@@ -352,6 +372,7 @@ function finalize() {
     save(statsKey, career);
   }
   showCareer();
+  showStageProgress();
   $('result-summary').textContent = `${rank.indexOf(0) + 1}/6 · ${clock(start)} · ${teams[race.config.team].name}`;
   const results = list => list.map(i => node('li', `${names[i]} · ${race.athletes[i].finish === null ? '—' : clock(race.athletes[i].finish)}`));
   $('podium3d').replaceChildren(...results(rank.slice(0, 3)));

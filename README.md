@@ -65,6 +65,8 @@ Ao perder o foco da janela, trocar de aba ou colocar o jogo em segundo plano, a 
 
 O botão **Voltar ao atlas** e os links do cabeçalho pedem confirmação antes de abandonar uma corrida iniciada que ainda não exibiu os resultados. Ao cancelar, a corrida ativa permanece pausada para evitar comandos ou passagem de tempo involuntários; toque em **Continuar**. A proteção é da navegação interna, não cobre fechar a aba ou o aplicativo.
 
+No catálogo, cada estado mostra quantas etapas têm resultado na carreira 3D e identifica as etapas concluídas pelo texto **Etapa concluída**. O indicador é atualizado assim que o resultado da corrida é registrado na memória do jogo; se a gravação local falhar, permanece o aviso de recuperação. Um recorde por bicicleta sem resultado de carreira não conta como conclusão.
+
 O painel da prova mostra velocidade, posição, inclinação, clima, energia e hidratação. Subidas, chuva, vácuo e desgaste afetam a pilotagem ou o esforço. Há sete câmeras, incluindo primeira pessoa, terceira pessoa e drone.
 
 ## Jogar no Android
@@ -175,7 +177,7 @@ O atlas 3D exibe um aviso se uma gravação local de configurações, recordes o
 
 O teste `node tests/atlas-focus-browser.mjs` verifica a pausa por perda de foco e a liberação de um toque em andamento no perfil Pixel 7 emulado, substituindo apenas o renderizador para executar sem WebGL; a retomada exige **Continuar**.
 
-Para verificar a recuperação de recordes 3D com entradas locais sintéticas, execute `node tests/atlas-progress-browser.mjs` com Playwright instalado. O teste usa Chromium com perfil Pixel 7 emulado, sem WebGL ou dispositivo Android físico.
+Para verificar a recuperação de recordes 3D com entradas locais sintéticas, execute `node tests/atlas-progress-browser.mjs` com Playwright instalado. O teste usa Chromium com perfil Pixel 7 emulado, verifica o progresso por estado em português, inglês e espanhol e completa uma etapa usando relógio de simulação acelerado e renderizador substituído. Não comprova WebGL, desempenho gráfico ou dispositivo Android físico.
 
 Para validar a recuperação do progresso tático em um navegador local, execute `node tests/copa-save-browser.mjs` com Playwright instalado (opcionalmente `BCL_PLAYWRIGHT` e `BCL_CHROMIUM` apontando para instalações locais). O cenário usa dados fictícios isolados e não exige WebGL.
 

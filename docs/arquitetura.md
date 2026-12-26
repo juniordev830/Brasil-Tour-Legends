@@ -26,6 +26,6 @@ O teste prático mediu Three.js em Chromium desktop e Chromium com perfil emulad
 
 ## Limites da versão
 
-A carreira 3D registra colocação e tempo por etapa. O campeonato tático oferece solo/dupla, sete etapas acumuladas e uma carreira nacional. O 3D tem suas próprias corridas individuais. Faltam estratégia coletiva elaborada e temporada 3D com regras acumuladas.
+A carreira 3D registra colocação e tempo por etapa. O catálogo deriva o progresso por estado e a etiqueta de etapa concluída dos resultados de carreira validados, sem armazenar uma segunda contagem. O campeonato tático oferece solo/dupla, sete etapas acumuladas e uma carreira nacional. O 3D tem suas próprias corridas individuais. Faltam estratégia coletiva elaborada e temporada 3D com regras acumuladas.
 
 Os gráficos usam geometria e animações procedurais. Modelagem artística detalhada, levantamento de vias fora do RN, instrumentação em aparelhos físicos e empacotamento nativo continuam pendentes. A distribuição PC é pelo navegador e a instalação Android é PWA. A expansão para iOS precisa testar toque, armazenamento e WebGL no Safari em aparelho real.
