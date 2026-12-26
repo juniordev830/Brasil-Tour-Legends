@@ -18,7 +18,7 @@ Na aba **Portas**, abra no navegador o endereço encaminhado da porta **8080** e
 
 | Área | Arquivos | Responsabilidade |
 | --- | --- | --- |
-| Interface do atlas | [atlas.html](../atlas.html), [atlas.css](../atlas.css), [src/atlas.mjs](../src/atlas.mjs), [src/strings.mjs](../src/strings.mjs) | Mapa, seleção de etapas, controles, telemetria, resultados, replay e tradução da interface |
+| Interface do atlas | [atlas.html](../atlas.html), [atlas.css](../atlas.css), [src/atlas.mjs](../src/atlas.mjs), [src/strings.mjs](../src/strings.mjs) | Mapa, seleção e progresso de etapas por estado, controles, telemetria, resultados, replay e tradução da interface |
 | Pista e simulação | [src/course.mjs](../src/course.mjs), [src/physics.mjs](../src/physics.mjs) | Perfil da pista jogável, inclinação, regras da corrida, estado dos atletas e classificação |
 | Cena 3D | [src/renderer.mjs](../src/renderer.mjs), [src/scenery.mjs](../src/scenery.mjs), [src/models.mjs](../src/models.mjs) | Câmeras, iluminação, cenário e modelos de ciclistas e bicicletas |
 | Campeonato tático | [index.html](../index.html), [copa.js](../copa.js), [mtb.js](../mtb.js) | Tela do campeonato, decisões por setor, categorias, eventos e carreira nacional |
@@ -58,7 +58,7 @@ npx playwright install chromium
 node tests/browser-smoke.mjs
 ```
 
-No mesmo ambiente, execute `node tests/atlas-focus-browser.mjs` para verificar pausa por perda de foco, relógio estável, liberação de toque e cancelamento/confirmação do abandono da corrida com renderizador substituído (lógica real, sem WebGL). Execute `node tests/atlas-storage-browser.mjs` para simular falha de armazenamento do atlas, reintentar e recarregar a configuração; `node --test atlas-progress.test.mjs` cobre a retenção independente dos recordes e da carreira pendentes. Execute `node tests/copa-save-browser.mjs` para verificar a recuperação de partidas antigas, o cancelamento e confirmação de abandono, a preservação de recordes válidos e o aviso de falha de gravação. Para completar uma corrida 3D em Genipabu e conferir o replay e os recordes, use `BCL_REPLAY=1 node tests/browser-smoke.mjs` (pode levar alguns minutos com renderização por software).
+No mesmo ambiente, execute `node tests/atlas-focus-browser.mjs` para verificar pausa por perda de foco, relógio estável, liberação de toque e cancelamento/confirmação do abandono da corrida com renderizador substituído (lógica real, sem WebGL). Execute `node tests/atlas-storage-browser.mjs` para simular falha de armazenamento do atlas, reintentar e recarregar a configuração; `node --test atlas-progress.test.mjs` cobre a retenção independente dos recordes e da carreira pendentes. Execute `node tests/atlas-progress-browser.mjs` para conferir o indicador de progresso por estado, as etiquetas de conclusão, os três idiomas, a largura de 320 px e a atualização após uma corrida fictícia, com relógio acelerado e renderizador substituído. Execute `node tests/copa-save-browser.mjs` para verificar a recuperação de partidas antigas, o cancelamento e confirmação de abandono, a preservação de recordes válidos e o aviso de falha de gravação. Para completar uma corrida 3D em Genipabu e conferir o replay e os recordes, use `BCL_REPLAY=1 node tests/browser-smoke.mjs` (pode levar alguns minutos com renderização por software).
 
 O teste percorre o atlas, inicia provas em qualidades diferentes, verifica comandos de toque em um perfil Android emulado, confirma que soltar um dedo não interrompe a pedalada enquanto outro mantém o botão pressionado e reabre uma etapa offline. O teste também confere os nomes acessíveis dos comandos em português, inglês e espanhol. Em Genipabu, verifica se os comandos de toque ficam separados e cabem numa tela de 320 px. O script aceita as opções abaixo para reproduzir um ambiente ou salvar evidências. [Medições e cenários de validação](validacao.md).
 
@@ -137,7 +137,7 @@ um novo Tour; partidas antigas válidas sem a escolha de esforço continuam
 carregando. O atlas e o campeonato nacional são independentes: o protótipo
 histórico não integra o APK nem o cache da PWA.
 
-O cache da PWA v35 atualiza os arquivos estáticos e migra as etapas válidas já
+O cache da PWA v40 atualiza os arquivos estáticos e migra as etapas válidas já
 carregadas de caches anteriores; dados de geografia da primeira etapa
 pré-carregada continuam usando os arquivos da nova versão.
 O teste opcional `node tests/legacy-offline-browser.mjs` usa o mesmo ambiente

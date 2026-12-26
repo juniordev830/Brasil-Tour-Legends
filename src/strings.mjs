@@ -30,6 +30,7 @@ const rows = {
     'W/↑ pedalear · S/↓ frenar · A/D girar · Shift sprint · F agua · G comida · C cámara · Esc pausa'],
   touchHelp: ['Segure ↑ para pedalar. Use ← e → para virar, ↓ para frear e ⚡ para sprint.', 'Hold ↑ to pedal. Steer with ← and →, brake with ↓ and sprint with ⚡.', 'Mantén ↑ para pedalear. Usa ← y → para girar, ↓ para frenar y ⚡ para esprintar.'],
   drink: ['Água','Water','Agua'], eat: ['Alimento','Food','Comida'],
+  stagesFinished: ['Etapas concluídas','Stages finished','Etapas completadas'],
   career3d: ['Carreira 3D','3D career','Carrera 3D'], podiums: ['Pódios','Podiums','Podios'],
   standings: ['Classificação geral','Overall standings','Clasificación general'],
   results: ['Resultados e pódio','Results and podium','Resultados y podio'],
