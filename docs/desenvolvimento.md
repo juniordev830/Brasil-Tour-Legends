@@ -137,7 +137,7 @@ um novo Tour; partidas antigas válidas sem a escolha de esforço continuam
 carregando. O atlas e o campeonato nacional são independentes: o protótipo
 histórico não integra o APK nem o cache da PWA.
 
-O cache da PWA v40 atualiza os arquivos estáticos e migra as etapas válidas já
+O cache da PWA v41 atualiza os arquivos estáticos e migra as etapas válidas já
 carregadas de caches anteriores; dados de geografia da primeira etapa
 pré-carregada continuam usando os arquivos da nova versão.
 O teste opcional `node tests/legacy-offline-browser.mjs` usa o mesmo ambiente

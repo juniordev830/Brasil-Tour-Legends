@@ -140,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v40'))
+        void worker.then(registration => registration && caches.open('bcl-v41'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -383,6 +383,11 @@ function finalize() {
   $('pause').disabled = true;
   clearControls();
   showBest();
+  // The result panel is below the race viewport on a narrow screen.
+  // Move focus and reveal its heading once, when results are first saved.
+  const heading = $('result-heading');
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'start' });
 }
 
 function endReplay(early = false) {

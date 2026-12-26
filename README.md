@@ -67,6 +67,8 @@ O botão **Voltar ao atlas** e os links do cabeçalho pedem confirmação antes 
 
 No catálogo, cada estado mostra quantas etapas têm resultado na carreira 3D e identifica as etapas concluídas pelo texto **Etapa concluída**. O indicador é atualizado assim que o resultado da corrida é registrado na memória do jogo; se a gravação local falhar, permanece o aviso de recuperação. Um recorde por bicicleta sem resultado de carreira não conta como conclusão.
 
+Ao concluir a prova, o título de resultados recebe foco e é trazido à área visível, inclusive em celulares estreitos; não é necessário procurar o pódio abaixo da pista.
+
 O painel da prova mostra velocidade, posição, inclinação, clima, energia e hidratação. Subidas, chuva, vácuo e desgaste afetam a pilotagem ou o esforço. Há sete câmeras, incluindo primeira pessoa, terceira pessoa e drone.
 
 ## Jogar no Android
@@ -126,6 +128,7 @@ flowchart TD
     end
     Home -->|"abre atlas"| Page
     Atlas -->|"avança ou pausa corrida"| Physics
+    Atlas -->|"exibe e focaliza o resultado final"| Page
     Atlas -->|"desenha corrida"| Render
     Atlas -->|"valida, salva e reabre gravações pendentes<br/>src/atlas-progress.mjs"| Store
     Copa -->|"salva campeonato"| Store
@@ -151,7 +154,7 @@ O [atlas](atlas.html) cria a pista a partir dos [dados das etapas](data/) e
 atualiza o [renderizador](src/renderer.mjs) com o estado da
 [simulação](src/physics.mjs). O [modo tático](copa.html) é independente.
 Recordes ficam no navegador; o [service worker](sw.js) guarda arquivos e
-etapas já visitadas para uso offline. O cache v38 atualiza os arquivos estáticos sem descartar etapas válidas já guardadas.
+etapas já visitadas para uso offline. O cache v41 atualiza os arquivos estáticos sem descartar etapas válidas já guardadas.
 
 O [protótipo histórico de estrada](legacy-tour.html) é uma experiência separada, disponível pelo navegador com os arquivos do repositório servidos online; não integra o APK nem o cache offline da PWA. A cena opcional WebGL 2 libera a interface tática se o renderizador falhar. A retomada de uma partida histórica verifica a consistência do arquivo salvo e preserva o valor anterior até o jogador escolher iniciar uma nova partida.
 
