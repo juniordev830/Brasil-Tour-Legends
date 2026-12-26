@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {cleanAtlasProgress} from './src/atlas-progress.mjs';
+import {cleanAtlasProgress, createAtlasSaver} from './src/atlas-progress.mjs';
 
 test('atlas progress keeps only positive times and integer ranks from known stage and bike ids', () => {
   const stages = [['rn-01'], ['rn-02'], ['rn-03'], ['rn-04']];
@@ -19,4 +19,30 @@ test('valid ranks at both boundaries survive, incorrect types do not', () => {
   const {records, career: cleaned} = cleanAtlasProgress({'rn-01:mtb':'20','rn-02:mtb':48}, career, stages,['mtb']);
   assert.deepEqual(records, {'rn-02:mtb':48});
   assert.deepEqual(cleaned, {'rn-01':{position:1,time:2},'rn-02':{position:6,time:3}});
+});
+
+test('failed record writes stay pending across unrelated successful saves and retries', () => {
+  const persisted = new Map();
+  const failed = new Set(['records', 'career']);
+  const saver = createAtlasSaver((key, value) => {
+    if (failed.has(key)) throw new Error('synthetic quota');
+    persisted.set(key, JSON.parse(value));
+  });
+  const records = { 'rn-01:mtb': 30 };
+  const career = { 'rn-01': { position: 3, time: 30 } };
+  saver.save('records', records);
+  saver.save('career', career);
+  saver.save('settings', { bike: 'mtb' });
+  assert.equal(saver.hasPending, true);
+  assert.deepEqual([...persisted.keys()], ['settings']);
+  // Keep the latest in-memory result, not the stale failed snapshot.
+  records['rn-01:mtb'] = 28;
+  failed.delete('career');
+  saver.retry();
+  assert.deepEqual(persisted.get('career'), career);
+  assert.equal(saver.hasPending, true);
+  failed.delete('records');
+  saver.retry();
+  assert.deepEqual(persisted.get('records'), records);
+  assert.equal(saver.hasPending, false);
 });

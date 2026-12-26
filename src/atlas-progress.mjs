@@ -17,3 +17,24 @@ export function cleanAtlasProgress(records, career, stages, bikes) {
   }
   return {records: cleanRecords, career: cleanCareer};
 }
+
+// Retry only failed keys. Values retain their live references so a retry writes
+// the latest in-memory progress, not a stale copy of the failed attempt.
+export function createAtlasSaver(write) {
+  const pending = new Map();
+  function save(key, value) {
+    try {
+      write(key, JSON.stringify(value));
+      pending.delete(key);
+    } catch {
+      pending.set(key, value);
+    }
+  }
+  return {
+    save,
+    retry() {
+      for (const [key, value] of [...pending]) save(key, value);
+    },
+    get hasPending() { return pending.size > 0; }
+  };
+}
