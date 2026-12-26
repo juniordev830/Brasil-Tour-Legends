@@ -123,7 +123,7 @@ flowchart TD
     Home -->|"abre atlas"| Page
     Atlas -->|"avança ou pausa corrida"| Physics
     Atlas -->|"desenha corrida"| Render
-    Atlas -->|"valida e salva recordes<br/>src/atlas-progress.mjs"| Store
+    Atlas -->|"valida, salva e reabre gravações pendentes<br/>src/atlas-progress.mjs"| Store
     Copa -->|"salva campeonato"| Store
     LegacyGame -->|"salva partida histórica"| Store
     Atlas -.->|"registra se disponível"| Worker
@@ -147,7 +147,7 @@ O [atlas](atlas.html) cria a pista a partir dos [dados das etapas](data/) e
 atualiza o [renderizador](src/renderer.mjs) com o estado da
 [simulação](src/physics.mjs). O [modo tático](copa.html) é independente.
 Recordes ficam no navegador; o [service worker](sw.js) guarda arquivos e
-etapas já visitadas para uso offline. O cache v35 substitui os arquivos estáticos da v34 sem descartar etapas válidas já guardadas.
+etapas já visitadas para uso offline. O cache v38 atualiza os arquivos estáticos sem descartar etapas válidas já guardadas.
 
 O [protótipo histórico de estrada](legacy-tour.html) é uma experiência separada, disponível pelo navegador com os arquivos do repositório servidos online; não integra o APK nem o cache offline da PWA. A cena opcional WebGL 2 libera a interface tática se o renderizador falhar. A retomada de uma partida histórica verifica a consistência do arquivo salvo e preserva o valor anterior até o jogador escolher iniciar uma nova partida.
 
@@ -168,6 +168,8 @@ node --test
 - [Validação](docs/validacao.md) · Cenários testados e medições publicadas.
 
 O código usa a [licença MIT](LICENSE). Cartografia, elevação e fotografias têm [créditos e licenças próprios](docs/geografia.md#fontes-e-licenças).
+
+O atlas 3D exibe um aviso se uma gravação local de configurações, recordes ou carreira falhar. O botão de nova tentativa grava apenas as chaves pendentes; o aviso permanece enquanto alguma gravação não for confirmada. Não recarregue a página enquanto houver dados pendentes. O armazenamento depende da disponibilidade do navegador e não sincroniza abas ou dispositivos. `node tests/atlas-storage-browser.mjs` verifica o aviso, a continuidade da partida e a recuperação no perfil Pixel 7 emulado (renderizador substituído).
 
 O teste `node tests/atlas-focus-browser.mjs` verifica a pausa por perda de foco e a liberação de um toque em andamento no perfil Pixel 7 emulado, substituindo apenas o renderizador para executar sem WebGL; a retomada exige **Continuar**.
 

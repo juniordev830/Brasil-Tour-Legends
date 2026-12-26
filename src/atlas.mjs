@@ -4,7 +4,7 @@ import { bikes, canSupply, createRace, ranking, riders, rivals, supply, teams, t
 import { photos } from '../data/photos.mjs';
 import { colors } from '../data/colors.mjs';
 import { languages, translate } from './strings.mjs';
-import { cleanAtlasProgress } from './atlas-progress.mjs';
+import { cleanAtlasProgress, createAtlasSaver } from './atlas-progress.mjs';
 
 const $ = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -45,9 +45,21 @@ function read(key) {
   }
   catch { return {}; }
 }
+const saver = createAtlasSaver((key, value) => localStorage.setItem(key, value));
+function showStorageWarning() {
+  for (const view of ['atlas', 'race']) {
+    $(view + '-storage-recovery').hidden = !saver.hasPending;
+    setTextIfChanged($(view + '-storage-warning'), saver.hasPending ? text('storageWarning') : '');
+  }
+}
 function save(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); }
-  catch { /* Disabled storage leaves the current race playable. */ }
+  saver.save(key, value);
+  showStorageWarning();
+}
+function retrySaves() {
+  saver.retry();
+  showStorageWarning();
+  if (!saver.hasPending) $(race ? 'exit' : 'launch').focus({preventScroll: true});
 }
 
 const settings = read(settingsKey);
@@ -100,6 +112,7 @@ function applyLanguage() {
   for (const el of document.querySelectorAll('[data-aria-msg]')) {
     el.setAttribute('aria-label', text(el.dataset.ariaMsg));
   }
+  showStorageWarning();
   setupSelect('bike', translatedOptions(Object.keys(bikes)), settings.bike);
   setupSelect('team', Object.entries(teams).map(([id, v]) => [id, v.name]), settings.team);
   setupSelect('rider', Object.entries(riders).map(([id, v]) => [id, v.name]), settings.rider);
@@ -127,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v37'))
+        void worker.then(registration => registration && caches.open('bcl-v38'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -534,6 +547,8 @@ for (const id of ['bike', 'team', 'rider', 'tires', 'quality', 'camera']) {
     showBest();
   });
 }
+$('atlas-save-retry').onclick = retrySaves;
+$('race-save-retry').onclick = retrySaves;
 $('launch').onclick = launch;
 $('exit').onclick = exit;
 document.querySelector('.masthead a[href="#atlas"]').addEventListener('click', () => {
