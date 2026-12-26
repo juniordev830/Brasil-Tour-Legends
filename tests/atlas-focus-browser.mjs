@@ -49,7 +49,26 @@ try {
   await page.locator('#pause').tap();
   assert.equal(await page.locator('#pause').innerText(), 'Pausar');
   await page.waitForFunction(prior => document.querySelector('#hud-time').textContent !== prior, pausedClock);
-  console.log('PASS: Pixel 7 emulation (renderer substituted), focus loss while visible pauses clock and releases touch; explicit resume');
+  // Accidental exit must not discard an active race; resume stays explicit.
+  let confirmation = '';
+  page.once('dialog', async dialog => { confirmation = dialog.message(); await dialog.dismiss(); });
+  await page.locator('#exit').tap();
+  assert.match(confirmation, /corrida/i);
+  assert.equal(await page.locator('#race-canvas').isVisible(), true);
+  assert.equal(await page.locator('#pause').innerText(), 'Continuar');
+  const retainedClock = await page.locator('#hud-time').innerText();
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('#hud-time').innerText(), retainedClock);
+  await page.locator('#pause').tap();
+  await page.waitForFunction(prior => document.querySelector('#hud-time').textContent !== prior, retainedClock);
+  // Other links in the header must not silently abandon the race either.
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.getByRole('link', {name:'Explorar etapas'}).tap();
+  assert.equal(await page.locator('#race-canvas').isVisible(), true);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#exit').tap();
+  assert.equal(await page.locator('#atlas').isVisible(), true);
+  console.log('PASS: Pixel 7 emulation (renderer substituted), focus loss pauses clock and releases touch; explicit resume; cancel/confirm race exit');
 } finally {
   await browser?.close();
   await new Promise(done => server.close(done));

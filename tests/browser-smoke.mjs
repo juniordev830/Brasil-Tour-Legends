@@ -37,6 +37,8 @@ const chromiumArgs = ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', 
 const browser = await chromium.launch({ executablePath: process.env.BCL_CHROMIUM || undefined, args: chromiumArgs });
 const issues = [];
 async function watch(page) {
+  // Existing navigation cases intentionally abandon the active race.
+  page.on('dialog', dialog => dialog.accept());
   page.on('pageerror', error => issues.push(error.message));
   page.on('console', message => { if (message.type() === 'error') issues.push(`${message.text()} ${message.location().url}`); });
   page.on('requestfailed', request => issues.push(`${request.failure().errorText} ${request.url()}`));

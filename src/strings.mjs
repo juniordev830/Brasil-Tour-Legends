@@ -23,6 +23,7 @@ const rows = {
   team: ['Equipe','Team','Equipo'], rider: ['Ciclista','Rider','Ciclista'],
   tires: ['Pneus','Tyres','Neumáticos'], quality: ['Qualidade gráfica','Graphics quality','Calidad gráfica'],
   launch: ['Largar em 3D','Start 3D race','Iniciar carrera 3D'], exit: ['Voltar ao atlas','Back to the atlas','Volver al atlas'],
+  abandonRace: ['Sair da corrida? O progresso desta etapa ainda não foi salvo.', 'Leave the race? Progress for this stage has not been saved yet.', '¿Salir de la carrera? El progreso de esta etapa aún no se ha guardado.'],
   camera: ['Câmera','Camera','Cámara'], pause: ['Pausar','Pause','Pausa'], resume: ['Continuar','Resume','Continuar'],
   controls: ['W/↑ pedalar · S/↓ frear · A/D virar · Shift sprint · F água · G alimento · C câmera · Esc pausa',
     'W/↑ pedal · S/↓ brake · A/D steer · Shift sprint · F water · G food · C camera · Esc pause',

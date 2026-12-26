@@ -140,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v38'))
+        void worker.then(registration => registration && caches.open('bcl-v39'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -550,10 +550,23 @@ for (const id of ['bike', 'team', 'rider', 'tires', 'quality', 'camera']) {
 $('atlas-save-retry').onclick = retrySaves;
 $('race-save-retry').onclick = retrySaves;
 $('launch').onclick = launch;
-$('exit').onclick = exit;
-document.querySelector('.masthead a[href="#atlas"]').addEventListener('click', () => {
-  if (race) exit();
-});
+function confirmExit() {
+  // A completed race can still be awaiting its final results and record save.
+  if (!race || race.elapsed === 0 || !$('results').hidden || playingReplay) return true;
+  if (race.playerFinish === null && !race.paused) setPaused(true);
+  return window.confirm(text('abandonRace'));
+}
+$('exit').onclick = () => { if (confirmExit()) exit(); };
+for (const link of document.querySelectorAll('.masthead a')) {
+  link.addEventListener('click', event => {
+    if (!race || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!confirmExit()) {
+      event.preventDefault();
+      return;
+    }
+    if (link.getAttribute('href') === '#atlas') exit();
+  });
+}
 $('restart').onclick = launch;
 $('pause').onclick = event => {
   if (playingReplay) {

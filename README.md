@@ -63,6 +63,8 @@ Em Genipabu, a areia compactada da pista tem bordas mais escuras que as dunas ao
 
 Ao perder o foco da janela, trocar de aba ou colocar o jogo em segundo plano, a corrida 3D em andamento pausa e solta os comandos pressionados. Ao voltar, toque em **Continuar** para retomar do mesmo ponto; o tempo em segundo plano não entra na corrida.
 
+O botão **Voltar ao atlas** e os links do cabeçalho pedem confirmação antes de abandonar uma corrida iniciada que ainda não exibiu os resultados. Ao cancelar, a corrida ativa permanece pausada para evitar comandos ou passagem de tempo involuntários; toque em **Continuar**. A proteção é da navegação interna, não cobre fechar a aba ou o aplicativo.
+
 O painel da prova mostra velocidade, posição, inclinação, clima, energia e hidratação. Subidas, chuva, vácuo e desgaste afetam a pilotagem ou o esforço. Há sete câmeras, incluindo primeira pessoa, terceira pessoa e drone.
 
 ## Jogar no Android
