@@ -85,13 +85,20 @@ try {
   } finally {
     await page.keyboard.up('w');
   }
+  const heading = page.locator('#results h3');
+  assert.equal(await heading.evaluate(element => document.activeElement === element), true, 'Completion must move focus to the result heading');
+  // The page uses smooth scrolling; wait for the heading to enter the viewport.
+  await page.waitForFunction(() => {
+    const bounds = document.querySelector('#results h3').getBoundingClientRect();
+    return bounds.top >= 0 && bounds.bottom <= innerHeight;
+  });
   await page.locator('#exit').tap();
   assert.equal(await stateProgress.innerText(), 'Etapas completadas: 2/7');
   assert.equal(await page.locator('#stage-list .stage-completion:visible').count(), 2);
   assert.match(await page.locator('#stage-list [data-stage="rn-01"]').innerText(), /Etapa completada/);
   assert.match(await page.locator('#career3d-summary').textContent(), /^2\/189/);
   assert.deepEqual(errors, []);
-  console.log('PASS: Chromium mobile (renderer substitute and accelerated synthetic clock), validated career progress visible by state, PT/EN/ES, narrow layout, newly completed race updates count without reload.');
+  console.log('PASS: Chromium mobile (renderer substitute and accelerated synthetic clock), validated career progress visible by state, PT/EN/ES, narrow layout, newly completed race focuses and reveals results and updates count without reload.');
 } finally {
   await browser?.close();
   await new Promise(done => server.close(done));
