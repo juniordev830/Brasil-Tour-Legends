@@ -140,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v41'))
+        void worker.then(registration => registration && caches.open('bcl-v42'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -638,6 +638,10 @@ document.addEventListener('keyup', e => {
 });
 function pauseForInterruption() {
   clearControls();
+  if (playingReplay) {
+    endReplay(true);
+    return;
+  }
   if (race && !race.paused && race.playerFinish === null) setPaused(true);
 }
 window.addEventListener('blur', pauseForInterruption);

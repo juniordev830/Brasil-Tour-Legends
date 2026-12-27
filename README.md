@@ -61,7 +61,7 @@ Os pórticos de largada, apoio e chegada seguem o idioma escolhido ao iniciar a 
 
 Em Genipabu, a areia compactada da pista tem bordas mais escuras que as dunas ao redor, também no modo Leve.
 
-Ao perder o foco da janela, trocar de aba ou colocar o jogo em segundo plano, a corrida 3D em andamento pausa e solta os comandos pressionados. Ao voltar, toque em **Continuar** para retomar do mesmo ponto; o tempo em segundo plano não entra na corrida.
+Ao perder o foco da janela, trocar de aba ou colocar o jogo em segundo plano, a corrida 3D em andamento pausa e solta os comandos pressionados. Ao voltar, toque em **Continuar** para retomar do mesmo ponto; o tempo em segundo plano não entra na corrida. Se estiver assistindo ao replay, a interrupção encerra a reprodução e devolve os resultados já salvos; selecione **Assistir ao replay** para assistir novamente.
 
 O botão **Voltar ao atlas** e os links do cabeçalho pedem confirmação antes de abandonar uma corrida iniciada que ainda não exibiu os resultados. Ao cancelar, a corrida ativa permanece pausada para evitar comandos ou passagem de tempo involuntários; toque em **Continuar**. A proteção é da navegação interna, não cobre fechar a aba ou o aplicativo.
 
@@ -128,7 +128,7 @@ flowchart TD
     end
     Home -->|"abre atlas"| Page
     Atlas -->|"avança ou pausa corrida"| Physics
-    Atlas -->|"exibe e focaliza o resultado final"| Page
+    Atlas -->|"exibe resultado final e o restaura ao interromper replay"| Page
     Atlas -->|"desenha corrida"| Render
     Atlas -->|"valida, salva e reabre gravações pendentes<br/>src/atlas-progress.mjs"| Store
     Copa -->|"salva campeonato"| Store

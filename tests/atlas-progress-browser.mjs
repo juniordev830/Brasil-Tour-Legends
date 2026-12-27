@@ -92,13 +92,35 @@ try {
     const bounds = document.querySelector('#results h3').getBoundingClientRect();
     return bounds.top >= 0 && bounds.bottom <= innerHeight;
   });
+  // An interrupted replay must return to the saved results rather than
+  // running the replay while the window is no longer active.
+  const savedProgress = await page.evaluate(() => [localStorage.getItem('bcl-atlas-career-v1'), localStorage.getItem('bcl-atlas-records-v1')]);
+  await page.locator('#replay').tap();
+  assert.equal(await page.locator('#results').isVisible(), false);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  assert.equal(await page.locator('#results').isVisible(), true);
+  assert.equal(await page.locator('#replay').evaluate(el => document.activeElement === el), true);
+  assert.equal(await page.locator('#pause').isDisabled(), true);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  assert.equal(await page.locator('#results').isVisible(), true);
+  await page.locator('#replay').tap();
+  assert.equal(await page.locator('#results').isVisible(), false);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', {configurable:true, value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  assert.equal(await page.locator('#results').isVisible(), true);
+  assert.equal(await page.locator('#pause').isDisabled(), true);
+  assert.deepEqual(await page.evaluate(() => [localStorage.getItem('bcl-atlas-career-v1'), localStorage.getItem('bcl-atlas-records-v1')]), savedProgress);
   await page.locator('#exit').tap();
   assert.equal(await stateProgress.innerText(), 'Etapas completadas: 2/7');
   assert.equal(await page.locator('#stage-list .stage-completion:visible').count(), 2);
   assert.match(await page.locator('#stage-list [data-stage="rn-01"]').innerText(), /Etapa completada/);
   assert.match(await page.locator('#career3d-summary').textContent(), /^2\/189/);
   assert.deepEqual(errors, []);
-  console.log('PASS: Chromium mobile (renderer substitute and accelerated synthetic clock), validated career progress visible by state, PT/EN/ES, narrow layout, newly completed race focuses and reveals results and updates count without reload.');
+  console.log('PASS: Chromium mobile (renderer substitute and accelerated synthetic clock), validated career progress visible by state, PT/EN/ES, narrow layout, newly completed race focuses and reveals results and updates count without reload; blur and hidden replay interruption restore results without altering saved progress.');
 } finally {
   await browser?.close();
   await new Promise(done => server.close(done));
