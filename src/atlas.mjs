@@ -140,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v43'))
+        void worker.then(registration => registration && caches.open('bcl-v44'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -583,7 +583,7 @@ function confirmExit() {
   return window.confirm(text('abandonRace'));
 }
 $('exit').onclick = () => { if (confirmExit()) exit(); };
-for (const link of document.querySelectorAll('.masthead a')) {
+for (const link of document.querySelectorAll('.masthead a, .footer a')) {
   link.addEventListener('click', event => {
     if (!race || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (!confirmExit()) {
