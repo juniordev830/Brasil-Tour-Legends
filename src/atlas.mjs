@@ -140,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v42'))
+        void worker.then(registration => registration && caches.open('bcl-v43'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -617,9 +617,13 @@ $('replay').onclick = () => {
   $('viewport').focus();
 };
 document.addEventListener('keydown', e => {
-  if (playingReplay && e.code === 'Escape' && !e.repeat && !e.defaultPrevented && e.target.tagName !== 'SELECT') {
+  // Escape also works when focus stays on a race button. Let native
+  // form fields handle Escape themselves (for example, an open camera selector).
+  if (race && e.code === 'Escape' && !e.repeat && !e.defaultPrevented &&
+      !/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) {
     e.preventDefault();
-    endReplay(true);
+    if (playingReplay) endReplay(true);
+    else togglePause();
     return;
   }
   if (!race || /SELECT|INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)) return;
@@ -627,7 +631,6 @@ document.addEventListener('keydown', e => {
     if (!race.paused && !e.repeat) setControl(keyMap[e.code], e.code, true);
     e.preventDefault();
   } else if (!e.repeat) {
-    if (e.code === 'Escape') togglePause();
     if (e.code === 'KeyC') cycleCamera();
     if (e.code === 'KeyF') supply(race, 'drink');
     if (e.code === 'KeyG') supply(race, 'eat');

@@ -49,6 +49,24 @@ try {
   await page.locator('#pause').tap();
   assert.equal(await page.locator('#pause').innerText(), 'Pausar');
   await page.waitForFunction(prior => document.querySelector('#hud-time').textContent !== prior, pausedClock);
+  // Keyboard escape must work when focus remains on a race button.
+  await page.locator('#exit').focus();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#pause').innerText(), 'Continuar');
+  assert.equal(await page.locator('#exit').evaluate(el => document.activeElement === el), true);
+  // A repeated keydown should not flip pause state back.
+  await page.locator('#exit').dispatchEvent('keydown', {code:'Escape', key:'Escape', repeat:true});
+  assert.equal(await page.locator('#pause').innerText(), 'Continuar');
+  const keyboardClock = await page.locator('#hud-time').innerText();
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('#hud-time').innerText(), keyboardClock);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#pause').innerText(), 'Pausar');
+  await page.waitForFunction(prior => document.querySelector('#hud-time').textContent !== prior, keyboardClock);
+  // An open selector can use Escape natively without pausing the race.
+  await page.locator('#camera').focus();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#pause').innerText(), 'Pausar');
   // Accidental exit must not discard an active race; resume stays explicit.
   let confirmation = '';
   page.once('dialog', async dialog => { confirmation = dialog.message(); await dialog.dismiss(); });
@@ -68,7 +86,7 @@ try {
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#exit').tap();
   assert.equal(await page.locator('#atlas').isVisible(), true);
-  console.log('PASS: Pixel 7 emulation (renderer substituted), focus loss pauses clock and releases touch; explicit resume; cancel/confirm race exit');
+  console.log('PASS: Pixel 7 emulation (renderer substituted), focus loss pauses clock and releases touch; keyboard Escape with button focus; explicit resume; cancel/confirm race exit');
 } finally {
   await browser?.close();
   await new Promise(done => server.close(done));
