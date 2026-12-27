@@ -83,6 +83,14 @@ try {
   page.once('dialog', dialog => dialog.dismiss());
   await page.getByRole('link', {name:'Explorar etapas'}).tap();
   assert.equal(await page.locator('#race-canvas').isVisible(), true);
+  // The same-tab data/credits link in the footer must not discard a race.
+  let footerConfirmation = '';
+  page.once('dialog', async dialog => { footerConfirmation = dialog.message(); await dialog.dismiss(); });
+  const raceUrl = page.url();
+  await page.locator('.footer a').tap();
+  assert.match(footerConfirmation, /corrida/i);
+  assert.equal(page.url(), raceUrl);
+  assert.equal(await page.locator('#race-canvas').isVisible(), true);
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#exit').tap();
   assert.equal(await page.locator('#atlas').isVisible(), true);
