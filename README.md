@@ -51,7 +51,7 @@ O [guia de desenvolvimento](docs/desenvolvimento.md#rodar-no-github-codespaces) 
 | Trocar a câmera | `C` ou menu de câmeras | Menu **Câmera** |
 | Pausar e retomar | `Esc` (inclusive com foco em um botão da corrida) ou botão de pausa | **Pausar** e **Continuar** |
 
-Na tela de toque, o botão fica claro e ganha um contorno interno enquanto o comando está ativo, sem mudar de posição. Com um teclado conectado, mantenha Espaço ou Enter pressionado sobre um botão de toque em foco para ativá-lo; soltar a tecla ou mudar o foco libera o comando do teclado independentemente do toque.
+Na tela de toque, o botão fica claro e ganha um contorno interno enquanto o comando está ativo, sem mudar de posição. Com um teclado conectado, mantenha Espaço ou Enter pressionado sobre um botão de toque em foco para ativá-lo; soltar a tecla ou mudar o foco libera o comando do teclado independentemente do toque. Os atalhos da corrida (W, setas, C, F e G, entre outros) continuam disponíveis quando um botão está em foco, sem interceptar as teclas dos seletores ou combinações com Ctrl, Alt e Meta.
 
 No celular deitado com pouca altura, o painel mostra velocidade, posição, distância, tempo, energia e hidratação para deixar mais pista visível.
 
@@ -127,7 +127,7 @@ flowchart TD
         Worker("<b>Cache para uso offline</b><br/>sw.js")
     end
     Home -->|"abre atlas"| Page
-    Atlas -->|"avança ou pausa corrida; confirma saída (inclusive créditos)"| Physics
+    Atlas -->|"avança ou pausa corrida; atalhos com botão em foco; confirma saída"| Physics
     Atlas -->|"exibe resultado final e o restaura ao interromper replay"| Page
     Atlas -->|"desenha corrida"| Render
     Atlas -->|"valida, salva e reabre gravações pendentes<br/>src/atlas-progress.mjs"| Store
@@ -178,7 +178,7 @@ O código usa a [licença MIT](LICENSE). Cartografia, elevação e fotografias t
 
 O atlas 3D exibe um aviso se uma gravação local de configurações, recordes ou carreira falhar. O botão de nova tentativa grava apenas as chaves pendentes; o aviso permanece enquanto alguma gravação não for confirmada. Não recarregue a página enquanto houver dados pendentes. O armazenamento depende da disponibilidade do navegador e não sincroniza abas ou dispositivos. `node tests/atlas-storage-browser.mjs` verifica o aviso, a continuidade da partida e a recuperação no perfil Pixel 7 emulado (renderizador substituído).
 
-O teste `node tests/atlas-focus-browser.mjs` verifica a pausa por perda de foco e a liberação de um toque em andamento e a pausa/retomada via Esc com foco em um botão, no perfil Pixel 7 emulado, substituindo apenas o renderizador para executar sem WebGL; a retomada exige **Continuar**. Durante uma corrida em andamento, os links de navegação do cabeçalho e de dados/créditos do rodapé pedem confirmação antes de abandonar a partida; cancelar preserva a corrida pausada.
+O teste `node tests/atlas-focus-browser.mjs` verifica a pausa por perda de foco e a liberação de um toque em andamento, os atalhos de corrida com foco em botão sem interferir nos seletores ou atalhos do navegador, e a pausa/retomada via Esc, no perfil Pixel 7 emulado, substituindo apenas o renderizador para executar sem WebGL; a retomada exige **Continuar**. Durante uma corrida em andamento, os links de navegação do cabeçalho e de dados/créditos do rodapé pedem confirmação antes de abandonar a partida; cancelar preserva a corrida pausada.
 
 Para verificar a recuperação de recordes 3D com entradas locais sintéticas, execute `node tests/atlas-progress-browser.mjs` com Playwright instalado. O teste usa Chromium com perfil Pixel 7 emulado, verifica o progresso por estado em português, inglês e espanhol e completa uma etapa usando relógio de simulação acelerado e renderizador substituído. Não comprova WebGL, desempenho gráfico ou dispositivo Android físico.
 
