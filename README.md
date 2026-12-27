@@ -51,7 +51,7 @@ O [guia de desenvolvimento](docs/desenvolvimento.md#rodar-no-github-codespaces) 
 | Trocar a câmera | `C` ou menu de câmeras | Menu **Câmera** |
 | Pausar e retomar | `Esc` (inclusive com foco em um botão da corrida) ou botão de pausa | **Pausar** e **Continuar** |
 
-Na tela de toque, o botão fica claro e ganha um contorno interno enquanto o comando está ativo, sem mudar de posição.
+Na tela de toque, o botão fica claro e ganha um contorno interno enquanto o comando está ativo, sem mudar de posição. Com um teclado conectado, mantenha Espaço ou Enter pressionado sobre um botão de toque em foco para ativá-lo; soltar a tecla ou mudar o foco libera o comando do teclado independentemente do toque.
 
 No celular deitado com pouca altura, o painel mostra velocidade, posição, distância, tempo, energia e hidratação para deixar mais pista visível.
 

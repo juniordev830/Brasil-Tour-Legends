@@ -31,6 +31,20 @@ try {
   await page.locator('#launch').tap();
   await page.locator('#race-canvas[data-triangles]').waitFor();
   const pedal = page.locator('[data-control="pedal"]');
+  // A focused touch control must also be usable with a connected keyboard.
+  await pedal.focus();
+  await page.keyboard.down('Space');
+  assert.equal(await pedal.getAttribute('data-active'), '', 'Space activates focused pedal');
+  await page.waitForFunction(() => Number.parseInt(document.getElementById('hud-speed').textContent) >= 2);
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Space');
+  assert.equal(await pedal.getAttribute('data-active'), '', 'releasing one key preserves the other');
+  await page.keyboard.up('Enter');
+  assert.equal(await pedal.getAttribute('data-active'), null);
+  await page.keyboard.down('Space');
+  await page.locator('#pause').focus();
+  assert.equal(await pedal.getAttribute('data-active'), null, 'moving focus releases keyboard control');
+  await page.keyboard.up('Space');
   const bounds = await pedal.boundingBox();
   const client = await context.newCDPSession(page);
   await client.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x:bounds.x+bounds.width/2, y:bounds.y+bounds.height/2}]});
@@ -94,7 +108,7 @@ try {
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#exit').tap();
   assert.equal(await page.locator('#atlas').isVisible(), true);
-  console.log('PASS: Pixel 7 emulation (renderer substituted), focus loss pauses clock and releases touch; keyboard Escape with button focus; explicit resume; cancel/confirm race exit');
+  console.log('PASS: Pixel 7 emulation (renderer substituted), focus loss pauses clock and releases touch; keyboard Escape with button focus; focused touch controls support keyboard holds; explicit resume; cancel/confirm race exit');
 } finally {
   await browser?.close();
   await new Promise(done => server.close(done));

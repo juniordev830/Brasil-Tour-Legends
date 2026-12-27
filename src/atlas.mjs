@@ -140,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v44'))
+        void worker.then(registration => registration && caches.open('bcl-v45'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -659,6 +659,23 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 for (const [key, button] of touchButtons) {
+  // Connected keyboards can hold a focused touch control. Keep each key
+  // independent from pointer and viewport inputs, and release on focus loss.
+  const activationKeys = ['Space', 'Enter', 'NumpadEnter'];
+  const sourceFor = code => 'button:' + code;
+  button.addEventListener('keydown', e => {
+    if (!activationKeys.includes(e.code)) return;
+    e.preventDefault();
+    if (race && !button.disabled && !e.repeat) setControl(key, sourceFor(e.code), true);
+  });
+  button.addEventListener('keyup', e => {
+    if (!activationKeys.includes(e.code)) return;
+    e.preventDefault();
+    setControl(key, sourceFor(e.code), false);
+  });
+  button.addEventListener('blur', () => {
+    for (const code of activationKeys) setControl(key, sourceFor(code), false);
+  });
   // Android may open a context menu during a sustained press.
   button.addEventListener('contextmenu', e => e.preventDefault());
   button.addEventListener('pointerdown', e => {
