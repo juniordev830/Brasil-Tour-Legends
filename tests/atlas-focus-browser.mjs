@@ -31,8 +31,42 @@ try {
   await page.locator('#launch').tap();
   await page.locator('#race-canvas[data-triangles]').waitFor();
   const pedal = page.locator('[data-control="pedal"]');
+  // Standard race shortcuts should work with focus on ordinary buttons,
+  // while native form controls and modified browser shortcuts stay untouched.
+  await page.locator('#pause').focus();
+  await page.keyboard.down('w');
+  assert.equal(await pedal.getAttribute('data-active'), '', 'W activates pedal with pause button focused');
+  await page.keyboard.up('w');
+  assert.equal(await pedal.getAttribute('data-active'), null);
+  await page.locator('#camera').focus();
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('[data-control="brake"]').getAttribute('data-active'), null, 'camera selector handles its own arrows');
+  // Synthetic events avoid executing actual browser or system shortcuts.
+  await page.locator('#viewport').focus();
+  for (const modifier of ['ctrlKey', 'altKey', 'metaKey']) {
+    const prevented = await page.locator('#viewport').evaluate((el, modifier) => {
+      const event = new KeyboardEvent('keydown', {
+        code:'KeyW', key:'w', bubbles:true, cancelable:true, [modifier]:true
+      });
+      el.dispatchEvent(event);
+      return event.defaultPrevented;
+    }, modifier);
+    assert.equal(prevented, false, modifier + ' shortcut stays native');
+    assert.equal(await pedal.getAttribute('data-active'), null, modifier + ' does not pedal');
+  }
   // A focused touch control must also be usable with a connected keyboard.
   await pedal.focus();
+  for (const code of ['Space', 'Enter']) {
+    const prevented = await pedal.evaluate((el, code) => ['keydown','keyup'].map(type => {
+      const event = new KeyboardEvent(type, {
+        code, key:code === 'Space' ? ' ' : 'Enter', bubbles:true, cancelable:true, ctrlKey:true
+      });
+      el.dispatchEvent(event);
+      return event.defaultPrevented;
+    }), code);
+    assert.deepEqual(prevented, [false, false], 'modified activation stays native');
+    assert.equal(await pedal.getAttribute('data-active'), null);
+  }
   await page.keyboard.down('Space');
   assert.equal(await pedal.getAttribute('data-active'), '', 'Space activates focused pedal');
   await page.waitForFunction(() => Number.parseInt(document.getElementById('hud-speed').textContent) >= 2);
@@ -108,7 +142,7 @@ try {
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#exit').tap();
   assert.equal(await page.locator('#atlas').isVisible(), true);
-  console.log('PASS: Pixel 7 emulation (renderer substituted), focus loss pauses clock and releases touch; keyboard Escape with button focus; focused touch controls support keyboard holds; explicit resume; cancel/confirm race exit');
+  console.log('PASS: Pixel 7 emulation (renderer substituted), focus loss pauses clock and releases touch; keyboard Escape and race shortcuts with button focus; native form and modified shortcuts preserved; focused touch controls support keyboard holds; explicit resume; cancel/confirm race exit');
 } finally {
   await browser?.close();
   await new Promise(done => server.close(done));

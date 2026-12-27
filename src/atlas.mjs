@@ -140,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v45'))
+        void worker.then(registration => registration && caches.open('bcl-v46'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -617,16 +617,19 @@ $('replay').onclick = () => {
   $('viewport').focus();
 };
 document.addEventListener('keydown', e => {
+  // Leave browser shortcuts and editable/select fields to their native
+  // handlers. Ordinary buttons still permit the standard race shortcuts;
+  // their Space/Enter activation is handled separately.
+  if (!race || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
+      /^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return;
   // Escape also works when focus stays on a race button. Let native
   // form fields handle Escape themselves (for example, an open camera selector).
-  if (race && e.code === 'Escape' && !e.repeat && !e.defaultPrevented &&
-      !/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) {
+  if (e.code === 'Escape' && !e.repeat) {
     e.preventDefault();
     if (playingReplay) endReplay(true);
     else togglePause();
     return;
   }
-  if (!race || /SELECT|INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)) return;
   if (Object.hasOwn(keyMap, e.code)) {
     if (!race.paused && !e.repeat) setControl(keyMap[e.code], e.code, true);
     e.preventDefault();
@@ -664,13 +667,13 @@ for (const [key, button] of touchButtons) {
   const activationKeys = ['Space', 'Enter', 'NumpadEnter'];
   const sourceFor = code => 'button:' + code;
   button.addEventListener('keydown', e => {
-    if (!activationKeys.includes(e.code)) return;
+    if (!activationKeys.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
     if (race && !button.disabled && !e.repeat) setControl(key, sourceFor(e.code), true);
   });
   button.addEventListener('keyup', e => {
     if (!activationKeys.includes(e.code)) return;
-    e.preventDefault();
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
     setControl(key, sourceFor(e.code), false);
   });
   button.addEventListener('blur', () => {
