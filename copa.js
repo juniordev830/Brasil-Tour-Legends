@@ -32,8 +32,10 @@
  function render(){
   const warning=$("storage-warning");warning.textContent=storageWarning;warning.hidden=!storageWarning;
   const e=MTB.events.find(v=>v.uf===selected);
-  $("events").replaceChildren();
-  MTB.events.filter(v=>!$("region").value||v.region===$("region").value).forEach(v=>{const b=add($("events"),"button",v.uf+" · "+v.name);b.type="button";b.setAttribute("aria-pressed",String(v.uf===selected));b.onclick=()=>{if(v.uf===selected)return;if(state&&!state.done&&!confirm("Abandonar o evento em andamento?"))return;selected=v.uf;state=null;actions=[];save();render();};});
+  const eventList=$("events");
+  const focusUf=document.activeElement?.parentElement===eventList?document.activeElement.dataset.uf:null;
+  eventList.replaceChildren();
+  MTB.events.filter(v=>!$("region").value||v.region===$("region").value).forEach(v=>{const b=add($("events"),"button",v.uf+" · "+v.name);b.type="button";b.dataset.uf=v.uf;b.setAttribute("aria-pressed",String(v.uf===selected));b.onclick=()=>{if(v.uf===selected)return;if(state&&!state.done&&!confirm("Abandonar o evento em andamento?"))return;selected=v.uf;state=null;actions=[];save();render();};if(v.uf===focusUf)b.focus({preventScroll:true});});
   const atlas = $("current-atlas");
   if (atlas) atlas.href = state ? "atlas.html?stage=" + e.uf.toLowerCase() + "-0" + (state.stage + 1) + "#atlas" : "atlas.html?uf=" + e.uf + "#atlas";
   $("event-title").textContent=e.name+" · "+e.base;$("event-desc").textContent=e.terrain+" · circuito fictício"+(recovered?" · Partida salva inválida; recordes válidos preservados.":"");

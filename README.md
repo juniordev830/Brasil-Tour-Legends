@@ -85,6 +85,10 @@ A configuração de qualidade altera resolução, distância de desenho, densida
 
 O mapa cobre os **26 estados e o Distrito Federal**, com **sete etapas por UF**. O atlas mostra limites estaduais, imagem de satélite e perfis de elevação. As sete etapas do Rio Grande do Norte incluem traçados de referência, entre eles Atlântico e Falésias, Dunas de Genipabu e Sol do Seridó. As corridas usam pistas adaptadas e mais curtas que os corredores de referência. [Origem dos dados, método e licenças](docs/geografia.md).
 
+No painel do mapa, o progresso nacional mostra etapas concluídas sobre o total do calendário; o seletor de UF exibe a contagem por estado antes do nome, inclusive em tela estreita. A contagem usa somente carreira 3D validada, atualiza após cada chegada e preserva a seleção, sem gravações extras.
+
+No catálogo, **Primeira etapa pendente** seleciona a primeira etapa ainda não concluída da UF atual, na ordem do calendário, mantendo o foco no botão da etapa escolhida. Fica indisponível quando todas as etapas da UF estão completas ou durante o carregamento da corrida. Não inicia a corrida nem altera recordes; marcas de tempo isoladas por bicicleta não contam como conclusão de carreira.
+
 A interface do atlas está disponível em português, inglês e espanhol. Nomes de etapas e descrições culturais permanecem em português.
 
 ## Arquitetura em um mapa
@@ -96,7 +100,7 @@ Mapa de componentes no estilo GitDiagram, renderizado nativamente pelo GitHub.
 flowchart TD
     subgraph T["CAMPEONATO TÁTICO"]
         Home("<b>Página do campeonato</b><br/>index.html")
-        Copa("<b>Interface tática</b><br/>copa.js")
+        Copa("<b>Interface tática</b><br/>Seleção com foco preservado · copa.js")
         MTB("<b>Regras e eventos MTB</b><br/>mtb.js")
         Home -->|"carrega"| Copa
         Copa -->|"executa as táticas"| MTB
@@ -106,7 +110,7 @@ flowchart TD
         Atlas("<b>Interface do atlas</b><br/>src/atlas.mjs")
         Routes("<b>Catálogo e perfis</b><br/>data/")
         Page -->|"carrega"| Atlas
-        Atlas -->|"lê etapas e perfis"| Routes
+        Atlas -->|"lê etapas e perfis; seleciona primeira pendente; conta progresso nacional"| Routes
     end
     subgraph E["MOTOR DA CORRIDA 3D"]
         Physics("<b>Simulação da corrida</b><br/>src/physics.mjs")
@@ -128,7 +132,7 @@ flowchart TD
     end
     Home -->|"abre atlas"| Page
     Atlas -->|"avança ou pausa corrida; atalhos com botão em foco; confirma saída"| Physics
-    Atlas -->|"exibe resultado final e o restaura ao interromper replay"| Page
+    Atlas -->|"atualiza progresso do trecho e resultado final"| Page
     Atlas -->|"desenha corrida"| Render
     Atlas -->|"valida, salva e reabre gravações pendentes<br/>src/atlas-progress.mjs"| Store
     Copa -->|"salva campeonato"| Store
@@ -178,11 +182,13 @@ O código usa a [licença MIT](LICENSE). Cartografia, elevação e fotografias t
 
 O atlas 3D exibe um aviso se uma gravação local de configurações, recordes ou carreira falhar. O botão de nova tentativa grava apenas as chaves pendentes; o aviso permanece enquanto alguma gravação não for confirmada. Não recarregue a página enquanto houver dados pendentes. O armazenamento depende da disponibilidade do navegador e não sincroniza abas ou dispositivos. `node tests/atlas-storage-browser.mjs` verifica o aviso, a continuidade da partida e a recuperação no perfil Pixel 7 emulado (renderizador substituído).
 
+O painel de distância da corrida mostra uma barra de progresso de 0 a 100% baseada no trecho simulado (não na distância integral da rota real). A barra pausa com a corrida e possui rótulo acessível em português, inglês e espanhol. O módulo de progresso é importado diretamente pelo painel; os testes Node conferem esse vínculo e a versão compartilhada entre a hidratação da geografia e o cache offline.
+
 O teste `node tests/atlas-focus-browser.mjs` verifica a pausa por perda de foco e a liberação de um toque em andamento, os atalhos de corrida com foco em botão sem interferir nos seletores ou atalhos do navegador, e a pausa/retomada via Esc, no perfil Pixel 7 emulado, substituindo apenas o renderizador para executar sem WebGL; a retomada exige **Continuar**. Durante uma corrida em andamento, os links de navegação do cabeçalho e de dados/créditos do rodapé pedem confirmação antes de abandonar a partida; cancelar preserva a corrida pausada.
 
 Para verificar a recuperação de recordes 3D com entradas locais sintéticas, execute `node tests/atlas-progress-browser.mjs` com Playwright instalado. O teste usa Chromium com perfil Pixel 7 emulado, verifica o progresso por estado em português, inglês e espanhol e completa uma etapa usando relógio de simulação acelerado e renderizador substituído. Não comprova WebGL, desempenho gráfico ou dispositivo Android físico.
 
-Para validar a recuperação do progresso tático em um navegador local, execute `node tests/copa-save-browser.mjs` com Playwright instalado (opcionalmente `BCL_PLAYWRIGHT` e `BCL_CHROMIUM` apontando para instalações locais). O cenário usa dados fictícios isolados e não exige WebGL.
+Para validar a recuperação do progresso tático em um navegador local, execute `node tests/copa-save-browser.mjs` com Playwright instalado (opcionalmente `BCL_PLAYWRIGHT` e `BCL_CHROMIUM` apontando para instalações locais). O cenário usa dados fictícios isolados e não exige WebGL. Também verifica que a seleção de um evento pelo teclado mantém o foco no botão selecionado e que Tab prossegue para o próximo evento.
 
 No modo tático, **Abandonar partida** permite recomeçar o mesmo evento após confirmação, sem apagar os melhores resultados do campeonato. Cancelar mantém a corrida atual. Em caso de falha ao ler ou gravar o armazenamento, o campeonato exibe um aviso; a partida continua na sessão atual, mas o progresso pode não sobreviver a fechar ou recarregar a página.
 

@@ -42,12 +42,14 @@
           <image href="assets/brasil-satelite.webp" width="451" height="471.5" preserveAspectRatio="none"></image>
           <g id="state-shapes"></g><g id="map-focus" pointer-events="none"></g>
         </svg>
+        <p id="national-progress" class="stage-progress" role="status"></p>
         <label class="field"><span data-msg="chooseState">Estado ou Distrito Federal</span><select id="state-select"></select></label>
         <p class="credits"><a href="https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html">IBGE</a> · <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/">NASA Earth Observatory</a></p>
       </section>
       <section class="panel route-panel">
         <div class="panel-head"><h3 id="state-name"></h3><span id="state-tag" class="tag"></span></div>
         <p id="state-progress" class="stage-progress" role="status"></p>
+        <button id="first-pending" type="button" class="minor first-pending" data-msg="firstPending" disabled>Primeira etapa pendente</button>
         <div id="stage-list" class="stage-list" aria-label="Etapas"></div>
         <div class="route-info">
           <h4 id="route-title"></h4>

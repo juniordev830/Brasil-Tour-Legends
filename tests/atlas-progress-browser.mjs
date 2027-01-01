@@ -40,6 +40,10 @@ try {
   assert.match(await page.locator('#best').innerText(), /02:00\.0/);
   // The state list should identify completed stages without opening career.
   const stateProgress = page.locator('#state-progress');
+  const nationalProgress = page.locator('#national-progress');
+  const rnOption = page.locator('#state-select option[value=RN]');
+  assert.equal(await nationalProgress.innerText(), 'Etapas concluídas no Brasil: 1/189');
+  assert.match(await rnOption.textContent(), /^1\/7 · RN ·/);
   const completed = page.locator('#stage-list [data-stage="rn-02"]');
   assert.equal(await stateProgress.innerText({timeout:5000}), 'Etapas concluídas: 1/7');
   assert.match(await completed.innerText(), /Etapa concluída/);
@@ -48,11 +52,21 @@ try {
   assert.equal(await page.locator('#stage-list [data-stage="rn-04"] .stage-completion').isVisible(), false); // record alone is not career completion
   assert.equal(await completed.getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#stage-list .stage-completion:visible').count(), 1);
+  const beforePick = await page.evaluate(() => localStorage.getItem('bcl-atlas-career-v1'));
+  const pending = page.locator('#first-pending');
+  assert.equal(await pending.isEnabled(), true);
+  await pending.tap();
+  assert.equal(await page.locator('#stage-list [data-stage="rn-01"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#stage-list [data-stage="rn-01"]').evaluate(el => el === document.activeElement), true);
+  assert.equal(await page.evaluate(() => localStorage.getItem('bcl-atlas-career-v1')), beforePick);
   await page.locator('#language').selectOption('en');
+  assert.equal(await pending.innerText(), 'First unfinished stage');
   assert.equal(await stateProgress.innerText(), 'Stages finished: 1/7');
+  assert.equal(await nationalProgress.innerText(), 'Stages finished in Brazil: 1/189');
   assert.match(await completed.innerText(), /Stage finished/);
   await page.locator('#language').selectOption('es');
   assert.equal(await stateProgress.innerText(), 'Etapas completadas: 1/7');
+  assert.equal(await pending.innerText(), 'Primera etapa pendiente');
   assert.match(await completed.innerText(), /Etapa completada/);
   await page.locator('#state-select').selectOption('AC');
   assert.equal(await stateProgress.innerText(), 'Etapas completadas: 0/7');
@@ -85,6 +99,7 @@ try {
   } finally {
     await page.keyboard.up('w');
   }
+  assert.equal(await page.getByRole('progressbar', {name:'Progreso de la etapa'}).evaluate(el => el.value), 100);
   const heading = page.locator('#results h3');
   assert.equal(await heading.evaluate(element => document.activeElement === element), true, 'Completion must move focus to the result heading');
   // The page uses smooth scrolling; wait for the heading to enter the viewport.
@@ -116,9 +131,26 @@ try {
   assert.deepEqual(await page.evaluate(() => [localStorage.getItem('bcl-atlas-career-v1'), localStorage.getItem('bcl-atlas-records-v1')]), savedProgress);
   await page.locator('#exit').tap();
   assert.equal(await stateProgress.innerText(), 'Etapas completadas: 2/7');
+  assert.equal(await nationalProgress.innerText(), 'Etapas completadas en Brasil: 2/189');
+  assert.match(await rnOption.textContent(), /^2\/7 · RN ·/);
+  assert.equal(await page.locator('#state-select').inputValue(), 'RN');
   assert.equal(await page.locator('#stage-list .stage-completion:visible').count(), 2);
   assert.match(await page.locator('#stage-list [data-stage="rn-01"]').innerText(), /Etapa completada/);
   assert.match(await page.locator('#career3d-summary').textContent(), /^2\/189/);
+  await pending.tap();
+  assert.equal(await page.locator('#stage-list [data-stage="rn-03"]').getAttribute('aria-pressed'), 'true');
+  // A fresh page seeded with a fully completed synthetic DF calendar must
+  // disable the shortcut without disabling manual route selection.
+  await page.addInitScript(() => {
+    localStorage.setItem('bcl-atlas-career-v1', JSON.stringify(Object.fromEntries(
+      Array.from({length:7}, (_, i) => ['df-0' + (i + 1), {position:1,time:60}]))));
+  });
+  await page.goto(origin + '/atlas.html?stage=df-01');
+  await page.locator('#stage-list button').first().waitFor();
+  assert.equal(await pending.isDisabled(), true);
+  assert.equal(await page.locator('#stage-list button').first().isEnabled(), true);
+  await page.locator('#state-select').selectOption('RN');
+  assert.equal(await pending.isEnabled(), true);
   assert.deepEqual(errors, []);
   console.log('PASS: Chromium mobile (renderer substitute and accelerated synthetic clock), validated career progress visible by state, PT/EN/ES, narrow layout, newly completed race focuses and reveals results and updates count without reload; blur and hidden replay interruption restore results without altering saved progress.');
 } finally {

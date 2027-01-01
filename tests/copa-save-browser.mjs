@@ -25,6 +25,18 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
+  // A keyboard user must remain on the selected event after the list rerenders.
+  const eventButtons = page.locator('#events button');
+  const alternate = eventButtons.nth(1);
+  const alternateName = await alternate.textContent();
+  await alternate.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await alternate.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), alternateName,
+    'event selection must retain keyboard focus');
+  await page.keyboard.press('Tab');
+  assert.equal(await eventButtons.nth(2).evaluate(el => el === document.activeElement), true,
+    'Tab continues from the newly selected event');
   const key = 'uci-copa-mtb-v1';
   const starter = page.locator('#start');
   const clock = page.locator('#race-clock');

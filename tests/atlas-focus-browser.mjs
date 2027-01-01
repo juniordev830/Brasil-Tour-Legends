@@ -31,6 +31,9 @@ try {
   await page.locator('#launch').tap();
   await page.locator('#race-canvas[data-triangles]').waitFor();
   const pedal = page.locator('[data-control="pedal"]');
+  const courseProgress = page.getByRole('progressbar', {name:'Progresso da etapa'});
+  assert.equal(await courseProgress.evaluate(el => el.value), 0);
+  assert.equal(await courseProgress.evaluate(el => el.max), 100);
   // Standard race shortcuts should work with focus on ordinary buttons,
   // while native form controls and modified browser shortcuts stay untouched.
   await page.locator('#pause').focus();
@@ -84,13 +87,16 @@ try {
   await client.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x:bounds.x+bounds.width/2, y:bounds.y+bounds.height/2}]});
   await page.waitForFunction(() => Number.parseInt(document.getElementById('hud-speed').textContent) >= 7);
   assert.equal(await pedal.getAttribute('data-active'), '');
+  await page.waitForFunction(() => document.getElementById('hud-course-progress').value > 0);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   assert.equal(await page.locator('#pause').innerText(), 'Continuar');
   assert.equal(await pedal.getAttribute('data-active'), null);
   const pausedClock = await page.locator('#hud-time').innerText();
+  const pausedProgress = await courseProgress.evaluate(el => el.value);
   await client.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
   await page.waitForTimeout(500);
   assert.equal(await page.locator('#hud-time').innerText(), pausedClock);
+  assert.equal(await courseProgress.evaluate(el => el.value), pausedProgress);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   assert.equal(await page.locator('#pause').innerText(), 'Continuar');
   assert.equal(await page.locator('#touch button:disabled').count(), 5);
