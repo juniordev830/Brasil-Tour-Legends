@@ -4,7 +4,7 @@ import { bikes, canSupply, createRace, ranking, riders, rivals, supply, teams, t
 import { photos } from '../data/photos.mjs';
 import { colors } from '../data/colors.mjs';
 import { languages, translate } from './strings.mjs';
-import { cleanAtlasProgress, createAtlasSaver } from './atlas-progress.mjs';
+import { cleanAtlasProgress, createAtlasSaver, courseCompletion, firstPendingStage, nationalStageProgress } from './atlas-progress.mjs';
 
 const $ = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -140,7 +140,7 @@ function loadGeo(stage) {
       // The first stage can load before the worker controls its initial tab.
       if ('caches' in globalThis) {
         const copy = response.clone();
-        void worker.then(registration => registration && caches.open('bcl-v46'))
+        void worker.then(registration => registration && caches.open('bcl-v51'))
           .then(cache => cache?.put(copy.url, copy)).catch(() => {});
       }
       return response.json();
@@ -273,9 +273,18 @@ function showBest() {
 // Validated career results are stage-wide. A personal best for one bike alone
 // need not have a matching completed career entry.
 function showStageProgress() {
-  const routes = byState(current[1]);
-  const completed = routes.filter(([id]) => Object.hasOwn(career, id)).length;
-  setTextIfChanged($('state-progress'), `${text('stagesFinished')}: ${number(completed)}/${number(routes.length)}`);
+  const progress = nationalStageProgress(stages, career);
+  const state = progress.states.get(current[1]);
+  const counts = ({completed, total}) => `${number(completed)}/${number(total)}`;
+  setTextIfChanged($('national-progress'), `${text('nationalFinished')}: ${counts(progress)}`);
+  // Keep existing options, selected value and focus. Counts first remain
+  // visible on compact mobile selects even when a state name is truncated.
+  for (const option of $('state-select').options) {
+    const summary = progress.states.get(option.value);
+    if (summary) setTextIfChanged(option, `${counts(summary)} · ${option.value} · ${regions[option.value]}`);
+  }
+  updatePendingButton();
+  setTextIfChanged($('state-progress'), `${text('stagesFinished')}: ${counts(state)}`);
   for (const button of $('stage-list').children) {
     const badge = button.querySelector('.stage-completion');
     const finished = Object.hasOwn(career, button.dataset.stage);
@@ -283,6 +292,19 @@ function showStageProgress() {
     setTextIfChanged(badge, finished ? text('finished') : '');
   }
 }
+
+function updatePendingButton() {
+  $('first-pending').disabled = launching || !firstPendingStage(stages, current[1], career);
+}
+
+$('first-pending').onclick = () => {
+  if (launching || race) return;
+  const pending = firstPendingStage(stages, current[1], career);
+  if (pending) {
+    setCurrent(pending, pending[0]);
+    $('stage-list').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+  }
+};
 
 function showCareer() {
   const ridden = stages.flatMap(([id, uf, title]) => {
@@ -323,6 +345,11 @@ function buildHUD() {
   $('hud').replaceChildren(...stats.map(id => {
     const item = node('div', '');
     item.append(node('span', text(id)), Object.assign(node('b', ''), { id: `hud-${id}` }));
+    if (id === 'distance') {
+      const progress = Object.assign(document.createElement('progress'), {id: 'hud-course-progress', max: 100, value: 0});
+      progress.setAttribute('aria-label', text('courseProgress'));
+      item.append(progress);
+    }
     return item;
   }));
 }
@@ -346,6 +373,11 @@ function updateHUD() {
     setTextIfChanged(element.previousElementSibling, text(id));
     setTextIfChanged(element, values[id]);
   }
+  const progress = $('hud-course-progress');
+  const completion = courseCompletion(a.distance, course.length);
+  if (progress.value !== completion) progress.value = completion;
+  const label = text('courseProgress');
+  if (progress.getAttribute('aria-label') !== label) progress.setAttribute('aria-label', label);
   $('viewport').toggleAttribute('data-race-finished', a.finish !== null);
   for (const button of touchButtons.values()) button.disabled = race.paused || a.finish !== null;
   $('drink').disabled = !canSupply(race, 'drink');
@@ -446,6 +478,7 @@ function lockSetup(locked) {
     item.disabled = locked;
   }
   $('state-shapes').inert = locked;
+  updatePendingButton();
 }
 
 async function launch() {

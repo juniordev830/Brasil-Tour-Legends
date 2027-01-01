@@ -18,7 +18,7 @@ Na aba **Portas**, abra no navegador o endereço encaminhado da porta **8080** e
 
 | Área | Arquivos | Responsabilidade |
 | --- | --- | --- |
-| Interface do atlas | [atlas.html](../atlas.html), [atlas.css](../atlas.css), [src/atlas.mjs](../src/atlas.mjs), [src/strings.mjs](../src/strings.mjs) | Mapa, seleção e progresso de etapas por estado, controles, telemetria, resultados, replay e tradução da interface |
+| Interface do atlas | [atlas.html](../atlas.html), [atlas.css](../atlas.css), [src/atlas.mjs](../src/atlas.mjs), [src/strings.mjs](../src/strings.mjs) | Mapa, seleção (inclusive primeira pendente) e progresso de etapas por estado, controles, telemetria, resultados, replay e tradução da interface |
 | Pista e simulação | [src/course.mjs](../src/course.mjs), [src/physics.mjs](../src/physics.mjs) | Perfil da pista jogável, inclinação, regras da corrida, estado dos atletas e classificação |
 | Cena 3D | [src/renderer.mjs](../src/renderer.mjs), [src/scenery.mjs](../src/scenery.mjs), [src/models.mjs](../src/models.mjs) | Câmeras, iluminação, cenário e modelos de ciclistas e bicicletas |
 | Campeonato tático | [index.html](../index.html), [copa.js](../copa.js), [mtb.js](../mtb.js) | Tela do campeonato, decisões por setor, categorias, eventos e carreira nacional |
@@ -146,3 +146,5 @@ com WebGL 2 indisponível, recupera uma partida fictícia inválida sem descarta
 o valor salvo e reabre o atlas offline após ativar o novo worker.
 `node --test` verifica também o ciclo de frames após a perda de contexto; o
 smoke do navegador no CI exige WebGL 2 e simula a notificação de perda.
+
+O teste de progresso do atlas verifica o total nacional, a seleção da UF com contagens, a atualização após concluir uma etapa e os rótulos em PT-BR, EN e ES. Os totais vêm do catálogo e da carreira validada, não dos recordes isolados por bicicleta. A atualização das opções não recria o seletor nem muda o estado selecionado.

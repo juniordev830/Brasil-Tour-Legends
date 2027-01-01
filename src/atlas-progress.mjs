@@ -38,3 +38,33 @@ export function createAtlasSaver(write) {
     get hasPending() { return pending.size > 0; }
   };
 }
+
+
+// Distance in the simulated course, not the real-world reference route.
+// Floor instead of rounding to keep the final 100% exclusive to the finish.
+export function courseCompletion(distance, length) {
+  if (!Number.isFinite(distance) || !Number.isFinite(length) || length <= 0) return 0;
+  return Math.floor(Math.max(0, Math.min(1, distance / length)) * 100);
+}
+
+// Career contains only validated stage-wide results, not bike-specific records.
+export function firstPendingStage(stages, uf, career) {
+  return stages.find(([id, state]) => state === uf && !Object.hasOwn(career, id)) ?? null;
+}
+
+// Stage-wide local career only. Catalogue supplies both denominators and
+// identifiers; unknown stored keys and bike-specific records cannot count.
+export function nationalStageProgress(stages, career) {
+  const states = new Map();
+  let completed = 0;
+  for (const [id, uf] of stages) {
+    if (!states.has(uf)) states.set(uf, {total:0, completed:0});
+    const state = states.get(uf);
+    state.total++;
+    if (Object.hasOwn(career, id)) {
+      state.completed++;
+      completed++;
+    }
+  }
+  return {total:stages.length, completed, states};
+}

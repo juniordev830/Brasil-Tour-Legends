@@ -3,7 +3,7 @@ function browserTest(engine,ui,html){
  const check=(x,m)=>{if(!x)throw Error(m)};
  check(html.includes("<title>Brazil Cycling Legends")&&html.includes('src="mtb.js"')&&!html.includes('src="game.js"'),"National home");
  const missing=[...new Set([...ui.matchAll(/\$\("([^"]+)"\)/g)].map(m=>m[1]))].filter(id=>!html.includes('id="'+id+'"'));check(!missing.length,"Missing "+missing);
- function stub(){return {children:[],value:"",style:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){}}}
+ function stub(){return {children:[],dataset:{},value:"",style:{},append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){}}}
  const store=new Map();
  function open(){const nodes=new Map(),buttons=["save","steady","attack"].map(t=>({...stub(),dataset:{tactic:t}}));const document={getElementById(id){if(!nodes.has(id))nodes.set(id,stub());return nodes.get(id)},createElement(){return stub()},querySelectorAll(){return buttons}};const localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};new Function("document","localStorage","confirm",engine+"\n"+ui)(document,localStorage,()=>true);return {nodes,buttons};}
  let page=open();page.nodes.get("profile").value="climber";page.nodes.get("profile").onchange();page.nodes.get("start").onclick();page=open();check(page.nodes.get("race").hidden===false,"Restore before first sector");check(page.nodes.get("profile").value==="climber","Restore specialty");check(page.nodes.get("conditions").textContent.length>0,"Conditions HUD");check(page.nodes.get("race-clock").textContent==="00:00:00","Initial clock");page.buttons[1].onclick();check(page.nodes.get("race-clock").textContent!=="00:00:00","Clock advances");
